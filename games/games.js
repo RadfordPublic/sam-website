@@ -20,9 +20,9 @@ window.GAMES = [
     slug: "bus-stop",
     name: "Alice's Bus Stop",
     icon: "🚌",
-    blurb: "Untangle the crowd and get everyone on the right bus.",
+    blurb: "Untangle the car park and pick everyone up.",
     awning: ["#1f8a70", "#ffe08a"],
-    levelKey: "bus1_level",
+    levelKey: "bus2_level",
   },
 ];
 
