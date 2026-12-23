@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alice's Bus Stop</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚌</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2f55;--green:#1f8a70}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{height:100dvh;background:#cfe8f3;color:var(--ink);font-family:Fredoka,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #e0662f;outline-offset:2px}
+svg{display:block}
+#app{max-width:480px;height:100%;margin:0 auto;padding:10px 10px 14px;display:flex;flex-direction:column;gap:10px}
+header{flex:none;display:flex;align-items:center;gap:8px}
+h1{flex:1;min-width:0;margin:0;text-align:center;font:400 23px/1.4 Pacifico,cursive;white-space:nowrap}
+.key{height:44px;min-width:44px;padding:0 12px;background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);font-weight:600;font-size:16px;white-space:nowrap}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.key:disabled{opacity:.45;cursor:default;transform:none;box-shadow:0 4px 0 var(--ink)}
+
+/* road */
+.road{flex:none;position:relative;height:134px;margin:0 -10px;overflow:hidden;background:#5a6478;border-top:7px solid #e8e2d4;border-bottom:7px solid #e8e2d4}
+.road:before{content:"";position:absolute;left:0;right:0;top:8px;height:4px;background:repeating-linear-gradient(90deg,#fff 0 26px,transparent 26px 52px);opacity:.7}
+#bus{position:absolute;right:10px;bottom:4px;width:min(208px,55vw)}
+.next{position:absolute;left:8px;bottom:8px;display:flex;flex-direction:row-reverse;gap:6px}
+.next div{width:min(68px,17.5vw)}
+.togo{position:absolute;left:10px;top:18px;color:#fff;font-weight:600;font-size:15px}
+
+/* bench */
+.bench{flex:none;display:flex;gap:6px;padding:4px 8px 12px;border-radius:12px;background:linear-gradient(#0000 0 58%,#b9793f 58% 82%,#7c4b22 82%)}
+.seat{flex:1;height:58px;display:flex;align-items:flex-end;justify-content:center;border-radius:10px;background:rgba(255,255,255,.55);border:2px dashed rgba(29,47,85,.45)}
+.seat svg{height:54px;width:auto}
+.seat.full{border-color:transparent;background:none}
+.bench.tight .seat:not(.full){border-color:#c8322b;background:#ffe3dd}
+
+/* the square */
+.square{flex:1;min-height:0;position:relative;background:#f4efe4;border:3px solid var(--ink);border-top:0;border-radius:0 0 16px 16px}
+.kerb{position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,#f2c230 0 14px,var(--ink) 14px 28px)}
+#board{position:absolute}
+.cell{position:absolute;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none}
+.cell:before{content:"";position:absolute;inset:2px;border-radius:9px;background:#e6dfcf}
+.cell svg{position:relative;height:94%;width:auto;max-width:94%}
+.cell.stuck svg{opacity:.5}
+.cell.ready:before{background:#fff;box-shadow:0 0 0 2.5px var(--ink)}
+.cell.ready:active svg{transform:scale(.92)}
+.cell.no svg{animation:no .35s}
+@keyframes no{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}
+.walker{position:fixed;z-index:50;left:0;top:0;pointer-events:none}
+.walker svg{width:100%;height:100%;animation:step .18s ease-in-out infinite alternate}
+@keyframes step{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-3px)}}
+.say{position:fixed;z-index:60;padding:3px 10px;background:#fff;border:2.5px solid var(--ink);border-radius:12px;font-weight:600;font-size:14px;white-space:nowrap;pointer-events:none;animation:say 1.1s both}
+@keyframes say{0%{opacity:0;transform:translate(-50%,6px)}15%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
+.helpers{flex:none;display:flex;gap:10px}
+.helpers .key{flex:1}
+
+/* cards */
+.overlay{position:fixed;inset:44px 0 0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(29,47,85,.55)}
+.overlay[hidden]{display:none}
+.card{width:100%;max-width:350px;max-height:100%;overflow-y:auto;padding:16px 20px 24px;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 7px 0 var(--ink);text-align:center}
+.card h2{margin:0 0 6px;font:400 29px/1.4 Pacifico,cursive}
+.card p{margin:0 0 16px;font-size:16px;line-height:1.4}
+.card ul{margin:0 0 18px;padding-left:20px;text-align:left;font-size:16px;line-height:1.4}
+.card li+li{margin-top:5px}
+.trio{display:flex;justify-content:center;gap:10px;margin:2px 0 10px}
+.trio svg{height:76px;width:auto;animation:hop .5s ease-in-out infinite alternate}
+.trio svg:nth-child(2){animation-delay:.17s}.trio svg:nth-child(3){animation-delay:.34s}
+@keyframes hop{to{transform:translateY(-8px)}}
+.go{background:var(--green);color:#fff;font-size:20px;height:52px;padding:0 26px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.row .key{height:52px}
+.stars{font-size:42px;line-height:1.1;color:#dfe3ea}
+.stars b{color:#f0ac00}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:9px 7px;max-height:46vh;overflow-y:auto;margin-bottom:16px;padding:3px 3px 6px}
+.levels .key{height:54px;min-width:0;padding:0;line-height:1.1}
+.levels small{display:block;font-size:11px;letter-spacing:1px;color:#b87f00}
+.levels .now{background:#ffe08a}
+.bit{position:fixed;top:-14px;z-index:101;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+/* short screens: the helpers take the title's place so the crowd stays big enough to tap */
+@media (max-height:700px){
+  #app{position:relative;gap:7px;padding:7px 10px 10px}
+  h1{visibility:hidden}
+  .helpers{position:absolute;top:7px;left:108px;right:64px;gap:6px}
+  .helpers .key{min-width:0;padding:0 2px;font-size:14px}
+  .road{height:98px}#bus{width:min(150px,46vw)}.togo{top:15px}
+  .bench{padding:2px 8px 7px}.seat{height:42px}.seat svg{height:40px}
+}
+@media (prefers-reduced-motion:reduce){.walker svg,.trio svg,.cell.no svg{animation:none}.bit{display:none}}
+</style>
+</head>
+<body>
+<script src="../games.js" data-game="bus-stop"></script>
+<div id="app">
+  <header>
+    <button class="key" id="lvl" aria-label="Choose a level"></button>
+    <h1>Alice's Bus Stop</h1>
+    <button class="key" id="retry" aria-label="Restart level">↻</button>
+  </header>
+  <div class="road"><div class="togo" id="togo"></div><div class="next" id="next"></div><div id="bus"></div></div>
+  <div class="bench" id="bench"></div>
+  <div class="square" id="square"><div class="kerb"></div><div id="board"></div></div>
+  <div class="helpers"><button class="key" id="undo"></button><button class="key" id="extra">+1 seat</button></div>
+</div>
+<div class="overlay" id="overlay" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<script>
+/* ---------- rules (no DOM in this section) ---------- */
+const SEATS=3, BENCH=5, UNDOS=3;
+// Every level is built from a solution that never uses more than this many bench seats, so three stars is always possible.
+const SOLVE_BENCH=3;
+
+function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function params(L){
+  const rush=L%5===0;
+  return {rush,
+    W:Math.min(4+Math.floor(L/3),7),
+    H:Math.min(3+Math.floor(L/2)+(rush?1:0),8),
+    colors:Math.min(3+Math.floor((L-1)/3)+(rush?1:0),7),
+    pots:L<4?0:Math.min(1+Math.floor(L/4),6),
+    mystery:L<7?0:Math.min(.08+L*.006,.25)};
+}
+// Shortest walk from cell i to the kerb (row 0) through empty cells, or null.
+function pathOut(cells,W,i){
+  const from=new Map([[i,-1]]),q=[i];
+  for(const c of q){
+    if(c<W){const path=[];for(let p=c;p!==-1;p=from.get(p))path.unshift(p);return path}
+    const x=c%W;
+    for(const n of [c-W,x>0?c-1:-1,x<W-1?c+1:-1,c+W])
+      if(n>=0&&n<cells.length&&!from.has(n)&&!cells[n]){from.set(n,c);q.push(n)}
+  }
+  return null;
+}
+function reachable(cells,W){return cells.map((p,i)=>p&&p!=='pot'&&pathOut(cells,W,i)?i:-1).filter(i=>i>=0)}
+
+// Levels are seeded by number: retrying a level gives the same puzzle.
+function makeLevel(L){
+  const p=params(L),{W,H}=p;
+  for(let seed=L*7919;;seed++){
+    const r=rng(seed),pick=a=>a[r()*a.length|0];
+    const cells=Array(W*H).fill(null);
+    for(let k=0;k<p.pots;k++)cells[W+(r()*(W*(H-1))|0)]='pot';
+    const open=cells.map((c,i)=>c?-1:i).filter(i=>i>=0);
+    const total=Math.floor(open.length*.94/SEATS)*SEATS;
+    while(open.length>total)open.splice(r()*open.length|0,1);
+    open.forEach((i,id)=>cells[i]={id,c:0,m:false});
+    // peel the crowd in a random valid order
+    const left=cells.slice(),order=[];
+    for(let f;(f=reachable(left,W)).length;){const i=pick(f);order.push(i);left[i]=null}
+    if(order.length<total)continue;
+    // colour the buses, then hand out seats in peel order without overfilling the bench
+    const buses=[];
+    for(let b=0;b<total/SEATS;b++){let c;do c=b<p.colors?b:r()*p.colors|0;while(b&&c===buses[b-1]);buses.push(c)}
+    for(let k=buses.length-1;k>0;k--){const j=r()*(k+1)|0;[buses[k],buses[j]]=[buses[j],buses[k]]}
+    const need=buses.map(()=>SEATS);let cur=0,bench=0;const early=buses.map(()=>0);
+    for(const i of order){
+      const later=[];
+      if(bench<SOLVE_BENCH)for(let b=cur+1;b<Math.min(cur+4,buses.length);b++)if(need[b])later.push(b);
+      const b=later.length&&r()<.6?pick(later):cur;
+      cells[i].c=buses[b];cells[i].m=r()<p.mystery;need[b]--;
+      if(b!==cur){bench++;early[b]++}
+      while(cur<buses.length&&!need[cur]){cur++;if(cur<buses.length)bench-=early[cur]}
+    }
+    return {p,W,H,cells,buses,order};
+  }
+}
+function newState(lv){return {cells:lv.cells.slice(),bench:[],slots:BENCH,bus:0,aboard:[],peak:0}}
+function currentColour(s,lv){return lv.buses[s.bus]}
+// Moves one person. Returns where they went, or null if they can't move.
+function move(s,lv,i){
+  const who=s.cells[i];if(!who||who==='pot')return null;
+  const path=pathOut(s.cells,lv.W,i);if(!path)return null;
+  if(who.c===currentColour(s,lv)&&s.aboard.length<SEATS){s.cells[i]=null;s.aboard.push(who);return {who,path,to:'bus'}}
+  if(s.bench.length>=s.slots)return {who,path,to:'full'};
+  s.cells[i]=null;s.bench.push(who);s.peak=Math.max(s.peak,s.bench.length);
+  return {who,path,to:'bench'};
+}
+// Brings in the next bus and seats anyone on the bench who wants it.
+function nextBus(s,lv){
+  s.bus++;s.aboard=[];const on=[];
+  s.bench=s.bench.filter(w=>{if(w.c===currentColour(s,lv)&&s.aboard.length<SEATS){s.aboard.push(w);on.push(w);return false}return true});
+  return on;
+}
+const won=(s,lv)=>s.bus>=lv.buses.length;
+const lost=(s,lv)=>!won(s,lv)&&s.bench.length>=s.slots&&!reachable(s.cells,lv.W).some(i=>s.cells[i].c===currentColour(s,lv));
+const starsFor=peak=>peak<=3?3:peak===4?2:1;
+
+/* ---------- drawing ---------- */
+const INK='#1d2f55';
+const COLOURS=[
+  {n:'red',c:'#e2483d',s:'<path d="M0 6C-9 0-6-6-3-6-1-6 0-4 0-3 0-4 1-6 3-6 6-6 9 0 0 6Z"/>'},
+  {n:'blue',c:'#3f86e0',s:'<circle r="5.4"/>'},
+  {n:'yellow',c:'#f7c92f',s:'<path d="M0-7 2-2.4 7-2 3.200 1.300 4.400 6 0 3.400-4.400 6-3.200 1.300-7-2-2-2.400Z"/>'},
+  {n:'green',c:'#3fa652',s:'<path d="M0-6 6.500 5.200H-6.500Z"/>'},
+  {n:'purple',c:'#8250c8',s:'<path d="M0-7 6 0 0 7-6 0Z"/>'},
+  {n:'orange',c:'#f58a2c',s:'<rect x="-5" y="-5" width="10" height="10" rx="1"/>'},
+  {n:'pink',c:'#f59ac6',s:'<path d="M-2.300-6.500h4.600v4.200h4.200v4.600H2.300v4.200h-4.600V2.300h-4.200v-4.600h4.200Z"/>'}];
+const PLACES=["Alice's Café",'St Kilda','Fitzroy','Luna Park','Brunswick','Pasta Night','Carlton','Queen Vic Market','Footscray','The Beach','Richmond','Brighton'];
+const SKIN=['#ffe0c8','#f2c19c','#c98d62','#8a5636','#ffd3b0'],HAIR=['#3a2618','#8b4f27','#e4b04a','#1f1f2b','#b9471f','#d9dce3'];
+const mark=(c,x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" stroke="${INK}" stroke-width="1.600" stroke-linejoin="round">${COLOURS[c].s}</g>`;
+
+function head(w){
+  const h=HAIR[w.id*5%6],k=SKIN[w.id*3%5],st=`stroke="${INK}" stroke-width="2" stroke-linejoin="round"`;
+  const back=[`<path d="M7 16Q6 3 20 3T33 16L34 27H6Z" fill="${h}" ${st}/>`,'',`<circle cx="7" cy="8" r="5" fill="${h}" ${st}/><circle cx="33" cy="8" r="5" fill="${h}" ${st}/>`,`<circle cx="20" cy="3.500" r="4.500" fill="${h}" ${st}/>`][w.id%4];
+  return `${back}<circle cx="20" cy="17" r="12" fill="${k}" ${st}/><path d="M8 16Q8 4 20 4T32 16Q27 10 20 10T8 16Z" fill="${h}" ${st}/><circle cx="15.500" cy="18" r="1.800" fill="${INK}"/><circle cx="24.500" cy="18" r="1.800" fill="${INK}"/><path d="M17 22.500Q20 25 23 22.500" stroke="${INK}" stroke-width="1.800" fill="none" stroke-linecap="round"/>`;
+}
+function person(w,hidden){
+  const st=`stroke="${INK}" stroke-width="2" stroke-linejoin="round"`;
+  if(hidden)return `<svg viewBox="0 -2 40 54" aria-hidden="true"><path d="M13 44v6M27 44v6" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M20 2Q34 3 34 19L36 45H4L6 19Q6 3 20 2Z" fill="#8d97a8" ${st}/><ellipse cx="20" cy="18" rx="9" ry="9.500" fill="${INK}"/><circle cx="16.500" cy="18" r="1.700" fill="#fff"/><circle cx="23.500" cy="18" r="1.700" fill="#fff"/><text x="20" y="41" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Fredoka,system-ui">?</text></svg>`;
+  return `<svg viewBox="0 -2 40 54" aria-hidden="true"><path d="M15 44v6M25 44v6" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M8 46Q6 28 20 28T32 46Z" fill="${COLOURS[w.c].c}" ${st}/>${head(w)}${mark(w.c,20,38,.95)}</svg>`;
+}
+const POT=`<svg viewBox="0 0 40 48" aria-hidden="true"><g fill="#4f9d5b" stroke="${INK}" stroke-width="2"><circle cx="12" cy="18" r="8"/><circle cx="28" cy="18" r="8"/><circle cx="20" cy="11" r="8.500"/></g><path d="M8 25H32L29 45H11Z" fill="#c9683c" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+function busSVG(c,aboard,place){
+  const st=`stroke="${INK}" stroke-width="3" stroke-linejoin="round"`;let win='';
+  for(let i=0;i<SEATS;i++){const x=14+i*44;
+    win+=`<rect x="${x}" y="34" width="38" height="34" rx="5" fill="#d9eef7" ${st}/>`;
+    if(aboard[i])win+=`<svg x="${x+3}" y="35.500" width="32" height="31" viewBox="2 -2 36 34">${head(aboard[i])}</svg>`}
+  return `<svg viewBox="0 0 210 116" role="img" aria-label="${COLOURS[c].n} bus, ${aboard.length} of ${SEATS} seats taken">
+  <path d="M4 20Q4 6 18 6H184Q198 6 201 20L206 62V92Q206 98 200 98H10Q4 98 4 92Z" fill="${COLOURS[c].c}" ${st}/>
+  ${place?`<rect x="16" y="11" width="126" height="18" rx="4" fill="${INK}"/><text x="79" y="24.500" text-anchor="middle" font-size="13" font-weight="600" fill="#ffd95c" font-family="Fredoka,system-ui">${place}</text>`:''}
+  ${win}<rect x="148" y="30" width="24" height="64" rx="4" fill="#d9eef7" ${st}/><path d="M160 30V94" stroke="${INK}" stroke-width="2.500"/>
+  <path d="M179 28H194L199 60H179Z" fill="#d9eef7" ${st}/><circle cx="199" cy="80" r="4.500" fill="#fff3b0" stroke="${INK}" stroke-width="2"/>
+  ${mark(c,79,83,1.500)}
+  <g fill="#39425a" ${st}><circle cx="42" cy="99" r="13"/><circle cx="128" cy="99" r="13"/></g><g fill="#c9d1dd"><circle cx="42" cy="99" r="5"/><circle cx="128" cy="99" r="5"/></g></svg>`;
+}
+
+/* ---------- game ---------- */
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let level=store.get('bus1_level',1),best=Math.max(store.get('bus1_max',1),level),stars=store.get('bus1_stars',{});
+let lv,S,history=[],undos=UNDOS,run=0,busy=false,over=false,taps=[],boarding=[];
+let hidden=new Set(); // bench or bus passengers still walking there
+
+function drawBoard(){
+  const sq=$('square'),pad=10,tall=(sq.clientHeight-pad-6)/lv.H,u=Math.min((sq.clientWidth-pad)/lv.W,tall*1.2,64),h=Math.min(u*1.12,tall);
+  const b=$('board');b.style.width=u*lv.W+'px';b.style.height=h*lv.H+'px';
+  b.style.left=(sq.clientWidth-u*lv.W)/2+'px';b.style.top=6+(sq.clientHeight-6-h*lv.H)/2+'px';
+  const free=new Set(reachable(S.cells,lv.W));
+  S.cells.forEach((p,i)=>{
+    let el=b.children[i];
+    if(!el){el=document.createElement('button');el.dataset.i=i;b.appendChild(el)}
+    el.style.cssText=`left:${i%lv.W*u}px;top:${(i/lv.W|0)*h}px;width:${u}px;height:${h}px`;
+    const guest=p&&p!=='pot',secret=guest&&p.m&&!free.has(i);
+    el.className='cell'+(guest?free.has(i)?' ready':' stuck':'');
+    el.disabled=!guest;
+    el.setAttribute('aria-label',!p?'empty':p==='pot'?'plant':(secret?'mystery':COLOURS[p.c].n)+' passenger'+(free.has(i)?'':', blocked'));
+    const key=!p?'':p==='pot'?'pot':p.id+(secret?'?':'');
+    if(el.dataset.key!==key){el.dataset.key=key;el.innerHTML=!p?'':p==='pot'?POT:person(p,secret)}
+  });
+}
+function drawBench(){
+  let h='';for(let i=0;i<S.slots;i++){const w=S.bench[i],show=w&&!hidden.has(w.id);h+=`<div class="seat ${show?'full':''}">${show?person(w):''}</div>`}
+  $('bench').innerHTML=h;$('bench').classList.toggle('tight',S.bench.length===S.slots-1);
+}
+function drawBus(){
+  const left=lv.buses.length-S.bus;
+  $('bus').innerHTML=left?busSVG(currentColour(S,lv),S.aboard.filter(w=>!hidden.has(w.id)),PLACES[(level+S.bus)%PLACES.length]):'';
+  $('next').innerHTML=lv.buses.slice(S.bus+1,S.bus+3).map(c=>`<div>${busSVG(c,[])}</div>`).join('');
+  $('togo').textContent=left?left===1?'Last bus!':left+' buses to go':'';
+}
+function drawHelpers(){
+  $('undo').textContent=`Undo (${undos})`;$('undo').disabled=!undos||!history.length;
+  $('extra').disabled=S.slots>BENCH;
+}
+function draw(){drawBoard();drawBench();drawBus();drawHelpers()}
+
+function start(L){
+  run++;level=L;store.set('bus1_level',L);if(L>best){best=L;store.set('bus1_max',best)}
+  lv=makeLevel(L);S=newState(lv);history=[];undos=UNDOS;busy=over=false;taps=[];boarding=[];hidden=new Set();
+  document.querySelectorAll('.walker,.say').forEach(e=>e.remove());$('board').textContent='';$('overlay').hidden=true;
+  $('bus').getAnimations().forEach(a=>a.cancel());
+  $('lvl').textContent=(lv.p.rush?'⏰ ':'Lv ')+L+' ▾';
+  draw();
+  const news=L===4?['Mind the plants','Nobody can walk through a plant, so people have to go around.']
+    :L===5?['Rush hour!','Every fifth level is rush hour, with a bigger crowd and an extra colour.']
+    :L===7?['Who is that?','Some passengers are hiding in raincoats. You see their colour once they have a clear way out.']:null;
+  if(news&&!store.get('bus1_seen'+L,false)){store.set('bus1_seen'+L,true);card(`<h2>${news[0]}</h2><p>${news[1]}</p><button class="key go">Got it</button>`,()=>{})}
+}
+function say(text,rect){
+  const d=document.createElement('div');d.className='say';d.textContent=text;
+  d.style.left=Math.max(70,Math.min(innerWidth-70,rect.left+rect.width/2))+'px';d.style.top=rect.top-22+'px';
+  document.body.appendChild(d);setTimeout(()=>d.remove(),1100);
+}
+const centre=el=>{const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}};
+async function walk(who,points){
+  hidden.add(who.id);const mine=run;
+  if(!still){
+    const w=document.createElement('div');w.className='walker';w.innerHTML=person(who);w.style.width='40px';w.style.height='54px';
+    document.body.appendChild(w);
+    let d=0;const at=[0];for(let i=1;i<points.length;i++)at.push(d+=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y)||1);
+    const a=w.animate(points.map((p,i)=>({transform:`translate(${p.x-20}px,${p.y-27}px)`,offset:at[i]/(d||1)})),{duration:Math.min(200+d*.9,650),fill:'forwards'});
+    // a timer as well: animations are paused while the tab is in the background
+    await Promise.race([a.finished.catch(()=>{}),wait(900)]);w.remove();
+  }
+  if(mine===run)hidden.delete(who.id);
+}
+const doorPoint=()=>{const r=$('bus').getBoundingClientRect();return {x:r.left+r.width*.76,y:r.top+r.height*.6}};
+
+async function tap(i){
+  if(over)return;
+  if(busy){if(taps.length<4)taps.push(i);return}
+  const cell=$('board').children[i],before={...S,cells:S.cells.slice(),bench:S.bench.slice(),aboard:S.aboard.slice()};
+  const points=(pathOut(S.cells,lv.W,i)||[]).map(c=>centre($('board').children[c]));
+  const m=move(S,lv,i);
+  if(!m||m.to==='full'){
+    if(S.cells[i]&&S.cells[i]!=='pot'){cell.classList.remove('no');void cell.offsetWidth;cell.classList.add('no');say(m?'No seats left!':"I'm stuck!",cell.getBoundingClientRect())}
+    return;
+  }
+  history.push(before);
+  const mine=run;
+  if(m.to==='bench'){
+    points.push(centre($('bench').children[S.bench.length-1]));
+    const w=walk(m.who,points);draw();
+    w.then(()=>{if(mine===run)drawBench()});
+    if(lost(S,lv)){over=true;await w;if(mine===run)lose()}
+    return;
+  }
+  points.push(doorPoint());
+  const w=walk(m.who,points).then(()=>{if(mine===run)drawBus()});boarding.push(w);draw();
+  if(S.aboard.length<SEATS){if(lost(S,lv)){over=true;await w;if(mine===run)lose()}return}
+  busy=true;
+  while(!won(S,lv)&&S.aboard.length===SEATS){
+    await Promise.all(boarding);boarding=[];if(mine!==run)return;
+    say(['Thanks, driver!','Ta, driver!','Cheers, driver!'][S.bus%3],$('bus').getBoundingClientRect());
+    await slide(0,innerWidth*.75,'ease-in');if(mine!==run)return;
+    const seatOf=new Map(S.bench.map((p,k)=>[p,centre($('bench').children[k])]));
+    const on=nextBus(S,lv);on.forEach(p=>hidden.add(p.id));
+    draw();if(won(S,lv))break;
+    await slide(-innerWidth,0,'ease-out');if(mine!==run)return;
+    boarding=on.map(p=>walk(p,[seatOf.get(p),doorPoint()]).then(()=>{if(mine===run)drawBus()}));
+    if(on.length&&S.aboard.length<SEATS){await Promise.all(boarding);boarding=[];if(mine!==run)return}
+  }
+  busy=false;
+  if(won(S,lv)){over=true;win();return}
+  if(lost(S,lv)){over=true;lose();return}
+  const queued=taps;taps=[];queued.forEach(tap);
+}
+async function slide(a,b,easing){
+  if(still)return;
+  const an=$('bus').animate([{transform:`translateX(${a}px)`},{transform:`translateX(${b}px)`}],{duration:360,easing,fill:'none'});
+  await Promise.race([an.finished.catch(()=>{}),wait(600)]);
+}
+function undo(){
+  if(busy||!undos||!history.length)return;
+  const slots=S.slots;run++;S={...history.pop(),slots};undos--;over=false;taps=[];boarding=[];hidden=new Set();
+  document.querySelectorAll('.walker').forEach(e=>e.remove());$('overlay').hidden=true;draw();
+}
+function extraSeat(){if(S.slots>BENCH)return;S.slots++;over=false;$('overlay').hidden=true;draw()}
+
+/* ---------- cards ---------- */
+function card(html,onGo){
+  $('card').innerHTML=html;$('overlay').hidden=false;
+  const go=$('card').querySelector('.go');
+  if(go){go.onclick=()=>{$('overlay').hidden=true;onGo()};go.focus({preventScroll:true})}
+}
+const starRow=n=>`<div class="stars" role="img" aria-label="${n} of 3 stars">${'<b>★</b>'.repeat(n)}${'★'.repeat(3-n)}</div>`;
+const trio=()=>`<div class="trio">${[0,1,2].map(k=>person({id:level*3+k,c:(level+k)%7})).join('')}</div>`;
+function win(){
+  const n=starsFor(S.peak),people=lv.buses.length*SEATS;
+  if(n>(stars[level]||0)){stars[level]=n;store.set('bus1_stars',stars)}
+  const next=level+1;best=Math.max(best,next);store.set('bus1_max',best);store.set('bus1_level',next);
+  const tip=n===3?'Smooth service!':`You had ${S.peak} people on the bench at once. Keep it to ${n===2?3:4} for ${n===2?'three':'two'} stars.`;
+  card(`<h2>${lv.p.rush?'Rush hour beaten!':'Everyone aboard!'}</h2>${starRow(n)}${trio()}<p>${people} people on their way. ${tip}</p><button class="key go">Level ${next}</button>`,()=>start(next));
+  for(let i=0;i<44;i++){const d=document.createElement('div');d.className='bit';d.style.cssText=`left:${Math.random()*100}vw;background:${COLOURS[i%7].c};animation-duration:${1.7+Math.random()*1.5}s;animation-delay:${Math.random()*.5}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
+}
+function lose(){
+  drawHelpers();
+  card(`<h2>The bench is full!</h2><p>Nobody who can get out wants the ${COLOURS[currentColour(S,lv)].n} bus.</p><div class="row">${undos?'<button class="key" id="cu">Undo</button>':''}${S.slots===BENCH?'<button class="key" id="ce">+1 seat</button>':''}<button class="key go">Try again</button></div>`,()=>start(level));
+  if($('cu'))$('cu').onclick=undo;if($('ce'))$('ce').onclick=extraSeat;
+}
+function levels(){
+  let h='';for(let L=1;L<=best;L++)h+=`<button class="key ${L===level?'now':''}" data-l="${L}">${L%5?'':'⏰'}${L}<small>${'★'.repeat(stars[L]||0)||'&nbsp;'}</small></button>`;
+  card(`<h2>Levels</h2><div class="levels">${h}</div><button class="key go">Close</button>`,()=>{});
+  $('card').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>start(+b.dataset.l));
+  $('card').querySelector('.now').scrollIntoView({block:'nearest'});
+}
+$('board').addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)tap(+c.dataset.i)});
+$('lvl').onclick=()=>{if(!over)levels()};
+$('retry').onclick=()=>start(level);
+$('undo').onclick=undo;$('extra').onclick=extraSeat;
+addEventListener('resize',drawBoard);
+start(level);
+if(level===1&&!Object.keys(stars).length)card(`<h2>Alice's Bus Stop</h2>${trio()}<ul>
+<li>Tap someone with a clear way to the kerb. They're the ones on white tiles.</li>
+<li>If they match the bus, they hop on. If not, they wait on the bench.</li>
+<li>Three aboard and the bus leaves. Look left to see which buses are next.</li>
+<li>Don't let the bench fill up!</li></ul><button class="key go">Open the stop</button>`,()=>{});
+</script>
+</body>
+</html>
