@@ -1,0 +1,10 @@
+{
+  "name": "Alice's Street",
+  "short_name": "Alice's Street",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#dcf1f3",
+  "theme_color": "#0b4a35",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}

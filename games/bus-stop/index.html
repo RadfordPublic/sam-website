@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alice's Bus Stop</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚌</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{height:100dvh;background:linear-gradient(var(--sky),var(--sky2));color:var(--ink);font-family:Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #e0662f;outline-offset:2px}
+svg{display:block}
+#app{max-width:480px;height:100%;margin:0 auto;padding:0 10px;display:flex;flex-direction:column;position:relative}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.key{height:44px;min-width:44px;padding:0 13px;background:#fff;border:0;border-radius:9px;font-weight:700;font-size:17px;white-space:nowrap}
+.key:active{transform:scale(.95)}
+.key:disabled{opacity:.6;cursor:default;transform:none}
+
+/* the scene: roundabout, bays and car park share one coordinate system */
+#scene{flex:1;min-height:0;position:relative;margin:0 -10px;overflow:hidden;background:var(--grass)}
+#scene>*{position:absolute}
+.plaza{left:0;top:0}
+.crowd{left:0;top:0;z-index:50;pointer-events:none}
+.waiting{left:0;right:0;text-align:center;font-weight:700;font-size:16px;line-height:20px;color:#fff}
+.tarmac{left:0;right:0;bottom:0;background:var(--road)}
+.bay{transform:rotate(-14deg);border:3px solid #fff;border-bottom:0;border-radius:4px 4px 0 0;padding:0;background:none;color:#fff;font-weight:600;font-size:13px;line-height:1.15}
+.bay.locked{border-color:var(--gold);border-style:dashed;color:var(--gold);cursor:pointer}
+.lot{background:var(--lot);border-radius:6px}
+.bus{left:0;top:0;padding:0;border:0;background:none}
+.bus svg{width:100%;height:100%;pointer-events:none}
+.bus.away{pointer-events:none}
+.say{position:fixed;z-index:60;padding:3px 10px;background:#fff;border-radius:10px 10px 10px 2px;font-weight:600;font-size:15px;white-space:nowrap;pointer-events:none;animation:say 1.1s both}
+@keyframes say{0%{opacity:0;transform:translate(-50%,6px)}15%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
+/* cards */
+.overlay{position:fixed;inset:44px 0 0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,32,26,.6)}
+.overlay[hidden]{display:none}
+.card{width:100%;max-width:350px;max-height:100%;overflow-y:auto;padding:16px 20px 24px;background:#fff;border-radius:14px;text-align:center}
+.card h2{margin:0 0 6px;font:400 28px/1.25 Shrikhand,serif}
+.card p{margin:0 0 16px;font-size:16px;line-height:1.4}
+.card ul{margin:0 0 18px;padding-left:20px;text-align:left;font-size:16px;line-height:1.4}
+.card li+li{margin-top:5px}
+.trio{display:flex;justify-content:center;gap:10px;margin:2px 0 10px}
+.trio svg{height:76px;width:auto;animation:hop .5s ease-in-out infinite alternate}
+.trio svg:nth-child(2){animation-delay:.17s}.trio svg:nth-child(3){animation-delay:.34s}
+@keyframes hop{to{transform:translateY(-8px)}}
+.row .key:not(.go),.levels .key{background:#e6ece9}
+.go{background:var(--tram);color:#fff;font-size:20px;height:52px;padding:0 26px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.row .key{height:52px}
+.stars{font-size:42px;line-height:1.1;color:#dfe3ea}
+.stars b{color:#f0ac00}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:9px 7px;max-height:46vh;overflow-y:auto;margin-bottom:16px;padding:3px 3px 6px}
+.levels .key{height:54px;min-width:0;padding:0;line-height:1.1}
+.levels small{display:block;font-size:11px;letter-spacing:1px;color:#b87f00}
+.levels .key.now{background:var(--gold)}
+.bit{position:fixed;top:-14px;z-index:101;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+@media (prefers-reduced-motion:reduce){.trio svg{animation:none}.bit{display:none}}
+</style>
+</head>
+<body>
+<script src="../games.js" data-game="bus-stop"></script>
+<div id="app">
+  <header class="controls">
+    <h1>Alice's Bus Stop</h1>
+    <button id="undo"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3 3 7l4 4M3.500 7H12a5 5 0 0 1 0 10H8"/></svg><span id="undos"></span></button>
+    <button id="lvl" aria-label="Choose a level"></button>
+    <button id="retry" aria-label="Restart level">↻</button>
+  </header>
+  <div id="scene"></div>
+</div>
+<div class="overlay" id="overlay" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<script>
+/* ---------- rules (no DOM in this section) ---------- */
+const UNDOS=3;
+// The roundabout: RING places going clockwise. Place 0 is the way out at the bottom; the two streams join at JOIN.
+// A row is ABREAST people of one colour, who always move and board together.
+const RING=20, JOIN=[7,13], ABREAST=3;
+const DX=[0,1,0,-1], DY=[-1,0,1,0]; // directions: up, right, down, left
+
+function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function params(L){
+  const rush=L%5===0;
+  return {rush,
+    W:Math.min(4+(L>>1),7), H:Math.min(4+(L+1>>1),8),
+    colours:Math.min(3+Math.floor(L/3)+(rush?1:0),7),
+    bays:L<6?4:3,
+    parked:2,                    // bays the built-in solution needs, so there is always one to spare
+    run:rush?3:5,                // longest block of one colour, in rows
+    dig:L<4?0:Math.min(.3+L*.04,.9), // how often the crowd wants a bus that is buried
+    start:RING-3,
+    mystery:L<8?0:Math.min(.05+L*.005,.2)};
+}
+// Car park shapes, given a cell and its distance from the edges.
+const SHAPES=[
+  ()=>true,
+  (x,y,W,H)=>{const d=Math.min(x,y,W-1-x,H-1-y);return d!==1},
+  (x,y,W,H)=>!((x<2||x>W-3)&&(y<2||y>H-3)&&(x===0||x===W-1)&&(y===0||y===H-1)),
+  (x,y,W,H)=>!(x>=W/2-1&&x<=W/2&&y>=H/2-1&&y<=H/2),
+  (x,y,W,H)=>y!==(H>>1),
+  (x,y,W,H)=>Math.abs(x-(W-1)/2)/(W/2)+Math.abs(y-(H-1)/2)/(H/2)<1.35];
+const cellsOf=b=>Array.from({length:b.len},(_,k)=>b.dir%2?[b.x+k,b.y]:[b.x,b.y+k]);
+const hits=(b,x,y)=>b.dir%2?y===b.y&&x>=b.x&&x<b.x+b.len:x===b.x&&y>=b.y&&y<b.y+b.len;
+// The first bus in the way of b, with the number of empty cells before it. Null means a clear road.
+function blocker(b,others,W,H){
+  let x=b.x+(b.dir===1?b.len-1:0),y=b.y+(b.dir===2?b.len-1:0);
+  for(let gap=0;;gap++){
+    x+=DX[b.dir];y+=DY[b.dir];
+    if(x<0||y<0||x>=W||y>=H)return null;
+    const o=others.find(o=>o!==b&&hits(o,x,y));if(o)return {bus:o,gap};
+  }
+}
+const rows=b=>b.len*2, seats=b=>rows(b)*ABREAST;
+
+// Levels are seeded by number: retrying a level gives the same puzzle.
+// PICKED nudges the seed of the first 100 levels to a layout chosen by test players so the difficulty climbs steadily.
+// It only suits the rules above, so changing how levels are made means choosing again.
+const PICKED=[0,0,0,0,0,81,17,27,12,82,65,39,2,19,17,9,29,55,4,32,25,32,88,7,33,57,15,46,58,36,24,21,10,33,64,46,34,16,82,11,0,85,12,15,44,46,68,77,19,30,0,63,63,87,61,17,23,54,39,65,0,81,66,10,32,26,3,69,0,58,48,14,26,43,27,75,49,73,58,57,11,68,28,60,45,30,68,13,27,64,48,15,3,27,12,28,73,28,6,57];
+function makeLevel(L){
+  const p=params(L),{W,H}=p;
+  for(let seed=L*7919+(PICKED[L-1]||0);;seed++){
+    const r=rng(seed),pick=a=>a[r()*a.length|0];
+    const shape=L<3?SHAPES[0]:SHAPES[L%SHAPES.length],taken=new Set(),buses=[];
+    const open=(x,y)=>x<W&&y<H&&shape(x,y,W,H)&&!taken.has(y*W+x);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      if(!open(x,y))continue;
+      const fits=[];
+      for(const dir of [0,1])for(const len of [2,3])if([...Array(len).keys()].every(k=>dir?open(x+k,y):open(x,y+k)))fits.push({dir,len},...(len===2?[{dir,len}]:[]));
+      if(!fits.length)continue;
+      const b={id:buses.length,x,y,...pick(fits)};cellsOf(b).forEach(([a,c])=>taken.add(c*W+a));buses.push(b);
+    }
+    // Empty the car park bus by bus, pointing each one down a road that is clear by then.
+    // Every bus is only ever blocked by buses that leave earlier, so nobody can get deadlocked.
+    const left=buses.slice(),order=[];
+    while(left.length){
+      const ways=[];
+      for(const b of left)for(const dir of [b.dir%2,b.dir%2+2])if(!blocker({...b,dir},left.filter(o=>o!==b),W,H))ways.push([b,dir]);
+      if(!ways.length)break;
+      const [b,dir]=pick(ways);b.dir=dir;order.push(b);left.splice(left.indexOf(b),1);
+    }
+    if(left.length)continue;
+    // Reorder the solution so it digs: pick a buried bus and clear only what is in its way.
+    if(p.dig){
+      const lot=order.splice(0);
+      const free=b=>{for(let o;(o=blocker(b,lot,W,H));)free(o.bus);order.push(b);lot.splice(lot.indexOf(b),1)};
+      while(lot.length)free(r()<p.dig?pick(lot):pick(lot.filter(b=>!blocker(b,lot,W,H))));
+    }
+    const bag=buses.map((_,i)=>i%p.colours);
+    order.forEach(b=>{b.c=bag.splice(r()*bag.length|0,1)[0];b.m=r()<p.mystery});
+    // Write the crowd by playing that order with only p.parked bays.
+    const crowd=[],active=[],todo=order.slice();
+    for(;;){
+      while(active.length<p.parked&&todo.length){const b=todo.shift();active.push({c:b.c,n:rows(b)})}
+      if(!active.length)break;
+      const a=pick(active),n=Math.min(a.n,1+(r()*p.run|0));
+      for(let k=0;k<n;k++)crowd.push({id:crowd.length,c:a.c});
+      if(!(a.n-=n))active.splice(active.indexOf(a),1);
+    }
+    // The first people are already on the roundabout; the rest wait in two streams, dealt out in blocks of colour.
+    const ring=Array(RING).fill(null),feeds=[[],[]],first=Math.min(p.start,crowd.length);
+    for(let k=0;k<first;k++)ring[RING-1-k]=crowd[k];
+    for(let k=first,side=0;k<crowd.length;k++){
+      if(k>first&&crowd[k].c!==crowd[k-1].c)side=feeds[0].length>feeds[1].length?1:0;
+      feeds[side].push(crowd[k]);
+    }
+    const lv={p,W,H,buses,order,ring,feeds,total:crowd.length};
+    if(solves(lv))return lv;
+  }
+}
+function newState(lv){return {lot:lv.buses.slice(),bays:Array(lv.p.bays).fill(null),ring:lv.ring.slice(),feeds:lv.feeds.map(f=>f.slice())}}
+const canLeave=(s,lv,b)=>!blocker(b,s.lot,lv.W,lv.H);
+// Parks bus b if its road is clear and a bay is free. Returns the bay number, or -1.
+function park(s,lv,b){
+  const bay=s.bays.indexOf(null);
+  if(bay<0||!s.lot.includes(b)||!canLeave(s,lv,b))return -1;
+  s.lot=s.lot.filter(o=>o!==b);s.bays[bay]={bus:b,on:[],here:false};return bay;
+}
+const roomy=v=>v&&v.on.length<rows(v.bus);
+// The bay a row of colour c would board from: the fullest bus that still has room.
+function bayFor(s,c,arrivedOnly){
+  let best=-1;
+  s.bays.forEach((v,i)=>{if(roomy(v)&&v.bus.c===c&&(!arrivedOnly||v.here)&&(best<0||v.on.length>s.bays[best].on.length))best=i});
+  return best;
+}
+// Moves the roundabout on by one place. Returns {row,bay} if a row boarded.
+function step(s,arrivedOnly){
+  const ring=s.ring;ring.unshift(ring.pop());
+  let out=null;const row=ring[0],bay=row?bayFor(s,row.c,arrivedOnly):-1;
+  if(bay>=0){ring[0]=null;s.bays[bay].on.push(row.id);out={row,bay}}
+  // a gap goes to whichever stream is longer, so both keep moving
+  JOIN.forEach((at,k)=>{const f=s.feeds[k],o=s.feeds[1-k];if(!ring[at]&&f.length&&(f.length>o.length||(f.length===o.length&&k===0)))ring[at]=f.shift()});
+  return out;
+}
+const waiting=s=>s.ring.filter(Boolean).length+s.feeds[0].length+s.feeds[1].length;
+const won=s=>waiting(s)===0;
+// True while the roundabout can still change by itself: someone can board, or a stream can fill a gap.
+const flowing=s=>s.ring.some(r=>r&&bayFor(s,r.c)>=0)||(s.ring.includes(null)&&s.feeds[0].length+s.feeds[1].length>0);
+const lost=s=>!won(s)&&s.bays.every(roomy)&&!flowing(s);
+function settle(s){while(flowing(s)){const o=step(s);if(o&&!roomy(s.bays[o.bay]))s.bays[o.bay]=null}}
+function solves(lv){
+  const s=newState(lv);
+  for(const b of lv.order){
+    if(s.bays.filter(Boolean).length>=lv.p.parked||park(s,lv,b)<0)return false;
+    if(s.bays.filter(Boolean).length===lv.p.parked||!s.lot.length)settle(s);
+  }
+  return won(s);
+}
+
+/* ---------- drawing ---------- */
+const INK='#1f2f2b';
+const COLOURS=[
+  {n:'red',c:'#e2483d',s:'<path d="M0 6C-9 0-6-6-3-6-1-6 0-4 0-3 0-4 1-6 3-6 6-6 9 0 0 6Z"/>'},
+  {n:'blue',c:'#3f86e0',s:'<circle r="5.4"/>'},
+  {n:'yellow',c:'#f7c92f',s:'<path d="M0-7 2-2.4 7-2 3.200 1.300 4.400 6 0 3.400-4.400 6-3.200 1.300-7-2-2-2.400Z"/>'},
+  {n:'green',c:'#3fa652',s:'<path d="M0-6 6.500 5.200H-6.500Z"/>'},
+  {n:'purple',c:'#8250c8',s:'<path d="M0-7 6 0 0 7-6 0Z"/>'},
+  {n:'orange',c:'#f58a2c',s:'<rect x="-5" y="-5" width="10" height="10" rx="1"/>'},
+  {n:'pink',c:'#f59ac6',s:'<path d="M-2.300-6.500h4.600v4.200h4.200v4.600H2.300v4.200h-4.600V2.300h-4.200v-4.600h4.200Z"/>'}];
+const mark=(c,x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" stroke="${INK}" stroke-width="1.600" stroke-linejoin="round">${COLOURS[c].s}</g>`;
+const SKIN=['#ffe0c8','#e8b48c','#a56a43'];
+// People wear hoodies in the colour of their bus, so a crowd reads as blocks of colour.
+function hood(c,k){
+  const st=`fill="${COLOURS[c].c}" stroke="${INK}" stroke-width="1.700"`;
+  return `${['',`<circle cx="4.500" cy="4.500" r="3" ${st}/><circle cx="19.500" cy="4.500" r="3" ${st}/>`,`<circle cx="12" cy="2.600" r="2.300" fill="#fff" stroke="${INK}" stroke-width="1.500"/>`][k]}<circle cx="12" cy="11.500" r="9.300" ${st}/><ellipse cx="12" cy="13" rx="6.200" ry="5.200" fill="${SKIN[k]}"/><circle cx="9.700" cy="12.600" r="1.150" fill="${INK}"/><circle cx="14.300" cy="12.600" r="1.150" fill="${INK}"/><path d="M10 15.400Q12 17 14 15.400" stroke="${INK}" stroke-width="1.100" fill="none" stroke-linecap="round"/>`;
+}
+const person=w=>`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="124" viewBox="0 0 24 31" aria-hidden="true"><path d="M3.500 30Q2.500 18 12 18T20.500 30Z" fill="${COLOURS[w.c].c}" stroke="${INK}" stroke-width="1.700" stroke-linejoin="round"/>${hood(w.c,w.id%3)}${mark(w.c,12,25.500,.5)}</svg>`;
+// The crowd is drawn on a canvas from ready-made pictures of each colour and face.
+const sprites=COLOURS.map((_,c)=>SKIN.map((_,k)=>{
+  const cv=document.createElement('canvas'),im=new Image();cv.width=96;cv.height=124;
+  im.onload=()=>cv.getContext('2d').drawImage(im,0,0,96,124);
+  im.src='data:image/svg+xml,'+encodeURIComponent(person({c,id:k}));return cv;
+}));
+
+// Drawn pointing up. In the car park you see the roof and its arrow; in a bay the roof is off.
+function busSVG(b,o){
+  const h=40*b.len,st=`stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"`,cy=h/2+(b.len===2?-3:-4);let mid='';
+  if(o.open)for(let i=0;i<seats(b);i++){const x=11+i%3*9,y=25+(i/3|0)*17,row=o.on[i/3|0];
+    mid+=row==null?`<circle cx="${x}" cy="${y}" r="3.700" fill="${INK}" opacity=".5"/>`:`<svg x="${x-6}" y="${y-7}" width="12" height="12.500" viewBox="1 0 22 22">${hood(b.c,(row+i)%3)}</svg>`}
+  else mid=`<path d="M20 ${cy-14} 31 ${cy-1}H24.500V${cy+14}H15.500V${cy-1}H9Z" fill="#fff" ${st}/>`;
+  return `<svg viewBox="0 0 40 ${h}" aria-hidden="true"><rect x="3" y="2" width="34" height="${h-4}" rx="8" fill="${o.secret?'#8d97a8':COLOURS[b.c].c}" ${st}/>
+  <path d="M8 13Q8 7 13 7H27Q32 7 32 13V15H8Z" fill="#d9eef7" stroke="${INK}" stroke-width="2"/>${mid}
+  ${o.secret?`<text x="20" y="${h-8}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="Barlow,system-ui">?</text>`:mark(b.c,20,h-(b.len===2?14:17),b.len===2?.85:1.100)}</svg>`;
+}
+
+/* ---------- game ---------- */
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let level=store.get('bus2_level',1),best=Math.max(store.get('bus2_max',1),level),stars=store.get('bus2_stars',{});
+let lv,S,G,history=[],undos=UNDOS,help=0,over=false,run=0;
+const busEl=new Map(); // elements by bus id
+let spots=new Map(),flights=[],clock=0,crowdCtx=null; // crowd animation: where each row is drawn, and who is mid-hop
+const THANKS=['Ta, driver!','Bev: Stunnin\', thank you!','Thanks, driver!','Gerald: Adequate.','Drop me at Toscanos?','Margot: Finally, darling.','Should have got the 72.','Sam: Is there pasta on this bus?','Cheers, driver!'];
+const STEP=115,TILT=-14; // ms per place on the roundabout; angle of the bays
+const later=(f,ms)=>{const mine=run;setTimeout(()=>{if(mine===run)f()},ms)};
+const tf=(x,y,a=0,s=1)=>`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${a}deg) scale(${s})`;
+function el(cls,css,tag='div'){const e=document.createElement(tag);e.className=cls;e.style.cssText=css;$('scene').appendChild(e);return e}
+
+// Works out where everything goes for this screen and level.
+function measure(){
+  const w=$('scene').clientWidth,h=$('scene').clientHeight;
+  // The car park gets its room first. What is left sets the size of the crowd and bays, between
+  // f=0 (small phone) and f=1 (plenty of space).
+  const want=Math.min((w-24)/lv.W,46)*lv.H+16,f=Math.max(0,Math.min(1,(h-want-216)/116)),mix=(a,b)=>a+(b-a)*f;
+  const lane3=mix(12.5,16),band=lane3*3,rx=Math.min(w*.33,140),ry=mix(31,47),cx=w/2;
+  const cy=mix(18,38)+band/2+ry,plaza=cy+ry+band/2+mix(6,9),bayH=mix(54,88),lane=mix(26,40),lotTop=plaza+10+bayH+lane;
+  const u=Math.min((w-24)/lv.W,(h-lotTop-14)/lv.H,56),lotW=u*lv.W,lotH=u*lv.H,left=(w-lotW)/2;
+  const n=lv.p.bays+1,bw=Math.min((w-34)/n,74),bx=(w-bw*n)/2;
+  // evenly spaced points round the oval, clockwise from the bottom, each with its outward direction
+  const raw=[];let len=0;
+  for(let i=0;i<=720;i++){const t=Math.PI/2+i/720*Math.PI*2,x=cx+rx*Math.cos(t),y=cy+ry*Math.sin(t);if(i)len+=Math.hypot(x-raw[i-1].x,y-raw[i-1].y);
+    const nx=Math.cos(t)/rx,ny=Math.sin(t)/ry,m=Math.hypot(nx,ny);raw.push({x,y,nx:nx/m,ny:ny/m,d:len})}
+  const ring=q=>{const d=((q%RING)+RING)%RING/RING*len;let a=0,b=720;while(b-a>1){const m=a+b>>1;raw[m].d<=d?a=m:b=m}return raw[a]};
+  // each stream curves down from the top of the screen into its joining place
+  const chutes=JOIN.map((at,k)=>{const e=ring(at),dir=k?1:-1,x0=cx+dir*w*.245;
+    return {e,x0,at:d=>{const t=Math.max(0,1-d/(e.y+30)),y=e.y-d,x=x0+(e.x-x0)*t*t;return {x,y,nx:1,ny:0}}}});
+  G={w,h,plaza,cx,cy,rx,ry,band,lane3,ring,chutes,gap:len/RING,bayY:plaza+10,bayH,laneY:lotTop-lane/2-2,lotTop,left,lotW,lotH,u,bx,bw,
+    bay:(i,l)=>({x:bx+bw*(i+.5),y:plaza+10+bayH/2+2,a:TILT,s:Math.min(1.15,(bayH-8)/(l*u),(bw-22)/u)})};
+}
+// Roads, kerbs and shelters.
+function plazaSVG(){
+  const {w,plaza,cx,cy,rx,ry,band}=G,side=G.chutes.map(c=>`M${c.x0} -20Q${c.x0} ${c.e.y*.45} ${c.e.x} ${c.e.y}`).join('');
+  const road=(width,colour)=>`<g fill="none" stroke="${colour}" stroke-width="${width}"><path d="${side}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></g>`;
+  const tall=ry>40,pickets=(x0,y,x1)=>{let d='';for(let x=x0+1;x+6<=x1;x+=9)d+=`M${x} ${y+30}V${y+5}l3-5 3 5V${y+30}Z`;return `<path d="${d}" fill="#fff"/><path d="M${x0} ${y+12}H${x1}M${x0} ${y+22}H${x1}" stroke="#fff" stroke-width="3"/>`};
+  return `<svg width="${w}" height="${plaza+4}" aria-hidden="true">${road(band+12,'#f3f5f2')}${road(band+4,'var(--road)')}
+  <rect x="${cx-40}" y="${cy+ry}" width="80" height="${plaza-cy-ry+4}" fill="var(--road)"/><path d="M${cx-41} ${cy+ry+band/2+1}V${plaza+4}M${cx+41} ${cy+ry+band/2+1}V${plaza+4}" stroke="#fff" stroke-width="4"/>
+  <ellipse cx="${cx}" cy="${cy}" rx="${rx-band/2-6}" ry="${ry-band/2-6}" fill="var(--grass)"/><rect x="${cx-62}" y="${cy-(tall?19:10)}" width="124" height="${tall?38:20}" rx="3" fill="#1c4f8c"/>
+  ${tall?`<text x="${cx}" y="${cy-3}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Barlow,sans-serif">Hawksburn</text>`:''}
+  ${pickets(0,plaza-30,Math.max(0,cx-rx-band/2-8))}${pickets(cx+rx+band/2+8,plaza-30,w)}</svg>`;
+}
+const lotSpot=b=>{const m=b.len/2,h=b.dir%2;return {x:G.left+(b.x+(h?m:.5))*G.u,y:G.lotTop+(b.y+(h?.5:m))*G.u,a:b.dir*90}};
+
+function drawBus(b){
+  let e=busEl.get(b.id);const v=S.bays.find(v=>v&&v.bus===b);
+  if(!e){e=el('bus','','button');e.dataset.id=b.id;busEl.set(b.id,e)}
+  e.style.width=G.u+'px';e.style.height=G.u*b.len+'px';
+  const clear=!v&&canLeave(S,lv,b),secret=!v&&b.m&&!clear;
+  const key=(v?'b'+v.on.length:'l')+secret;
+  if(e.dataset.key!==key){e.dataset.key=key;e.innerHTML=busSVG(b,{open:!!v,on:v?v.on:[],secret})}
+  e.classList.toggle('away',!!v);
+  e.setAttribute('aria-label',`${secret?'mystery':COLOURS[b.c].n} bus, ${seats(b)} seats, facing ${['up','right','down','left'][b.dir]}${v?', in a bay':clear?'':', blocked'}`);
+  return e;
+}
+// Draws everyone, easing each person towards where their row should be now.
+function drawCrowd(dt,part){
+  const g=crowdCtx;if(!g)return;
+  const all=[],ease=1-Math.exp(-dt/55),k=G.lane3/16,W=24*k,H=31*k;
+  const place=(row,at)=>{
+    let q=spots.get(row.id);const to=[-1,0,1].map(i=>({x:at.x+at.nx*i*G.lane3,y:at.y+at.ny*i*G.lane3}));
+    if(!q)spots.set(row.id,q=to);
+    else to.forEach((t,i)=>{q[i]={x:q[i].x+(t.x-q[i].x)*ease,y:q[i].y+(t.y-q[i].y)*ease}});
+    q.forEach((t,i)=>all.push({x:t.x,y:t.y,c:row.c,f:(row.id+i)%3}));
+  };
+  S.ring.forEach((row,i)=>{if(row)place(row,G.ring(i-1+part))});
+  S.feeds.forEach((f,side)=>{const c=G.chutes[side];for(let i=0;i<f.length;i++){const d=G.band/2+9+i*20*k;if(c.e.y-d<-30)break;place(f[i],c.at(d))}});
+  const now=performance.now();
+  flights=flights.filter(f=>now<f.t+f.ms);
+  flights.forEach(f=>{const t=Math.max(0,(now-f.t)/f.ms);all.push({x:f.x+(f.x1-f.x)*t,y:f.y+(f.y1-f.y)*t-Math.sin(t*Math.PI)*14,c:f.c,f:f.f,top:1})});
+  all.sort((a,b)=>(a.top||0)-(b.top||0)||a.y-b.y);
+  g.clearRect(0,0,G.w,G.lotTop);
+  all.forEach(a=>g.drawImage(sprites[a.c][a.f],a.x-W/2,a.y-H*.55,W,H));
+}
+// Rebuilds the whole scene from the current state.
+function draw(){
+  measure();$('scene').textContent='';busEl.clear();spots.clear();flights=[];
+  el('tarmac',`top:${G.plaza}px`);el('plaza','').innerHTML=plazaSVG();
+  el('waiting',`top:${G.cy-(G.ry>40?2:10)}px`).id='waiting';
+  el('lot',`left:${G.left-6}px;top:${G.lotTop-6}px;width:${G.lotW+12}px;height:${G.lotH+12}px`);
+  for(let i=0;i<=lv.p.bays;i++){
+    const locked=i>=S.bays.length,e=el('bay'+(locked?' locked':''),`left:${G.bx+G.bw*i+2}px;top:${G.bayY}px;width:${G.bw-4}px;height:${G.bayH}px`,locked?'button':'div');
+    if(locked){e.innerHTML='+1<br>bay';e.id='extra';e.setAttribute('aria-label','Open one extra bay');e.onclick=extraBay}
+  }
+  S.lot.forEach(b=>{const p=lotSpot(b);drawBus(b).style.transform=tf(p.x,p.y,p.a)});
+  S.bays.forEach((v,i)=>{if(v){v.here=true;const p=G.bay(i,v.bus.len);drawBus(v.bus).style.transform=tf(p.x,p.y,p.a,p.s)}});
+  const cv=el('crowd',`width:${G.w}px;height:${G.lotTop}px`,'canvas'),r=Math.min(devicePixelRatio||1,3);
+  cv.width=G.w*r;cv.height=G.lotTop*r;crowdCtx=cv.getContext('2d');crowdCtx.scale(r,r);
+  drawWaiting();drawUndo();
+}
+function drawWaiting(){$('waiting').textContent=waiting(S)*ABREAST+' left'}
+function drawUndo(){$('undos').textContent=undos;$('undo').disabled=!undos||!history.length;$('undo').setAttribute('aria-label',`Undo, ${undos} left`)}
+
+// Drives an element through waypoints, turning on the spot at each corner. Returns the time it takes.
+function drive(e,pts,speed){
+  let t=0,a=pts[0].a;const frames=[{t:0,transform:tf(pts[0].x,pts[0].y,a,pts[0].s||1)}];
+  for(let i=1;i<pts.length;i++){
+    const p=pts[i],q=pts[i-1],want=p.a??a,turn=((want-a)%360+540)%360-180;
+    if(turn){a+=turn;t+=70;frames.push({t,transform:tf(q.x,q.y,a,q.s||1)})}
+    t+=Math.hypot(p.x-q.x,p.y-q.y)/speed+1;frames.push({t,transform:tf(p.x,p.y,a,p.s||1)});
+  }
+  e.style.transform=frames[frames.length-1].transform;
+  if(still)return 0;
+  e.style.zIndex=40;
+  e.animate(frames.map(f=>({transform:f.transform,offset:f.t/t})),{duration:t}).onfinish=()=>{e.style.zIndex=''};
+  return t;
+}
+function say(text,x,y){
+  const r=$('scene').getBoundingClientRect(),d=document.createElement('div');d.className='say';d.textContent=text;
+  d.style.left=Math.max(75,Math.min(innerWidth-75,r.left+x))+'px';d.style.top=r.top+y-14+'px';
+  document.body.appendChild(d);setTimeout(()=>d.remove(),1100);
+}
+function tap(b){
+  if(over||!S.lot.includes(b))return;
+  const e=busEl.get(b.id),p=lotSpot(b),stop=blocker(b,S.lot,lv.W,lv.H);
+  if(stop){
+    const d=stop.gap*G.u+5,q=lotSpot(stop.bus),x=DX[b.dir],y=DY[b.dir];
+    drive(e,[p,{x:p.x+x*d,y:p.y+y*d},p],.7);
+    if(!still)busEl.get(stop.bus.id).animate([{transform:tf(q.x,q.y,q.a)},{transform:tf(q.x+x*4,q.y+y*4,q.a)},{transform:tf(q.x,q.y,q.a)}],{duration:160,delay:d/.7});
+    return;
+  }
+  if(!S.bays.includes(null)){say('No free bays!',p.x,p.y);return}
+  history.push({lot:S.lot,bays:S.bays.map(v=>v&&{...v,on:v.on.slice()}),ring:S.ring.slice(),feeds:S.feeds.map(f=>f.slice())});
+  const bay=park(S,lv,b),v=S.bays[bay],to=G.bay(bay,b.len);
+  const L=G.left-8,R=G.left+G.lotW+8,B=G.lotTop+G.lotH+8,pts=[p];
+  if(b.dir===0)pts.push({x:p.x,y:G.laneY,a:0});
+  else{
+    let side=b.dir===1?R:L;
+    if(b.dir===2){side=p.x>G.w/2?R:L;pts.push({x:p.x,y:B,a:180},{x:side,y:B,a:side===R?90:270})}
+    else pts.push({x:side,y:p.y,a:b.dir*90});
+    pts.push({x:side,y:G.laneY,a:0});
+  }
+  const last=pts[pts.length-1];
+  if(Math.abs(to.x-last.x)>1)pts.push({x:to.x,y:G.laneY,a:to.x>last.x?90:270,s:to.s});
+  pts.push({x:to.x,y:to.y+8,a:0,s:to.s},{x:to.x,y:to.y,a:TILT,s:to.s});
+  const ms=drive(e,pts,1.25);e.classList.add('away');
+  later(()=>{v.here=true;drawBus(b)},ms);
+  S.lot.forEach(drawBus);drawUndo();
+}
+function advance(){
+  const out=step(S,true);
+  if(!out){if(lost(S)&&S.bays.every(v=>v.here)){over=true;later(lose,350)}return}
+  const {row,bay}=out,v=S.bays[bay],to=G.bay(bay,v.bus.len);
+  (spots.get(row.id)||[]).forEach((q,i)=>flights.push({x:q.x,y:q.y,x1:to.x+(i-1)*8,y1:to.y,t:performance.now()+i*35,ms:230,c:row.c,f:(row.id+i)%3}));
+  spots.delete(row.id);drawWaiting();
+  later(()=>drawBus(v.bus),250);
+  if(roomy(v))return;
+  later(()=>{
+    if(v.bus.id%2)say(THANKS[(v.bus.id>>1)%THANKS.length],to.x,to.y-20);
+    const b=busEl.get(v.bus.id),ms=drive(b,[to,{x:to.x,y:G.laneY,a:0,s:to.s},{x:G.w+G.u*3,y:G.laneY,a:90,s:to.s}],.9);
+    later(()=>{b.remove();busEl.delete(v.bus.id)},ms);
+    S.bays[bay]=null;
+    if(won(S)&&!over){over=true;later(win,500)}
+  },420);
+}
+let last=0;
+function frame(now){
+  const dt=Math.min(now-last,100);last=now;
+  if(!over&&$('overlay').hidden){clock+=dt;while(clock>=STEP&&!over){clock-=STEP;advance()}}
+  drawCrowd(dt,Math.min(clock/STEP,1));
+  requestAnimationFrame(frame);
+}
+
+function start(L){
+  run++;level=L;store.set('bus2_level',L);if(L>best){best=L;store.set('bus2_max',best)}
+  lv=makeLevel(L);S=newState(lv);history=[];undos=UNDOS;help=0;over=false;
+  document.querySelectorAll('.say').forEach(e=>e.remove());$('overlay').hidden=true;
+  $('lvl').textContent=(lv.p.rush?'⏰ ':'Lv ')+L+' ▾';
+  draw();
+  const news=L===5?['Rush hour!','The 5:42 is a bus again. Every fifth level is rush hour, with an extra colour and a more mixed-up crowd.']
+    :L===8?['Mystery buses','Grey buses keep their colour secret until the road in front of them is clear.']:null;
+  if(news&&!store.get('bus2_seen'+L,false)){store.set('bus2_seen'+L,true);card(`<h2>${news[0]}</h2><p>${news[1]}</p><button class="key go">Got it</button>`,()=>{})}
+}
+function undo(){
+  if(!undos||!history.length||(over&&won(S)))return;
+  run++;S=history.pop();undos--;help++;over=false;$('overlay').hidden=true;
+  S.bays=S.bays.map(v=>roomy(v)?v:null); // full buses had already left
+  draw();
+}
+function extraBay(){if(S.bays.length>lv.p.bays||won(S))return;run++;S.bays=S.bays.map(v=>roomy(v)?v:null);S.bays.push(null);history.forEach(h=>h.bays.push(null));help++;over=false;$('overlay').hidden=true;draw()}
+
+/* ---------- cards ---------- */
+function card(html,onGo){
+  $('card').innerHTML=html;$('overlay').hidden=false;
+  const go=$('card').querySelector('.go');
+  if(go){go.onclick=()=>{$('overlay').hidden=true;onGo()};go.focus({preventScroll:true})}
+}
+const starRow=n=>`<div class="stars" role="img" aria-label="${n} of 3 stars">${'<b>★</b>'.repeat(n)}${'★'.repeat(3-n)}</div>`;
+const trio=()=>`<div class="trio">${[0,1,2].map(k=>person({id:level*3+k,c:(level+k)%7})).join('')}</div>`;
+function win(){
+  const n=help===0?3:help===1?2:1;
+  if(n>(stars[level]||0)){stars[level]=n;store.set('bus2_stars',stars)}
+  const next=level+1;best=Math.max(best,next);store.set('bus2_max',best);store.set('bus2_level',next);
+  card(`<h2>${lv.p.rush?'Rush hour beaten!':'Everyone aboard!'}</h2>${starRow(n)}${trio()}<p>${lv.total*ABREAST} people on ${lv.buses.length} buses. ${n===3?'Smooth service!':'Finish without undo or the extra bay for three stars.'}</p><button class="key go">Level ${next}</button>`,()=>start(next));
+  for(let i=0;i<44;i++){const d=document.createElement('div');d.className='bit';d.style.cssText=`left:${Math.random()*100}vw;background:${COLOURS[i%7].c};animation-duration:${1.7+Math.random()*1.5}s;animation-delay:${Math.random()*.5}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
+}
+function lose(){
+  card(`<h2>Gridlock!</h2><p>Every bay is taken, and nobody left on the roundabout can board.</p><div class="row">${undos?'<button class="key" id="cu">Undo</button>':''}${S.bays.length===lv.p.bays?'<button class="key" id="ce">+1 bay</button>':''}<button class="key go">Try again</button></div>`,()=>start(level));
+  if($('cu'))$('cu').onclick=undo;if($('ce'))$('ce').onclick=extraBay;
+}
+function levels(){
+  let h='';for(let L=1;L<=best;L++)h+=`<button class="key ${L===level?'now':''}" data-l="${L}">${L%5?'':'⏰'}${L}<small>${'★'.repeat(stars[L]||0)||'&nbsp;'}</small></button>`;
+  card(`<h2>Levels</h2><div class="levels">${h}</div><button class="key go">Close</button>`,()=>{});
+  $('card').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>start(+b.dataset.l));
+  $('card').querySelector('.now').scrollIntoView({block:'nearest'});
+}
+$('scene').addEventListener('click',e=>{
+  const hit=e.target.closest('.bus');if(hit)return tap(lv.buses[hit.dataset.id]);
+  // a near miss counts as the closest bus, so thumbs don't need to be exact
+  const r=$('scene').getBoundingClientRect(),x=(e.clientX-r.left-G.left)/G.u,y=(e.clientY-r.top-G.lotTop)/G.u;
+  const off=b=>{const w=b.dir%2?b.len:1,h=b.dir%2?1:b.len;return Math.hypot(Math.max(b.x-x,0,x-b.x-w),Math.max(b.y-y,0,y-b.y-h))};
+  const near=S.lot.reduce((a,b)=>!a||off(b)<off(a)?b:a,null);
+  if(near&&off(near)<.5)tap(near);
+});
+$('lvl').onclick=()=>{if(!over)levels()};
+$('retry').onclick=()=>start(level);
+$('undo').onclick=undo;
+addEventListener('resize',()=>{if(!over){run++;S.bays=S.bays.map(v=>roomy(v)?v:null);if(won(S)){over=true;win()}draw()}});
+start(level);requestAnimationFrame(frame);
+if(level===1&&!Object.keys(stars).length)card(`<h2>Buses replace trains</h2>${trio()}<p>No trains from Hawksburn today. Everyone's outside, and the buses are jammed in.</p><ul>
+<li>Tap a bus to send it the way its arrow points. It needs a clear road out.</li>
+<li>It pulls into a bay, and people of its colour hop on as they come round to the exit.</li>
+<li>Full buses drive off and free up their bay.</li>
+<li>As people leave, the two streams top up the roundabout. If every bay is taken and nobody can board, it's gridlock!</li></ul><button class="key go">Start loading</button>`,()=>{});
+</script>
+</body>
+</html>
