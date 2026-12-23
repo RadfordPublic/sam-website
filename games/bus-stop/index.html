@@ -254,7 +254,7 @@ let lv,S,G,history=[],undos=UNDOS,help=0,over=false,run=0;
 const busEl=new Map(); // elements by bus id
 let spots=new Map(),flights=[],clock=0,crowdCtx=null; // crowd animation: where each row is drawn, and who is mid-hop
 const THANKS=['Ta, driver!','Bev: Stunnin\', thank you!','Thanks, driver!','Gerald: Adequate.','Drop me at Toscanos?','Margot: Finally, darling.','Should have got the 72.','Sam: Is there pasta on this bus?','Cheers, driver!'];
-const STEP=115,TILT=-14; // ms per place on the roundabout; angle of the bays
+const STEP=240,TILT=-14; // ms per place on the roundabout; angle of the bays
 const later=(f,ms)=>{const mine=run;setTimeout(()=>{if(mine===run)f()},ms)};
 const tf=(x,y,a=0,s=1)=>`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${a}deg) scale(${s})`;
 function el(cls,css,tag='div'){const e=document.createElement(tag);e.className=cls;e.style.cssText=css;$('scene').appendChild(e);return e}

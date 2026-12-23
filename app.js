@@ -164,9 +164,14 @@
   var H = window.innerHeight;
   var wallOpts = { isStatic: true, restitution: 0.55, friction: 0.7 };
 
-  var ground = Bodies.rectangle(W / 2, H + 40, W * 2, 80, wallOpts);
-  var leftWall = Bodies.rectangle(-40, H / 2, 80, H * 2, wallOpts);
-  var rightWall = Bodies.rectangle(W + 40, H / 2, 80, H * 2, wallOpts);
+  function makeWalls() {
+    return [
+      Bodies.rectangle(W / 2, H + 40, W * 2, 80, wallOpts), // ground
+      Bodies.rectangle(-40, H / 2, 80, H * 2, wallOpts),
+      Bodies.rectangle(W + 40, H / 2, 80, H * 2, wallOpts),
+    ];
+  }
+  var walls = makeWalls();
 
   var buddyW = 56;
   var buddyH = 110;
@@ -177,16 +182,15 @@
   });
   Matter.Body.setInertia(buddyBody, Infinity);
 
-  World.add(engine.world, [ground, leftWall, rightWall, buddyBody]);
+  World.add(engine.world, walls.concat(buddyBody));
   buddyEl.classList.add("ready");
 
   var bodies = [{ body: buddyBody, el: buddyEl, w: buddyW, h: buddyH }];
 
   chips.forEach(function (chip, i) {
     var order = chips.length - 1 - i;
-    var rect = chip.getBoundingClientRect();
-    var w = rect.width;
-    var h = rect.height;
+    var w = chip.offsetWidth;
+    var h = chip.offsetHeight;
     var startLeft = 20 + Math.random() * Math.min(260, W * 0.3);
     var startX = startLeft + w / 2;
     var startY = -150 - order * 90;
@@ -207,6 +211,41 @@
       World.add(engine.world, body);
       chip.classList.add("ready");
     }, order * 100);
+  });
+
+  // Rotating a phone or resizing the window moves the floor and walls, and
+  // brings along anything they would otherwise leave stranded off screen.
+  // Things already thrown off screen stay gone, so the death screen still works.
+  window.addEventListener("resize", function () {
+    var oldW = W;
+    var oldH = H;
+    W = window.innerWidth;
+    H = window.innerHeight;
+    World.remove(engine.world, walls);
+    walls = makeWalls();
+    World.add(engine.world, walls);
+
+    bodies.forEach(function (b) {
+      // Text can wrap differently at the new width, so match the body to it.
+      var w = b.el.offsetWidth;
+      var h = b.el.offsetHeight;
+      if (b.el !== buddyEl && (w !== b.w || h !== b.h)) {
+        var angle = b.body.angle;
+        Matter.Body.setAngle(b.body, 0);
+        Matter.Body.scale(b.body, w / b.w, h / b.h);
+        Matter.Body.setAngle(b.body, angle);
+        b.w = w;
+        b.h = h;
+      }
+
+      var pos = b.body.position;
+      if (pos.x < 0 || pos.x > oldW || pos.y > oldH) return;
+      var bounds = b.body.bounds;
+      Matter.Body.translate(b.body, {
+        x: Math.max(Math.min(0, W - bounds.max.x), -bounds.min.x),
+        y: Math.min(0, H - bounds.max.y),
+      });
+    });
   });
 
   var runner = Runner.create();
