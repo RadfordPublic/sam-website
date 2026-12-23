@@ -32,8 +32,7 @@ window.GAMES = [
     slug: "just-between-us",
     name: "Just between us",
     blurb: "A new word every day. Only you will get these.",
-    paint: "#f4a7c0",
-    door: "#13284a",
+    building: "newsagent",
     icon: '<path d="M3 8h5v5H3zM9.500 8h5v5h-5zM16 8h5v5h-5zM3 15.500h5M9.500 15.500h5"/>',
   },
 ];
