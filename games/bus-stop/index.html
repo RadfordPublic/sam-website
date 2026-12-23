@@ -14,24 +14,25 @@ body{height:100dvh;background:#cfe8f3;color:var(--ink);font-family:Fredoka,syste
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #e0662f;outline-offset:2px}
 svg{display:block}
-#app{max-width:480px;height:100%;margin:0 auto;padding:10px 10px 0;display:flex;flex-direction:column;gap:10px}
-header{flex:none;display:flex;align-items:center;gap:8px}
-h1{flex:1;min-width:0;margin:0;text-align:center;font:400 clamp(16px,5.2vw,23px)/1.4 Pacifico,cursive;white-space:nowrap}
+#app{max-width:480px;height:100%;margin:0 auto;padding:0 10px;display:flex;flex-direction:column;position:relative}
+header{position:absolute;z-index:55;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+header .key{pointer-events:auto}
+#lvl{position:absolute;left:50%;margin-left:-43px;width:86px;padding:0}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 .key{height:44px;min-width:44px;padding:0 12px;background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);font-weight:600;font-size:16px;white-space:nowrap}
 .key:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .key:disabled{opacity:.45;cursor:default;transform:none;box-shadow:0 4px 0 var(--ink)}
 
-/* the scene: queue, bays and car park share one coordinate system */
-#scene{flex:1;min-height:0;position:relative;margin:0 -10px}
+/* the scene: roundabout, bays and car park share one coordinate system */
+#scene{flex:1;min-height:0;position:relative;margin:0 -10px;overflow:hidden;background:#e9eef4}
 #scene>*{position:absolute}
-.plaza{left:0;right:0;top:0;background:#f4efe4;border-block:3px solid var(--ink)}
-.waiting{left:14px;font-weight:600;font-size:14px}
-.tarmac{left:0;right:0;bottom:0;background:#5a6478}
-.bay{border:3px solid #fff;border-bottom:0;border-radius:4px 4px 0 0;padding:0;background:none;color:#fff;font-weight:600;font-size:13px;line-height:1.15}
+.plaza{left:0;top:0}
+.crowd{left:0;top:0;z-index:50;pointer-events:none}
+.waiting{left:0;right:0;text-align:center;font-weight:600;font-size:14px;line-height:20px}
+.tarmac{left:0;right:0;bottom:0;background:#5a6478;border-top:3px solid #fff}
+.bay{transform:rotate(-14deg);border:3px solid #fff;border-bottom:0;border-radius:4px 4px 0 0;padding:0;background:none;color:#fff;font-weight:600;font-size:13px;line-height:1.15}
 .bay.locked{border-color:#ffe08a;border-style:dashed;color:#ffe08a;cursor:pointer}
 .lot{background:#6d778b;border-radius:14px}
-.who{left:0;top:0;width:21px;height:28px;transition:transform .13s linear;pointer-events:none}
-.who svg{width:100%;height:100%}
 .bus{left:0;top:0;padding:0;border:0;background:none}
 .bus svg{width:100%;height:100%;pointer-events:none}
 .bus.away{pointer-events:none}
@@ -62,16 +63,16 @@ h1{flex:1;min-width:0;margin:0;text-align:center;font:400 clamp(16px,5.2vw,23px)
 .bit{position:fixed;top:-14px;z-index:101;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
 .key.count{padding:0 9px}
-@media (prefers-reduced-motion:reduce){.trio svg{animation:none}.who{transition:none}.bit{display:none}}
+@media (prefers-reduced-motion:reduce){.trio svg{animation:none}.bit{display:none}}
 </style>
 </head>
 <body>
 <script src="../games.js" data-game="bus-stop"></script>
 <div id="app">
   <header>
-    <button class="key" id="lvl" aria-label="Choose a level"></button>
     <h1>Alice's Bus Stop</h1>
     <button class="key count" id="undo"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3 3 7l4 4M3.500 7H12a5 5 0 0 1 0 10H8"/></svg><span id="undos"></span></button>
+    <button class="key" id="lvl" aria-label="Choose a level"></button>
     <button class="key" id="retry" aria-label="Restart level">↻</button>
   </header>
   <div id="scene"></div>
@@ -79,7 +80,10 @@ h1{flex:1;min-width:0;margin:0;text-align:center;font:400 clamp(16px,5.2vw,23px)
 <div class="overlay" id="overlay" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
 <script>
 /* ---------- rules (no DOM in this section) ---------- */
-const BAYS=4, UNDOS=3;
+const UNDOS=3;
+// The roundabout: RING places going clockwise. Place 0 is the way out at the bottom; the two streams join at JOIN.
+// A row is ABREAST people of one colour, who always move and board together.
+const RING=20, JOIN=[7,13], ABREAST=3;
 const DX=[0,1,0,-1], DY=[-1,0,1,0]; // directions: up, right, down, left
 
 function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -88,8 +92,11 @@ function params(L){
   return {rush,
     W:Math.min(4+(L>>1),7), H:Math.min(4+(L+1>>1),8),
     colours:Math.min(3+Math.floor(L/3)+(rush?1:0),7),
-    parked:L<4?2:3,              // bays the built-in solution needs; there are always 4
-    run:L<3?6:L<8?4:rush?2:3,    // longest stretch of one colour in the queue
+    bays:L<6?4:3,
+    parked:2,                    // bays the built-in solution needs, so there is always one to spare
+    run:rush?3:5,                // longest block of one colour, in rows
+    dig:L<4?0:Math.min(.3+L*.04,.9), // how often the crowd wants a bus that is buried
+    start:RING-3,
     mystery:L<8?0:Math.min(.05+L*.005,.2)};
 }
 // Car park shapes, given a cell and its distance from the edges.
@@ -111,12 +118,15 @@ function blocker(b,others,W,H){
     const o=others.find(o=>o!==b&&hits(o,x,y));if(o)return {bus:o,gap};
   }
 }
-const seats=b=>b.len*2;
+const rows=b=>b.len*2, seats=b=>rows(b)*ABREAST;
 
 // Levels are seeded by number: retrying a level gives the same puzzle.
+// PICKED nudges the seed of the first 100 levels to a layout chosen by test players so the difficulty climbs steadily.
+// It only suits the rules above, so changing how levels are made means choosing again.
+const PICKED=[0,0,0,0,0,81,17,27,12,82,65,39,2,19,17,9,29,55,4,32,25,32,88,7,33,57,15,46,58,36,24,21,10,33,64,46,34,16,82,11,0,85,12,15,44,46,68,77,19,30,0,63,63,87,61,17,23,54,39,65,0,81,66,10,32,26,3,69,0,58,48,14,26,43,27,75,49,73,58,57,11,68,28,60,45,30,68,13,27,64,48,15,3,27,12,28,73,28,6,57];
 function makeLevel(L){
   const p=params(L),{W,H}=p;
-  for(let seed=L*7919;;seed++){
+  for(let seed=L*7919+(PICKED[L-1]||0);;seed++){
     const r=rng(seed),pick=a=>a[r()*a.length|0];
     const shape=L<3?SHAPES[0]:SHAPES[L%SHAPES.length],taken=new Set(),buses=[];
     const open=(x,y)=>x<W&&y<H&&shape(x,y,W,H)&&!taken.has(y*W+x);
@@ -137,22 +147,35 @@ function makeLevel(L){
       const [b,dir]=pick(ways);b.dir=dir;order.push(b);left.splice(left.indexOf(b),1);
     }
     if(left.length)continue;
+    // Reorder the solution so it digs: pick a buried bus and clear only what is in its way.
+    if(p.dig){
+      const lot=order.splice(0);
+      const free=b=>{for(let o;(o=blocker(b,lot,W,H));)free(o.bus);order.push(b);lot.splice(lot.indexOf(b),1)};
+      while(lot.length)free(r()<p.dig?pick(lot):pick(lot.filter(b=>!blocker(b,lot,W,H))));
+    }
     const bag=buses.map((_,i)=>i%p.colours);
     order.forEach(b=>{b.c=bag.splice(r()*bag.length|0,1)[0];b.m=r()<p.mystery});
-    // Write the queue by playing that order with only p.parked bays.
-    const queue=[],active=[],todo=order.slice();
+    // Write the crowd by playing that order with only p.parked bays.
+    const crowd=[],active=[],todo=order.slice();
     for(;;){
-      while(active.length<p.parked&&todo.length){const b=todo.shift();active.push({c:b.c,n:seats(b)})}
+      while(active.length<p.parked&&todo.length){const b=todo.shift();active.push({c:b.c,n:rows(b)})}
       if(!active.length)break;
       const a=pick(active),n=Math.min(a.n,1+(r()*p.run|0));
-      for(let k=0;k<n;k++)queue.push(a.c);
+      for(let k=0;k<n;k++)crowd.push({id:crowd.length,c:a.c});
       if(!(a.n-=n))active.splice(active.indexOf(a),1);
     }
-    const lv={p,W,H,buses,order,queue};
+    // The first people are already on the roundabout; the rest wait in two streams, dealt out in blocks of colour.
+    const ring=Array(RING).fill(null),feeds=[[],[]],first=Math.min(p.start,crowd.length);
+    for(let k=0;k<first;k++)ring[RING-1-k]=crowd[k];
+    for(let k=first,side=0;k<crowd.length;k++){
+      if(k>first&&crowd[k].c!==crowd[k-1].c)side=feeds[0].length>feeds[1].length?1:0;
+      feeds[side].push(crowd[k]);
+    }
+    const lv={p,W,H,buses,order,ring,feeds,total:crowd.length};
     if(solves(lv))return lv;
   }
 }
-function newState(lv){return {lot:lv.buses.slice(),bays:Array(BAYS).fill(null),head:0}}
+function newState(lv){return {lot:lv.buses.slice(),bays:Array(lv.p.bays).fill(null),ring:lv.ring.slice(),feeds:lv.feeds.map(f=>f.slice())}}
 const canLeave=(s,lv,b)=>!blocker(b,s.lot,lv.W,lv.H);
 // Parks bus b if its road is clear and a bay is free. Returns the bay number, or -1.
 function park(s,lv,b){
@@ -160,23 +183,35 @@ function park(s,lv,b){
   if(bay<0||!s.lot.includes(b)||!canLeave(s,lv,b))return -1;
   s.lot=s.lot.filter(o=>o!==b);s.bays[bay]={bus:b,on:[],here:false};return bay;
 }
-// The bay the person at the front would board from: the fullest bus of their colour.
-function boardingBay(s,lv,arrivedOnly){
-  let best=-1;const c=lv.queue[s.head];
-  s.bays.forEach((v,i)=>{if(v&&v.bus.c===c&&v.on.length<seats(v.bus)&&(!arrivedOnly||v.here)&&(best<0||v.on.length>s.bays[best].on.length))best=i});
+const roomy=v=>v&&v.on.length<rows(v.bus);
+// The bay a row of colour c would board from: the fullest bus that still has room.
+function bayFor(s,c,arrivedOnly){
+  let best=-1;
+  s.bays.forEach((v,i)=>{if(roomy(v)&&v.bus.c===c&&(!arrivedOnly||v.here)&&(best<0||v.on.length>s.bays[best].on.length))best=i});
   return best;
 }
-function board(s,bay){const v=s.bays[bay];v.on.push(s.head++);return v.on.length===seats(v.bus)}
-const won=(s,lv)=>s.head>=lv.queue.length;
-const lost=(s,lv)=>!won(s,lv)&&s.bays.every(v=>v&&v.on.length<seats(v.bus))&&boardingBay(s,lv)<0;
-function settle(s,lv){for(let b;!won(s,lv)&&(b=boardingBay(s,lv))>=0;)if(board(s,b))s.bays[b]=null}
+// Moves the roundabout on by one place. Returns {row,bay} if a row boarded.
+function step(s,arrivedOnly){
+  const ring=s.ring;ring.unshift(ring.pop());
+  let out=null;const row=ring[0],bay=row?bayFor(s,row.c,arrivedOnly):-1;
+  if(bay>=0){ring[0]=null;s.bays[bay].on.push(row.id);out={row,bay}}
+  // a gap goes to whichever stream is longer, so both keep moving
+  JOIN.forEach((at,k)=>{const f=s.feeds[k],o=s.feeds[1-k];if(!ring[at]&&f.length&&(f.length>o.length||(f.length===o.length&&k===0)))ring[at]=f.shift()});
+  return out;
+}
+const waiting=s=>s.ring.filter(Boolean).length+s.feeds[0].length+s.feeds[1].length;
+const won=s=>waiting(s)===0;
+// True while the roundabout can still change by itself: someone can board, or a stream can fill a gap.
+const flowing=s=>s.ring.some(r=>r&&bayFor(s,r.c)>=0)||(s.ring.includes(null)&&s.feeds[0].length+s.feeds[1].length>0);
+const lost=s=>!won(s)&&s.bays.every(roomy)&&!flowing(s);
+function settle(s){while(flowing(s)){const o=step(s);if(o&&!roomy(s.bays[o.bay]))s.bays[o.bay]=null}}
 function solves(lv){
   const s=newState(lv);
   for(const b of lv.order){
     if(s.bays.filter(Boolean).length>=lv.p.parked||park(s,lv,b)<0)return false;
-    if(s.bays.filter(Boolean).length===lv.p.parked||s.lot.length===0)settle(s,lv);
+    if(s.bays.filter(Boolean).length===lv.p.parked||!s.lot.length)settle(s);
   }
-  return won(s,lv);
+  return won(s);
 }
 
 /* ---------- drawing ---------- */
@@ -189,23 +224,26 @@ const COLOURS=[
   {n:'purple',c:'#8250c8',s:'<path d="M0-7 6 0 0 7-6 0Z"/>'},
   {n:'orange',c:'#f58a2c',s:'<rect x="-5" y="-5" width="10" height="10" rx="1"/>'},
   {n:'pink',c:'#f59ac6',s:'<path d="M-2.300-6.500h4.600v4.200h4.200v4.600H2.300v4.200h-4.600V2.300h-4.200v-4.600h4.200Z"/>'}];
-const SKIN=['#ffe0c8','#f2c19c','#c98d62','#8a5636','#ffd3b0'],HAIR=['#3a2618','#8b4f27','#e4b04a','#1f1f2b','#b9471f','#d9dce3'];
 const mark=(c,x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" stroke="${INK}" stroke-width="1.600" stroke-linejoin="round">${COLOURS[c].s}</g>`;
+const SKIN=['#ffe0c8','#e8b48c','#a56a43'];
+// People wear hoodies in the colour of their bus, so a crowd reads as blocks of colour.
+function hood(c,k){
+  const st=`fill="${COLOURS[c].c}" stroke="${INK}" stroke-width="1.700"`;
+  return `${['',`<circle cx="4.500" cy="4.500" r="3" ${st}/><circle cx="19.500" cy="4.500" r="3" ${st}/>`,`<circle cx="12" cy="2.600" r="2.300" fill="#fff" stroke="${INK}" stroke-width="1.500"/>`][k]}<circle cx="12" cy="11.500" r="9.300" ${st}/><ellipse cx="12" cy="13" rx="6.200" ry="5.200" fill="${SKIN[k]}"/><circle cx="9.700" cy="12.600" r="1.150" fill="${INK}"/><circle cx="14.300" cy="12.600" r="1.150" fill="${INK}"/><path d="M10 15.400Q12 17 14 15.400" stroke="${INK}" stroke-width="1.100" fill="none" stroke-linecap="round"/>`;
+}
+const person=w=>`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="124" viewBox="0 0 24 31" aria-hidden="true"><path d="M3.500 30Q2.500 18 12 18T20.500 30Z" fill="${COLOURS[w.c].c}" stroke="${INK}" stroke-width="1.700" stroke-linejoin="round"/>${hood(w.c,w.id%3)}${mark(w.c,12,25.500,.5)}</svg>`;
+// The crowd is drawn on a canvas from ready-made pictures of each colour and face.
+const sprites=COLOURS.map((_,c)=>SKIN.map((_,k)=>{
+  const cv=document.createElement('canvas'),im=new Image();cv.width=96;cv.height=124;
+  im.onload=()=>cv.getContext('2d').drawImage(im,0,0,96,124);
+  im.src='data:image/svg+xml,'+encodeURIComponent(person({c,id:k}));return cv;
+}));
 
-function head(w){
-  const h=HAIR[w.id*5%6],k=SKIN[w.id*3%5],st=`stroke="${INK}" stroke-width="2" stroke-linejoin="round"`;
-  const back=[`<path d="M7 16Q6 3 20 3T33 16L34 27H6Z" fill="${h}" ${st}/>`,'',`<circle cx="7" cy="8" r="5" fill="${h}" ${st}/><circle cx="33" cy="8" r="5" fill="${h}" ${st}/>`,`<circle cx="20" cy="3.500" r="4.500" fill="${h}" ${st}/>`][w.id%4];
-  return `${back}<circle cx="20" cy="17" r="12" fill="${k}" ${st}/><path d="M8 16Q8 4 20 4T32 16Q27 10 20 10T8 16Z" fill="${h}" ${st}/><circle cx="15.500" cy="18" r="1.800" fill="${INK}"/><circle cx="24.500" cy="18" r="1.800" fill="${INK}"/><path d="M17 22.500Q20 25 23 22.500" stroke="${INK}" stroke-width="1.800" fill="none" stroke-linecap="round"/>`;
-}
-function person(w){
-  const st=`stroke="${INK}" stroke-width="2" stroke-linejoin="round"`;
-  return `<svg viewBox="0 -2 40 54" aria-hidden="true"><path d="M15 44v6M25 44v6" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M8 46Q6 28 20 28T32 46Z" fill="${COLOURS[w.c].c}" ${st}/>${head(w)}${mark(w.c,20,38,.95)}</svg>`;
-}
 // Drawn pointing up. In the car park you see the roof and its arrow; in a bay the roof is off.
 function busSVG(b,o){
   const h=40*b.len,st=`stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"`,cy=h/2+(b.len===2?-3:-4);let mid='';
-  if(o.open)for(let i=0;i<seats(b);i++){const x=12.500+i%2*15,y=25+(i>>1)*17;
-    mid+=o.on[i]==null?`<circle cx="${x}" cy="${y}" r="5.500" fill="${INK}" opacity=".45"/>`:`<svg x="${x-8}" y="${y-8}" width="16" height="16" viewBox="2 -2 36 34">${head({id:o.on[i]})}</svg>`}
+  if(o.open)for(let i=0;i<seats(b);i++){const x=11+i%3*9,y=25+(i/3|0)*17,row=o.on[i/3|0];
+    mid+=row==null?`<circle cx="${x}" cy="${y}" r="3.700" fill="${INK}" opacity=".5"/>`:`<svg x="${x-6}" y="${y-7}" width="12" height="12.500" viewBox="1 0 22 22">${hood(b.c,(row+i)%3)}</svg>`}
   else mid=`<path d="M20 ${cy-14} 31 ${cy-1}H24.500V${cy+14}H15.500V${cy-1}H9Z" fill="#fff" ${st}/>`;
   return `<svg viewBox="0 0 40 ${h}" aria-hidden="true"><rect x="3" y="2" width="34" height="${h-4}" rx="8" fill="${o.secret?'#8d97a8':COLOURS[b.c].c}" ${st}/>
   <path d="M8 13Q8 7 13 7H27Q32 7 32 13V15H8Z" fill="#d9eef7" stroke="${INK}" stroke-width="2"/>${mid}
@@ -218,23 +256,39 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let level=store.get('bus2_level',1),best=Math.max(store.get('bus2_max',1),level),stars=store.get('bus2_stars',{});
 let lv,S,G,history=[],undos=UNDOS,help=0,over=false,run=0;
-const busEl=new Map(),whoEl=new Map(); // elements by bus id and by place in the queue
+const busEl=new Map(); // elements by bus id
+let spots=new Map(),flights=[],clock=0,crowdCtx=null; // crowd animation: where each row is drawn, and who is mid-hop
+const STEP=115,TILT=-14; // ms per place on the roundabout; angle of the bays
 const later=(f,ms)=>{const mine=run;setTimeout(()=>{if(mine===run)f()},ms)};
 const tf=(x,y,a=0,s=1)=>`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${a}deg) scale(${s})`;
 function el(cls,css,tag='div'){const e=document.createElement(tag);e.className=cls;e.style.cssText=css;$('scene').appendChild(e);return e}
 
 // Works out where everything goes for this screen and level.
 function measure(){
-  const w=$('scene').clientWidth,h=$('scene').clientHeight,small=h<560;
-  const gap=small?25:30,plaza=gap*3+8,bayH=small?66:92,lane=small?28:38,lotTop=plaza+8+bayH+lane;
-  const u=Math.min((w-40)/lv.W,(h-lotTop-20)/lv.H,56),lotW=u*lv.W,lotH=u*lv.H,left=(w-lotW)/2;
-  const n=BAYS+1,bw=Math.min((w-20)/n,76),bx=(w-bw*n)/2;
-  // the queue starts mid-plaza, then winds right, left and right again
-  const y0=plaza-gap/2-2,path=document.createElementNS('http://www.w3.org/2000/svg','path'),R=gap/2;
-  path.setAttribute('d',`M${w/2} ${y0}H${w-24}a${R} ${R} 0 0 0 0 ${-gap}H24a${R} ${R} 0 0 1 0 ${-gap}H${w-14}`);
-  const spots=[];for(let d=0,t=path.getTotalLength();d<=t;d+=17){const q=path.getPointAtLength(d);spots.push([q.x,q.y])}
-  G={w,h,plaza,bayY:plaza+8,bayH,laneY:lotTop-lane/2-2,lotTop,left,lotW,lotH,u,spots,y0,
-    bay:(i,len)=>({x:bx+bw*(i+.5),y:plaza+8+bayH/2+2,s:Math.min(1.15,(bayH-8)/(len*u),(bw-14)/u)}),bx,bw};
+  const w=$('scene').clientWidth,h=$('scene').clientHeight,small=h<600;
+  const lane3=small?13:16,band=lane3*3,rx=Math.min(w*.31,138),ry=small?33:47,cx=w/2;
+  const cy=57+band/2+ry,plaza=cy+ry+band/2+9,bayH=small?60:88,lane=small?28:40,lotTop=plaza+10+bayH+lane;
+  const u=Math.min((w-40)/lv.W,(h-lotTop-18)/lv.H,56),lotW=u*lv.W,lotH=u*lv.H,left=(w-lotW)/2;
+  const n=lv.p.bays+1,bw=Math.min((w-34)/n,74),bx=(w-bw*n)/2;
+  // evenly spaced points round the oval, clockwise from the bottom, each with its outward direction
+  const raw=[];let len=0;
+  for(let i=0;i<=720;i++){const t=Math.PI/2+i/720*Math.PI*2,x=cx+rx*Math.cos(t),y=cy+ry*Math.sin(t);if(i)len+=Math.hypot(x-raw[i-1].x,y-raw[i-1].y);
+    const nx=Math.cos(t)/rx,ny=Math.sin(t)/ry,m=Math.hypot(nx,ny);raw.push({x,y,nx:nx/m,ny:ny/m,d:len})}
+  const ring=q=>{const d=((q%RING)+RING)%RING/RING*len;let a=0,b=720;while(b-a>1){const m=a+b>>1;raw[m].d<=d?a=m:b=m}return raw[a]};
+  // each stream curves down from the top of the screen into its joining place
+  const chutes=JOIN.map((at,k)=>{const e=ring(at),dir=k?1:-1,x0=cx+dir*w*.245;
+    return {e,x0,at:d=>{const t=Math.max(0,1-d/(e.y+30)),y=e.y-d,x=x0+(e.x-x0)*t*t;return {x,y,nx:1,ny:0}}}});
+  G={w,h,plaza,cx,cy,rx,ry,band,lane3,ring,chutes,gap:len/RING,bayY:plaza+10,bayH,laneY:lotTop-lane/2-2,lotTop,left,lotW,lotH,u,bx,bw,
+    bay:(i,l)=>({x:bx+bw*(i+.5),y:plaza+10+bayH/2+2,a:TILT,s:Math.min(1.15,(bayH-8)/(l*u),(bw-22)/u)})};
+}
+// Roads, kerbs and shelters.
+function plazaSVG(){
+  const {w,plaza,cx,cy,rx,ry,band}=G,side=G.chutes.map(c=>`M${c.x0} -20Q${c.x0} ${c.e.y*.45} ${c.e.x} ${c.e.y}`).join('');
+  const road=(width,colour)=>`<g fill="none" stroke="${colour}" stroke-width="${width}"><path d="${side}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></g>`;
+  const shelter=x=>`<g transform="translate(${x} ${plaza-58})" stroke="${INK}" stroke-width="2" stroke-linejoin="round"><path d="M5 14V48M35 14V48" fill="none"/><rect x="7" y="16" width="26" height="20" fill="#d9eef7"/><rect x="8" y="37" width="24" height="5" fill="#b9793f"/><path d="M1 14 6 4H34L39 14Z" fill="#7fb8dc"/></g>`;
+  return `<svg width="${w}" height="${plaza+4}" aria-hidden="true">${road(band+17,INK)}${road(band+12,'#fff')}${road(band+5,'#5a6478')}
+  <rect x="${cx-40}" y="${cy+ry}" width="80" height="${plaza-cy-ry+4}" fill="#5a6478"/><path d="M${cx-41} ${cy+ry+band/2+1}V${plaza+4}M${cx+41} ${cy+ry+band/2+1}V${plaza+4}" stroke="#fff" stroke-width="4"/>
+  ${w>=350?shelter(4)+shelter(w-44):''}</svg>`;
 }
 const lotSpot=b=>{const m=b.len/2,h=b.dir%2;return {x:G.left+(b.x+(h?m:.5))*G.u,y:G.lotTop+(b.y+(h?.5:m))*G.u,a:b.dir*90}};
 
@@ -249,29 +303,42 @@ function drawBus(b){
   e.setAttribute('aria-label',`${secret?'mystery':COLOURS[b.c].n} bus, ${seats(b)} seats, facing ${['up','right','down','left'][b.dir]}${v?', in a bay':clear?'':', blocked'}`);
   return e;
 }
-function drawQueue(){
-  for(const [i,e] of whoEl)if(i<S.head){e.remove();whoEl.delete(i)}
-  G.spots.forEach(([x,y],k)=>{
-    const i=S.head+k;if(i>=lv.queue.length)return;
-    let e=whoEl.get(i);if(!e){e=el('who','');e.innerHTML=person({id:i,c:lv.queue[i]});whoEl.set(i,e)}
-    e.style.zIndex=k?5+Math.round(y/10):30;e.style.transform=k?tf(x,y):tf(x-7,y-4,0,1.45); // whoever is next stands out
-  });
-  $('waiting').textContent=lv.queue.length-S.head+' waiting';
+// Draws everyone, easing each person towards where their row should be now.
+function drawCrowd(dt,part){
+  const g=crowdCtx;if(!g)return;
+  const all=[],ease=1-Math.exp(-dt/55),k=G.lane3/16,W=24*k,H=31*k;
+  const place=(row,at)=>{
+    let q=spots.get(row.id);const to=[-1,0,1].map(i=>({x:at.x+at.nx*i*G.lane3,y:at.y+at.ny*i*G.lane3}));
+    if(!q)spots.set(row.id,q=to);
+    else to.forEach((t,i)=>{q[i]={x:q[i].x+(t.x-q[i].x)*ease,y:q[i].y+(t.y-q[i].y)*ease}});
+    q.forEach((t,i)=>all.push({x:t.x,y:t.y,c:row.c,f:(row.id+i)%3}));
+  };
+  S.ring.forEach((row,i)=>{if(row)place(row,G.ring(i-1+part))});
+  S.feeds.forEach((f,side)=>{const c=G.chutes[side];for(let i=0;i<f.length;i++){const d=G.band/2+9+i*20*k;if(c.e.y-d<-30)break;place(f[i],c.at(d))}});
+  const now=performance.now();
+  flights=flights.filter(f=>now<f.t+f.ms);
+  flights.forEach(f=>{const t=Math.max(0,(now-f.t)/f.ms);all.push({x:f.x+(f.x1-f.x)*t,y:f.y+(f.y1-f.y)*t-Math.sin(t*Math.PI)*14,c:f.c,f:f.f,top:1})});
+  all.sort((a,b)=>(a.top||0)-(b.top||0)||a.y-b.y);
+  g.clearRect(0,0,G.w,G.lotTop);
+  all.forEach(a=>g.drawImage(sprites[a.c][a.f],a.x-W/2,a.y-H*.55,W,H));
 }
 // Rebuilds the whole scene from the current state.
 function draw(){
-  measure();$('scene').textContent='';busEl.clear();whoEl.clear();
-  el('tarmac',`top:${G.plaza}px`);el('plaza',`height:${G.plaza}px`);
-  el('waiting',`top:${G.y0-10}px`).id='waiting';
+  measure();$('scene').textContent='';busEl.clear();spots.clear();flights=[];
+  el('tarmac',`top:${G.plaza}px`);el('plaza','').innerHTML=plazaSVG();
+  el('waiting',`top:${G.cy-10}px`).id='waiting';
   el('lot',`left:${G.left-6}px;top:${G.lotTop-6}px;width:${G.lotW+12}px;height:${G.lotH+12}px`);
-  for(let i=0;i<=BAYS;i++){
+  for(let i=0;i<=lv.p.bays;i++){
     const locked=i>=S.bays.length,e=el('bay'+(locked?' locked':''),`left:${G.bx+G.bw*i+2}px;top:${G.bayY}px;width:${G.bw-4}px;height:${G.bayH}px`,locked?'button':'div');
     if(locked){e.innerHTML='+1<br>bay';e.id='extra';e.setAttribute('aria-label','Open one extra bay');e.onclick=extraBay}
   }
   S.lot.forEach(b=>{const p=lotSpot(b);drawBus(b).style.transform=tf(p.x,p.y,p.a)});
-  S.bays.forEach((v,i)=>{if(v){v.here=true;const p=G.bay(i,v.bus.len);drawBus(v.bus).style.transform=tf(p.x,p.y,0,p.s)}});
-  drawQueue();drawUndo();
+  S.bays.forEach((v,i)=>{if(v){v.here=true;const p=G.bay(i,v.bus.len);drawBus(v.bus).style.transform=tf(p.x,p.y,p.a,p.s)}});
+  const cv=el('crowd',`width:${G.w}px;height:${G.lotTop}px`,'canvas'),r=Math.min(devicePixelRatio||1,3);
+  cv.width=G.w*r;cv.height=G.lotTop*r;crowdCtx=cv.getContext('2d');crowdCtx.scale(r,r);
+  drawWaiting();drawUndo();
 }
+function drawWaiting(){$('waiting').textContent=waiting(S)*ABREAST+' left'}
 function drawUndo(){$('undos').textContent=undos;$('undo').disabled=!undos||!history.length;$('undo').setAttribute('aria-label',`Undo, ${undos} left`)}
 
 // Drives an element through waypoints, turning on the spot at each corner. Returns the time it takes.
@@ -303,7 +370,7 @@ function tap(b){
     return;
   }
   if(!S.bays.includes(null)){say('No free bays!',p.x,p.y);return}
-  history.push({lot:S.lot,bays:S.bays.map(v=>v&&{...v,on:v.on.slice()}),head:S.head});
+  history.push({lot:S.lot,bays:S.bays.map(v=>v&&{...v,on:v.on.slice()}),ring:S.ring.slice(),feeds:S.feeds.map(f=>f.slice())});
   const bay=park(S,lv,b),v=S.bays[bay],to=G.bay(bay,b.len);
   const L=G.left-8,R=G.left+G.lotW+8,B=G.lotTop+G.lotH+8,pts=[p];
   if(b.dir===0)pts.push({x:p.x,y:G.laneY,a:0});
@@ -315,33 +382,34 @@ function tap(b){
   }
   const last=pts[pts.length-1];
   if(Math.abs(to.x-last.x)>1)pts.push({x:to.x,y:G.laneY,a:to.x>last.x?90:270,s:to.s});
-  pts.push({x:to.x,y:to.y,a:0,s:to.s});
+  pts.push({x:to.x,y:to.y+8,a:0,s:to.s},{x:to.x,y:to.y,a:TILT,s:to.s});
   const ms=drive(e,pts,1.25);e.classList.add('away');
   later(()=>{v.here=true;drawBus(b)},ms);
   S.lot.forEach(drawBus);drawUndo();
 }
-function tick(){
-  if(!S||over||!$('overlay').hidden)return;
-  const i=boardingBay(S,lv,true);
-  if(i<0){
-    if(lost(S,lv)&&S.bays.every(v=>v.here)){over=true;later(lose,350)}
-    return;
-  }
-  const v=S.bays[i],n=S.head,e=whoEl.get(n),to=G.bay(i,v.bus.len),full=board(S,i);
-  whoEl.delete(n);e.style.zIndex=45;e.style.transition='transform .2s ease-in';e.style.transform=tf(to.x,to.y,0,.7);
-  setTimeout(()=>e.remove(),200);
-  drawQueue();
-  later(()=>drawBus(v.bus),180);
-  if(!full)return;
+function advance(){
+  const out=step(S,true);
+  if(!out){if(lost(S)&&S.bays.every(v=>v.here)){over=true;later(lose,350)}return}
+  const {row,bay}=out,v=S.bays[bay],to=G.bay(bay,v.bus.len);
+  (spots.get(row.id)||[]).forEach((q,i)=>flights.push({x:q.x,y:q.y,x1:to.x+(i-1)*8,y1:to.y,t:performance.now()+i*35,ms:230,c:row.c,f:(row.id+i)%3}));
+  spots.delete(row.id);drawWaiting();
+  later(()=>drawBus(v.bus),250);
+  if(roomy(v))return;
   later(()=>{
     if(v.bus.id%2)say(['Thanks, driver!','Ta, driver!','Cheers, driver!'][v.bus.id%3],to.x,to.y-20);
-    const b=busEl.get(v.bus.id),ms=drive(b,[{...to,a:0},{x:to.x,y:G.laneY,a:0,s:to.s},{x:G.w+G.u*3,y:G.laneY,a:90,s:to.s}],.9);
+    const b=busEl.get(v.bus.id),ms=drive(b,[to,{x:to.x,y:G.laneY,a:0,s:to.s},{x:G.w+G.u*3,y:G.laneY,a:90,s:to.s}],.9);
     later(()=>{b.remove();busEl.delete(v.bus.id)},ms);
-    S.bays[i]=null;
-    if(won(S,lv)&&!over){over=true;later(win,500)}
-  },330);
+    S.bays[bay]=null;
+    if(won(S)&&!over){over=true;later(win,500)}
+  },420);
 }
-setInterval(tick,85);
+let last=0;
+function frame(now){
+  const dt=Math.min(now-last,100);last=now;
+  if(!over&&$('overlay').hidden){clock+=dt;while(clock>=STEP&&!over){clock-=STEP;advance()}}
+  drawCrowd(dt,Math.min(clock/STEP,1));
+  requestAnimationFrame(frame);
+}
 
 function start(L){
   run++;level=L;store.set('bus2_level',L);if(L>best){best=L;store.set('bus2_max',best)}
@@ -349,17 +417,17 @@ function start(L){
   document.querySelectorAll('.say').forEach(e=>e.remove());$('overlay').hidden=true;
   $('lvl').textContent=(lv.p.rush?'⏰ ':'Lv ')+L+' ▾';
   draw();
-  const news=L===5?['Rush hour!','Every fifth level is rush hour, with an extra colour and a more mixed-up queue.']
+  const news=L===5?['Rush hour!','Every fifth level is rush hour, with an extra colour and a more mixed-up crowd.']
     :L===8?['Mystery buses','Grey buses keep their colour secret until the road in front of them is clear.']:null;
   if(news&&!store.get('bus2_seen'+L,false)){store.set('bus2_seen'+L,true);card(`<h2>${news[0]}</h2><p>${news[1]}</p><button class="key go">Got it</button>`,()=>{})}
 }
 function undo(){
-  if(!undos||!history.length||(over&&won(S,lv)))return;
+  if(!undos||!history.length||(over&&won(S)))return;
   run++;S=history.pop();undos--;help++;over=false;$('overlay').hidden=true;
-  S.bays=S.bays.map(v=>v&&v.on.length<seats(v.bus)?v:null); // full buses had already left
+  S.bays=S.bays.map(v=>roomy(v)?v:null); // full buses had already left
   draw();
 }
-function extraBay(){if(S.bays.length>BAYS||won(S,lv))return;run++;S.bays=S.bays.map(v=>v&&v.on.length<seats(v.bus)?v:null);S.bays.push(null);history.forEach(h=>h.bays.push(null));help++;over=false;$('overlay').hidden=true;draw()}
+function extraBay(){if(S.bays.length>lv.p.bays||won(S))return;run++;S.bays=S.bays.map(v=>roomy(v)?v:null);S.bays.push(null);history.forEach(h=>h.bays.push(null));help++;over=false;$('overlay').hidden=true;draw()}
 
 /* ---------- cards ---------- */
 function card(html,onGo){
@@ -373,11 +441,11 @@ function win(){
   const n=help===0?3:help===1?2:1;
   if(n>(stars[level]||0)){stars[level]=n;store.set('bus2_stars',stars)}
   const next=level+1;best=Math.max(best,next);store.set('bus2_max',best);store.set('bus2_level',next);
-  card(`<h2>${lv.p.rush?'Rush hour beaten!':'Everyone aboard!'}</h2>${starRow(n)}${trio()}<p>${lv.queue.length} people on ${lv.buses.length} buses. ${n===3?'Smooth service!':'Finish without undo or the extra bay for three stars.'}</p><button class="key go">Level ${next}</button>`,()=>start(next));
+  card(`<h2>${lv.p.rush?'Rush hour beaten!':'Everyone aboard!'}</h2>${starRow(n)}${trio()}<p>${lv.total*ABREAST} people on ${lv.buses.length} buses. ${n===3?'Smooth service!':'Finish without undo or the extra bay for three stars.'}</p><button class="key go">Level ${next}</button>`,()=>start(next));
   for(let i=0;i<44;i++){const d=document.createElement('div');d.className='bit';d.style.cssText=`left:${Math.random()*100}vw;background:${COLOURS[i%7].c};animation-duration:${1.7+Math.random()*1.5}s;animation-delay:${Math.random()*.5}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
 }
 function lose(){
-  card(`<h2>Gridlock!</h2><p>Every bay is taken, and the next person wants a ${COLOURS[lv.queue[S.head]].n} bus.</p><div class="row">${undos?'<button class="key" id="cu">Undo</button>':''}${S.bays.length===BAYS?'<button class="key" id="ce">+1 bay</button>':''}<button class="key go">Try again</button></div>`,()=>start(level));
+  card(`<h2>Gridlock!</h2><p>Every bay is taken, and nobody left on the roundabout can board.</p><div class="row">${undos?'<button class="key" id="cu">Undo</button>':''}${S.bays.length===lv.p.bays?'<button class="key" id="ce">+1 bay</button>':''}<button class="key go">Try again</button></div>`,()=>start(level));
   if($('cu'))$('cu').onclick=undo;if($('ce'))$('ce').onclick=extraBay;
 }
 function levels(){
@@ -390,13 +458,13 @@ $('scene').addEventListener('click',e=>{const b=e.target.closest('.bus');if(b)ta
 $('lvl').onclick=()=>{if(!over)levels()};
 $('retry').onclick=()=>start(level);
 $('undo').onclick=undo;
-addEventListener('resize',()=>{if(!over){run++;S.bays=S.bays.map(v=>v&&v.on.length<seats(v.bus)?v:null);if(won(S,lv)){over=true;win()}draw()}});
-start(level);
+addEventListener('resize',()=>{if(!over){run++;S.bays=S.bays.map(v=>roomy(v)?v:null);if(won(S)){over=true;win()}draw()}});
+start(level);requestAnimationFrame(frame);
 if(level===1&&!Object.keys(stars).length)card(`<h2>Alice's Bus Stop</h2>${trio()}<ul>
 <li>Tap a bus to send it the way its arrow points. It needs a clear road out.</li>
-<li>It pulls into a bay, and people of its colour hop on from the front of the queue.</li>
+<li>It pulls into a bay, and people of its colour hop on as they come round to the exit.</li>
 <li>Full buses drive off and free up their bay.</li>
-<li>If every bay is taken and the next person has no bus, it's gridlock!</li></ul><button class="key go">Open the stop</button>`,()=>{});
+<li>As people leave, the two streams top up the roundabout. If every bay is taken and nobody can board, it's gridlock!</li></ul><button class="key go">Open the stop</button>`,()=>{});
 </script>
 </body>
 </html>
