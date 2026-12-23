@@ -5,45 +5,40 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alice's Bus Stop</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚌</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1d2f55;--green:#1f8a70}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden}
-body{height:100dvh;background:#cfe8f3;color:var(--ink);font-family:Fredoka,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body{height:100dvh;background:linear-gradient(var(--sky),var(--sky2));color:var(--ink);font-family:Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #e0662f;outline-offset:2px}
 svg{display:block}
 #app{max-width:480px;height:100%;margin:0 auto;padding:0 10px;display:flex;flex-direction:column;position:relative}
-header{position:absolute;z-index:55;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
-header .key{pointer-events:auto}
-#lvl{position:absolute;left:50%;margin-left:-43px;width:86px;padding:0}
 h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
-.key{height:44px;min-width:44px;padding:0 12px;background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);font-weight:600;font-size:16px;white-space:nowrap}
-.key:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.key:disabled{opacity:.45;cursor:default;transform:none;box-shadow:0 4px 0 var(--ink)}
+.key{height:44px;min-width:44px;padding:0 13px;background:#fff;border:0;border-radius:9px;font-weight:700;font-size:17px;white-space:nowrap}
+.key:active{transform:scale(.95)}
+.key:disabled{opacity:.6;cursor:default;transform:none}
 
 /* the scene: roundabout, bays and car park share one coordinate system */
-#scene{flex:1;min-height:0;position:relative;margin:0 -10px;overflow:hidden;background:#e9eef4}
+#scene{flex:1;min-height:0;position:relative;margin:0 -10px;overflow:hidden;background:var(--grass)}
 #scene>*{position:absolute}
 .plaza{left:0;top:0}
 .crowd{left:0;top:0;z-index:50;pointer-events:none}
-.waiting{left:0;right:0;text-align:center;font-weight:600;font-size:14px;line-height:20px}
-.tarmac{left:0;right:0;bottom:0;background:#5a6478;border-top:3px solid #fff}
+.waiting{left:0;right:0;text-align:center;font-weight:700;font-size:16px;line-height:20px;color:#fff}
+.tarmac{left:0;right:0;bottom:0;background:var(--road)}
 .bay{transform:rotate(-14deg);border:3px solid #fff;border-bottom:0;border-radius:4px 4px 0 0;padding:0;background:none;color:#fff;font-weight:600;font-size:13px;line-height:1.15}
-.bay.locked{border-color:#ffe08a;border-style:dashed;color:#ffe08a;cursor:pointer}
-.lot{background:#6d778b;border-radius:14px}
+.bay.locked{border-color:var(--gold);border-style:dashed;color:var(--gold);cursor:pointer}
+.lot{background:var(--lot);border-radius:6px}
 .bus{left:0;top:0;padding:0;border:0;background:none}
 .bus svg{width:100%;height:100%;pointer-events:none}
 .bus.away{pointer-events:none}
-.count{display:flex;align-items:center;gap:5px}
-.say{position:fixed;z-index:60;padding:3px 10px;background:#fff;border:2.5px solid var(--ink);border-radius:12px;font-weight:600;font-size:14px;white-space:nowrap;pointer-events:none;animation:say 1.1s both}
+.say{position:fixed;z-index:60;padding:3px 10px;background:#fff;border-radius:10px 10px 10px 2px;font-weight:600;font-size:15px;white-space:nowrap;pointer-events:none;animation:say 1.1s both}
 @keyframes say{0%{opacity:0;transform:translate(-50%,6px)}15%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
 /* cards */
-.overlay{position:fixed;inset:44px 0 0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(29,47,85,.55)}
+.overlay{position:fixed;inset:44px 0 0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,32,26,.6)}
 .overlay[hidden]{display:none}
-.card{width:100%;max-width:350px;max-height:100%;overflow-y:auto;padding:16px 20px 24px;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 7px 0 var(--ink);text-align:center}
-.card h2{margin:0 0 6px;font:400 29px/1.4 Pacifico,cursive}
+.card{width:100%;max-width:350px;max-height:100%;overflow-y:auto;padding:16px 20px 24px;background:#fff;border-radius:14px;text-align:center}
+.card h2{margin:0 0 6px;font:400 28px/1.25 Shrikhand,serif}
 .card p{margin:0 0 16px;font-size:16px;line-height:1.4}
 .card ul{margin:0 0 18px;padding-left:20px;text-align:left;font-size:16px;line-height:1.4}
 .card li+li{margin-top:5px}
@@ -51,7 +46,8 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 .trio svg{height:76px;width:auto;animation:hop .5s ease-in-out infinite alternate}
 .trio svg:nth-child(2){animation-delay:.17s}.trio svg:nth-child(3){animation-delay:.34s}
 @keyframes hop{to{transform:translateY(-8px)}}
-.go{background:var(--green);color:#fff;font-size:20px;height:52px;padding:0 26px}
+.row .key:not(.go),.levels .key{background:#e6ece9}
+.go{background:var(--tram);color:#fff;font-size:20px;height:52px;padding:0 26px}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .row .key{height:52px}
 .stars{font-size:42px;line-height:1.1;color:#dfe3ea}
@@ -59,21 +55,20 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 .levels{display:grid;grid-template-columns:repeat(5,1fr);gap:9px 7px;max-height:46vh;overflow-y:auto;margin-bottom:16px;padding:3px 3px 6px}
 .levels .key{height:54px;min-width:0;padding:0;line-height:1.1}
 .levels small{display:block;font-size:11px;letter-spacing:1px;color:#b87f00}
-.levels .now{background:#ffe08a}
+.levels .key.now{background:var(--gold)}
 .bit{position:fixed;top:-14px;z-index:101;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
-.key.count{padding:0 9px}
 @media (prefers-reduced-motion:reduce){.trio svg{animation:none}.bit{display:none}}
 </style>
 </head>
 <body>
 <script src="../games.js" data-game="bus-stop"></script>
 <div id="app">
-  <header>
+  <header class="controls">
     <h1>Alice's Bus Stop</h1>
-    <button class="key count" id="undo"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3 3 7l4 4M3.500 7H12a5 5 0 0 1 0 10H8"/></svg><span id="undos"></span></button>
-    <button class="key" id="lvl" aria-label="Choose a level"></button>
-    <button class="key" id="retry" aria-label="Restart level">↻</button>
+    <button id="undo"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3 3 7l4 4M3.500 7H12a5 5 0 0 1 0 10H8"/></svg><span id="undos"></span></button>
+    <button id="lvl" aria-label="Choose a level"></button>
+    <button id="retry" aria-label="Restart level">↻</button>
   </header>
   <div id="scene"></div>
 </div>
@@ -215,7 +210,7 @@ function solves(lv){
 }
 
 /* ---------- drawing ---------- */
-const INK='#1d2f55';
+const INK='#1f2f2b';
 const COLOURS=[
   {n:'red',c:'#e2483d',s:'<path d="M0 6C-9 0-6-6-3-6-1-6 0-4 0-3 0-4 1-6 3-6 6-6 9 0 0 6Z"/>'},
   {n:'blue',c:'#3f86e0',s:'<circle r="5.4"/>'},
@@ -247,7 +242,7 @@ function busSVG(b,o){
   else mid=`<path d="M20 ${cy-14} 31 ${cy-1}H24.500V${cy+14}H15.500V${cy-1}H9Z" fill="#fff" ${st}/>`;
   return `<svg viewBox="0 0 40 ${h}" aria-hidden="true"><rect x="3" y="2" width="34" height="${h-4}" rx="8" fill="${o.secret?'#8d97a8':COLOURS[b.c].c}" ${st}/>
   <path d="M8 13Q8 7 13 7H27Q32 7 32 13V15H8Z" fill="#d9eef7" stroke="${INK}" stroke-width="2"/>${mid}
-  ${o.secret?`<text x="20" y="${h-8}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="Fredoka,system-ui">?</text>`:mark(b.c,20,h-(b.len===2?14:17),b.len===2?.85:1.100)}</svg>`;
+  ${o.secret?`<text x="20" y="${h-8}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="Barlow,system-ui">?</text>`:mark(b.c,20,h-(b.len===2?14:17),b.len===2?.85:1.100)}</svg>`;
 }
 
 /* ---------- game ---------- */
@@ -258,6 +253,7 @@ let level=store.get('bus2_level',1),best=Math.max(store.get('bus2_max',1),level)
 let lv,S,G,history=[],undos=UNDOS,help=0,over=false,run=0;
 const busEl=new Map(); // elements by bus id
 let spots=new Map(),flights=[],clock=0,crowdCtx=null; // crowd animation: where each row is drawn, and who is mid-hop
+const THANKS=['Ta, driver!','Bev: Stunnin\', thank you!','Thanks, driver!','Gerald: Adequate.','Drop me at Toscanos?','Margot: Finally, darling.','Should have got the 72.','Sam: Is there pasta on this bus?','Cheers, driver!'];
 const STEP=115,TILT=-14; // ms per place on the roundabout; angle of the bays
 const later=(f,ms)=>{const mine=run;setTimeout(()=>{if(mine===run)f()},ms)};
 const tf=(x,y,a=0,s=1)=>`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${a}deg) scale(${s})`;
@@ -265,10 +261,13 @@ function el(cls,css,tag='div'){const e=document.createElement(tag);e.className=c
 
 // Works out where everything goes for this screen and level.
 function measure(){
-  const w=$('scene').clientWidth,h=$('scene').clientHeight,small=h<600;
-  const lane3=small?13:16,band=lane3*3,rx=Math.min(w*.31,138),ry=small?33:47,cx=w/2;
-  const cy=57+band/2+ry,plaza=cy+ry+band/2+9,bayH=small?60:88,lane=small?28:40,lotTop=plaza+10+bayH+lane;
-  const u=Math.min((w-40)/lv.W,(h-lotTop-18)/lv.H,56),lotW=u*lv.W,lotH=u*lv.H,left=(w-lotW)/2;
+  const w=$('scene').clientWidth,h=$('scene').clientHeight;
+  // The car park gets its room first. What is left sets the size of the crowd and bays, between
+  // f=0 (small phone) and f=1 (plenty of space).
+  const want=Math.min((w-24)/lv.W,46)*lv.H+16,f=Math.max(0,Math.min(1,(h-want-216)/116)),mix=(a,b)=>a+(b-a)*f;
+  const lane3=mix(12.5,16),band=lane3*3,rx=Math.min(w*.33,140),ry=mix(31,47),cx=w/2;
+  const cy=mix(18,38)+band/2+ry,plaza=cy+ry+band/2+mix(6,9),bayH=mix(54,88),lane=mix(26,40),lotTop=plaza+10+bayH+lane;
+  const u=Math.min((w-24)/lv.W,(h-lotTop-14)/lv.H,56),lotW=u*lv.W,lotH=u*lv.H,left=(w-lotW)/2;
   const n=lv.p.bays+1,bw=Math.min((w-34)/n,74),bx=(w-bw*n)/2;
   // evenly spaced points round the oval, clockwise from the bottom, each with its outward direction
   const raw=[];let len=0;
@@ -285,10 +284,12 @@ function measure(){
 function plazaSVG(){
   const {w,plaza,cx,cy,rx,ry,band}=G,side=G.chutes.map(c=>`M${c.x0} -20Q${c.x0} ${c.e.y*.45} ${c.e.x} ${c.e.y}`).join('');
   const road=(width,colour)=>`<g fill="none" stroke="${colour}" stroke-width="${width}"><path d="${side}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></g>`;
-  const shelter=x=>`<g transform="translate(${x} ${plaza-58})" stroke="${INK}" stroke-width="2" stroke-linejoin="round"><path d="M5 14V48M35 14V48" fill="none"/><rect x="7" y="16" width="26" height="20" fill="#d9eef7"/><rect x="8" y="37" width="24" height="5" fill="#b9793f"/><path d="M1 14 6 4H34L39 14Z" fill="#7fb8dc"/></g>`;
-  return `<svg width="${w}" height="${plaza+4}" aria-hidden="true">${road(band+17,INK)}${road(band+12,'#fff')}${road(band+5,'#5a6478')}
-  <rect x="${cx-40}" y="${cy+ry}" width="80" height="${plaza-cy-ry+4}" fill="#5a6478"/><path d="M${cx-41} ${cy+ry+band/2+1}V${plaza+4}M${cx+41} ${cy+ry+band/2+1}V${plaza+4}" stroke="#fff" stroke-width="4"/>
-  ${w>=350?shelter(4)+shelter(w-44):''}</svg>`;
+  const tall=ry>40,pickets=(x0,y,x1)=>{let d='';for(let x=x0+1;x+6<=x1;x+=9)d+=`M${x} ${y+30}V${y+5}l3-5 3 5V${y+30}Z`;return `<path d="${d}" fill="#fff"/><path d="M${x0} ${y+12}H${x1}M${x0} ${y+22}H${x1}" stroke="#fff" stroke-width="3"/>`};
+  return `<svg width="${w}" height="${plaza+4}" aria-hidden="true">${road(band+12,'#f3f5f2')}${road(band+4,'var(--road)')}
+  <rect x="${cx-40}" y="${cy+ry}" width="80" height="${plaza-cy-ry+4}" fill="var(--road)"/><path d="M${cx-41} ${cy+ry+band/2+1}V${plaza+4}M${cx+41} ${cy+ry+band/2+1}V${plaza+4}" stroke="#fff" stroke-width="4"/>
+  <ellipse cx="${cx}" cy="${cy}" rx="${rx-band/2-6}" ry="${ry-band/2-6}" fill="var(--grass)"/><rect x="${cx-62}" y="${cy-(tall?19:10)}" width="124" height="${tall?38:20}" rx="3" fill="#1c4f8c"/>
+  ${tall?`<text x="${cx}" y="${cy-3}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Barlow,sans-serif">Hawksburn</text>`:''}
+  ${pickets(0,plaza-30,Math.max(0,cx-rx-band/2-8))}${pickets(cx+rx+band/2+8,plaza-30,w)}</svg>`;
 }
 const lotSpot=b=>{const m=b.len/2,h=b.dir%2;return {x:G.left+(b.x+(h?m:.5))*G.u,y:G.lotTop+(b.y+(h?.5:m))*G.u,a:b.dir*90}};
 
@@ -326,7 +327,7 @@ function drawCrowd(dt,part){
 function draw(){
   measure();$('scene').textContent='';busEl.clear();spots.clear();flights=[];
   el('tarmac',`top:${G.plaza}px`);el('plaza','').innerHTML=plazaSVG();
-  el('waiting',`top:${G.cy-10}px`).id='waiting';
+  el('waiting',`top:${G.cy-(G.ry>40?2:10)}px`).id='waiting';
   el('lot',`left:${G.left-6}px;top:${G.lotTop-6}px;width:${G.lotW+12}px;height:${G.lotH+12}px`);
   for(let i=0;i<=lv.p.bays;i++){
     const locked=i>=S.bays.length,e=el('bay'+(locked?' locked':''),`left:${G.bx+G.bw*i+2}px;top:${G.bayY}px;width:${G.bw-4}px;height:${G.bayH}px`,locked?'button':'div');
@@ -396,7 +397,7 @@ function advance(){
   later(()=>drawBus(v.bus),250);
   if(roomy(v))return;
   later(()=>{
-    if(v.bus.id%2)say(['Thanks, driver!','Ta, driver!','Cheers, driver!'][v.bus.id%3],to.x,to.y-20);
+    if(v.bus.id%2)say(THANKS[(v.bus.id>>1)%THANKS.length],to.x,to.y-20);
     const b=busEl.get(v.bus.id),ms=drive(b,[to,{x:to.x,y:G.laneY,a:0,s:to.s},{x:G.w+G.u*3,y:G.laneY,a:90,s:to.s}],.9);
     later(()=>{b.remove();busEl.delete(v.bus.id)},ms);
     S.bays[bay]=null;
@@ -417,7 +418,7 @@ function start(L){
   document.querySelectorAll('.say').forEach(e=>e.remove());$('overlay').hidden=true;
   $('lvl').textContent=(lv.p.rush?'⏰ ':'Lv ')+L+' ▾';
   draw();
-  const news=L===5?['Rush hour!','Every fifth level is rush hour, with an extra colour and a more mixed-up crowd.']
+  const news=L===5?['Rush hour!','The 5:42 is a bus again. Every fifth level is rush hour, with an extra colour and a more mixed-up crowd.']
     :L===8?['Mystery buses','Grey buses keep their colour secret until the road in front of them is clear.']:null;
   if(news&&!store.get('bus2_seen'+L,false)){store.set('bus2_seen'+L,true);card(`<h2>${news[0]}</h2><p>${news[1]}</p><button class="key go">Got it</button>`,()=>{})}
 }
@@ -454,17 +455,24 @@ function levels(){
   $('card').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>start(+b.dataset.l));
   $('card').querySelector('.now').scrollIntoView({block:'nearest'});
 }
-$('scene').addEventListener('click',e=>{const b=e.target.closest('.bus');if(b)tap(lv.buses[b.dataset.id])});
+$('scene').addEventListener('click',e=>{
+  const hit=e.target.closest('.bus');if(hit)return tap(lv.buses[hit.dataset.id]);
+  // a near miss counts as the closest bus, so thumbs don't need to be exact
+  const r=$('scene').getBoundingClientRect(),x=(e.clientX-r.left-G.left)/G.u,y=(e.clientY-r.top-G.lotTop)/G.u;
+  const off=b=>{const w=b.dir%2?b.len:1,h=b.dir%2?1:b.len;return Math.hypot(Math.max(b.x-x,0,x-b.x-w),Math.max(b.y-y,0,y-b.y-h))};
+  const near=S.lot.reduce((a,b)=>!a||off(b)<off(a)?b:a,null);
+  if(near&&off(near)<.5)tap(near);
+});
 $('lvl').onclick=()=>{if(!over)levels()};
 $('retry').onclick=()=>start(level);
 $('undo').onclick=undo;
 addEventListener('resize',()=>{if(!over){run++;S.bays=S.bays.map(v=>roomy(v)?v:null);if(won(S)){over=true;win()}draw()}});
 start(level);requestAnimationFrame(frame);
-if(level===1&&!Object.keys(stars).length)card(`<h2>Alice's Bus Stop</h2>${trio()}<ul>
+if(level===1&&!Object.keys(stars).length)card(`<h2>Buses replace trains</h2>${trio()}<p>No trains from Hawksburn today. Everyone's outside, and the buses are jammed in.</p><ul>
 <li>Tap a bus to send it the way its arrow points. It needs a clear road out.</li>
 <li>It pulls into a bay, and people of its colour hop on as they come round to the exit.</li>
 <li>Full buses drive off and free up their bay.</li>
-<li>As people leave, the two streams top up the roundabout. If every bay is taken and nobody can board, it's gridlock!</li></ul><button class="key go">Open the stop</button>`,()=>{});
+<li>As people leave, the two streams top up the roundabout. If every bay is taken and nobody can board, it's gridlock!</li></ul><button class="key go">Start loading</button>`,()=>{});
 </script>
 </body>
 </html>

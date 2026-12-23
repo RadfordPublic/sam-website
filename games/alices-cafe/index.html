@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Alice's Café</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1d2f55;--navy:#24407a;--sky:#6f9fd8;--paper:#ffffff;--cream:#fbf8f2;--pink:#f3a6c0}
+:root{--navy:#0e6b4a;--sky:#7cc0a0;--paper:#ffffff;--cream:#fbf8f2;--pink:#f3a6c0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:Fredoka,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 body{background-color:#fff;background-image:
   linear-gradient(90deg,rgba(80,130,200,.38) 50%,transparent 50%),
   linear-gradient(rgba(80,130,200,.38) 50%,transparent 50%);background-size:44px 44px}
 #app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:0 10px 12px;gap:8px}
 #app.shake{animation:bigshake .45s}
 @keyframes bigshake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
-.script{font-family:Pacifico,cursive}
+.script{font-family:Shrikhand,serif}
 .bunting{flex:none;height:30px;margin:0 -10px}
 .bunting svg{width:100%;height:100%;display:block}
 
@@ -37,7 +37,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;fle
 .belt.moving .track{animation:roll .35s linear infinite}
 .belt.moving .track.r1{animation-direction:reverse}
 @keyframes roll{to{background-position:-24px 50%}}
-.cup{position:absolute;left:0;top:0;border-radius:50%;border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;line-height:1;transition:transform .16s linear,opacity .2s;box-shadow:inset 0 0 0 3px rgba(255,255,255,.6),0 2px 0 rgba(29,47,85,.35)}
+.cup{position:absolute;left:0;top:0;border-radius:50%;border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;line-height:1;transition:transform .16s linear,opacity .2s;box-shadow:inset 0 0 0 3px rgba(255,255,255,.6),0 2px 0 rgba(31,47,43,.35)}
 .cup.new{opacity:0}
 .cup{background:transparent;overflow:hidden}
 .cup svg{display:block}
@@ -129,7 +129,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;fle
 /* stars */
 .stars{display:flex;justify-content:center;gap:6px;margin:2px 0 0}
 .stars span{font-size:40px;line-height:1;animation:starpop .45s cubic-bezier(.3,1.6,.6,1) both}
-.stars .on{color:#f5b301;text-shadow:0 0 0 #1d2f55,2px 2px 0 #1d2f55,-1px -1px 0 #1d2f55,1px -1px 0 #1d2f55,-1px 1px 0 #1d2f55}
+.stars .on{color:#f5b301;text-shadow:0 0 0 #1f2f2b,2px 2px 0 #1f2f2b,-1px -1px 0 #1f2f2b,1px -1px 0 #1f2f2b,-1px 1px 0 #1f2f2b}
 .stars .off{color:#dfe5ee;text-shadow:2px 2px 0 #b9c3d3}
 @keyframes starpop{from{transform:scale(0) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
 .startip{font-size:13px;color:#4a5b7c;margin:2px 0 4px;font-weight:600}
@@ -138,7 +138,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;fle
 .lv .mini i.on{color:#f5b301}
 .lv.cur .mini i{color:rgba(255,255,255,.35)}.lv.cur .mini i.on{color:#ffd23f}
 .lv{height:56px}.lv.boss{height:72px}
-.tot{font-weight:700;font-size:22px;color:#f5b301;text-shadow:1px 1px 0 #1d2f55;margin-bottom:2px}
+.tot{font-weight:700;font-size:22px;color:#f5b301;text-shadow:1px 1px 0 #1f2f2b;margin-bottom:2px}
 .tot span{font-size:15px;color:#4a5b7c;text-shadow:none}
 
 /* boss twists */
@@ -152,7 +152,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;fle
 .iconbtn{width:42px;height:42px}
 header{gap:6px}
 .shopbtn{position:relative;font-size:20px}
-.tipdot{position:absolute;right:-8px;top:-8px;background:#f5b301;color:var(--ink);border:2px solid var(--ink);border-radius:10px;font-size:10px;font-weight:700;padding:0 4px;line-height:15px;font-family:Fredoka,sans-serif}
+.tipdot{position:absolute;right:-8px;top:-8px;background:#f5b301;color:var(--ink);border:2px solid var(--ink);border-radius:10px;font-size:10px;font-weight:700;padding:0 4px;line-height:15px;font-family:Barlow,sans-serif}
 /* signs */
 .sign.sign-chalk{background:#2f4a3a;color:#f4f1e8;border-color:#5a3b22;box-shadow:0 4px 0 #3a2614,inset 0 0 0 3px #8a5a32;text-shadow:0 0 1px #fff}
 .sign.sign-gold{background:linear-gradient(#ffe48a,#e0a91f);color:#5a3b10;box-shadow:0 4px 0 #7a5410;border-color:#7a5410}
@@ -165,7 +165,7 @@ html.cloth-green body{background-image:linear-gradient(90deg,rgba(80,165,95,.4) 
 html.cloth-green .boardwrap{background-color:#f6fbf4;background-image:linear-gradient(90deg,rgba(60,140,70,.2) 50%,transparent 50%),linear-gradient(rgba(60,140,70,.2) 50%,transparent 50%)}
 html.cloth-polka body{background-color:#dfeaf8;background-image:radial-gradient(#fff 22%,transparent 24%),radial-gradient(#fff 22%,transparent 24%);background-size:36px 36px;background-position:0 0,18px 18px}
 html.cloth-polka .boardwrap{background-color:#fff;background-image:radial-gradient(rgba(36,64,122,.18) 20%,transparent 22%),radial-gradient(rgba(36,64,122,.18) 20%,transparent 22%);background-size:30px 30px;background-position:0 0,15px 15px}
-html.cloth-diner body{background-color:#fff;background-image:conic-gradient(#1d2f55 25%,#fff 0 50%,#1d2f55 0 75%,#fff 0);background-size:44px 44px}
+html.cloth-diner body{background-color:#fff;background-image:conic-gradient(#1f2f2b 25%,#fff 0 50%,#1f2f2b 0 75%,#fff 0);background-size:44px 44px}
 html.cloth-diner .boardwrap{background-color:#fff;background-image:linear-gradient(90deg,rgba(225,75,75,.28) 50%,transparent 50%),linear-gradient(rgba(225,75,75,.28) 50%,transparent 50%);background-size:28px 28px}
 html.cloth-lace body{background-color:#f6efe3;background-image:radial-gradient(circle,transparent 30%,rgba(255,255,255,.9) 32% 38%,transparent 40%),radial-gradient(circle,rgba(255,255,255,.9) 12%,transparent 14%);background-size:40px 40px,20px 20px}
 html.cloth-lace .boardwrap{background-color:#fffdf8;background-image:radial-gradient(circle,transparent 30%,rgba(200,170,130,.25) 32% 38%,transparent 40%);background-size:34px 34px}
@@ -183,7 +183,7 @@ html.cloth-lace .boardwrap{background-color:#fffdf8;background-image:radial-grad
 .tab.on{background:var(--navy);color:#fff}
 .sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:36vh;overflow-y:auto;padding:2px 2px 6px}
 .sitem{border:2.5px solid var(--ink);border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff}
-.sitem.eq{background:#eef4fd;border-color:var(--navy);box-shadow:0 0 0 2px #6f9fd8}
+.sitem.eq{background:#eef4fd;border-color:var(--navy);box-shadow:0 0 0 2px #7cc0a0}
 .sw{width:100%;height:46px;border-radius:8px;border:2px solid var(--ink);overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff}
 .bsw svg{width:100%;height:100%}
 .ssw .sign{font-size:15px;padding:0 8px 3px;box-shadow:none;border-width:2px;flex:none}
@@ -192,7 +192,7 @@ html.cloth-lace .boardwrap{background-color:#fffdf8;background-image:radial-grad
 .cloth-sw-pink{background-image:linear-gradient(90deg,rgba(235,110,160,.38) 50%,transparent 50%),linear-gradient(rgba(235,110,160,.38) 50%,transparent 50%);background-size:16px 16px}
 .cloth-sw-green{background-image:linear-gradient(90deg,rgba(80,165,95,.4) 50%,transparent 50%),linear-gradient(rgba(80,165,95,.4) 50%,transparent 50%);background-size:16px 16px}
 .cloth-sw-polka{background-color:#dfeaf8;background-image:radial-gradient(#fff 22%,transparent 24%),radial-gradient(#fff 22%,transparent 24%);background-size:16px 16px;background-position:0 0,8px 8px}
-.cloth-sw-diner{background-image:conic-gradient(#1d2f55 25%,#fff 0 50%,#1d2f55 0 75%,#fff 0);background-size:16px 16px}
+.cloth-sw-diner{background-image:conic-gradient(#1f2f2b 25%,#fff 0 50%,#1f2f2b 0 75%,#fff 0);background-size:16px 16px}
 .cloth-sw-lace{background-color:#f6efe3;background-image:radial-gradient(circle,transparent 30%,rgba(255,255,255,.95) 32% 38%,transparent 40%);background-size:16px 16px}
 .sname{font-weight:600;font-size:13.5px}
 .sbtn{font:inherit;font-weight:700;font-size:14px;border:2.5px solid var(--ink);border-radius:10px;padding:3px 12px;cursor:pointer;box-shadow:0 2px 0 var(--ink)}
@@ -213,7 +213,7 @@ html.cloth-lace .boardwrap{background-color:#fffdf8;background-image:radial-grad
   background-size:var(--u) var(--u);transition:filter .2s}
 .tray.free{border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);cursor:pointer}
 .tray.free:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
-.tray.blocked{filter:brightness(.62) saturate(.7);border:2.5px solid rgba(29,47,85,.55)}
+.tray.blocked{filter:brightness(.62) saturate(.7);border:2.5px solid rgba(31,47,43,.55)}
 .tray.gone{opacity:0;pointer-events:none;transition:opacity .15s}
 .ghost{position:fixed;z-index:50;pointer-events:none;transition:all .28s cubic-bezier(.4,.1,.3,1)}
 
@@ -242,18 +242,60 @@ html.cloth-lace .boardwrap{background-color:#fffdf8;background-image:radial-grad
 .say:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:var(--ink);border-bottom:0}
 .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:101;pointer-events:none;border:1.5px solid var(--ink);border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* Hawksburn look: tram green, marble tops, and no outlines on anything you don't play with */
+html.cloth-village body{background:repeating-linear-gradient(90deg,#d3e6da 0 24px,#eef6f0 24px 48px)}
+html.cloth-village[data-time=evening] body{background:repeating-linear-gradient(90deg,#f0c08e 0 24px,#fbe0b8 24px 48px)}
+html.cloth-village[data-time=night] body{background:repeating-linear-gradient(90deg,#14322b 0 24px,#1b4037 24px 48px)}
+html.cloth-village .boardwrap{background:#f1f3f0}
+html.cloth-village[data-time=evening] .boardwrap{background:#fff1dc}
+html.cloth-village[data-time=night] .boardwrap{background:#c9d5d1}
+.cloth-sw-village{background:repeating-linear-gradient(90deg,#d3e6da 0 12px,#eef6f0 12px 24px)}
+.badge,.iconbtn,.beltframe,.slots,.boardwrap,.bossbar,.card,.btn,.lv,.tab,.sbtn,.sitem{border:0;box-shadow:none}
+.sign.sign-classic{border:0;box-shadow:none;background:none;color:var(--navy)}
+html[data-time=night].cloth-village header .sign.sign-classic{color:#fff}
+.badge,.iconbtn,.lv,.tab,.btn{border-radius:9px}
+.beltframe,.slots,.boardwrap,.bossbar,.card{border-radius:12px}
+.belt{border:0;background:#dfeae4}
+.bosssay{border:0}.bosssay:before{border-right-color:#fff}
+.slot{border:0;box-shadow:inset 0 0 0 2px #cfdad5}
+.slots:after{border:0;height:7px;border-radius:0 0 12px 12px;background:var(--navy)}
+.sitem,.lv,.tab{background:#e9efec}
+.tab.on,.lv.cur{background:var(--navy)}
+.sitem.eq{background:#d3e6da;box-shadow:none}
+.sbtn.use{background:#fff}
+.card .top,.card .top.boss{border:0;padding:20px 12px 0;background:none}
+.card .top span{border:0;box-shadow:none;padding:0;background:none;font-size:29px;line-height:1.2}
+.card .top.boss span{color:#b3261e}
+.badge:active,.iconbtn:active,.btn:active,.lv:active{transform:scale(.95);box-shadow:none}
+.btn.ghostbtn{background:#e9efec}
+.overlay{background:rgba(12,32,26,.6);padding:52px 14px 14px}
+.card{max-height:100%;overflow-y:auto}
+#app{height:100%;padding-bottom:10px}body{height:100dvh}
+header{margin:0}
+.sign{flex:none;align-self:center;margin-top:-6px}
+.tipdot{position:static;border:0;border-radius:6px;line-height:18px;font-size:12px;padding:0 5px}
+/* phones with the browser bars showing: the board matters more than the decorations */
+@media (max-height:739px){
+  #app{gap:6px;padding-top:6px}
+  .bunting,.sign{display:none}
+  .card .top,.card .top.boss{padding-top:10px}.howto{line-height:1.25;margin-bottom:10px}
+  .beltframe{padding:20px 5px 5px}.belttab{top:1px}
+  .slots{padding:5px 6px 11px}.slot{height:46px}.slots:after{height:5px}
+  .bossbar{padding:2px 8px}.bosshead{width:38px;height:38px}
+}
 </style>
 </head>
 <body>
 <script src="../games.js" data-game="alices-cafe"></script>
 <div id="app">
   <div class="bunting" id="bunting"></div>
-  <header>
-    <button class="badge" id="lvl" aria-label="Choose a level">Level 1</button>
-    <div class="sign script" id="sign">Alice's Café</div>
-    <button class="iconbtn shopbtn" id="shop" aria-label="Shop">🛍️<span class="tipdot" id="tipdot"></span></button>
-    <button class="iconbtn" id="retry" aria-label="Retry level">↻</button>
+  <header class="controls">
+    <button id="lvl" aria-label="Choose a level">Level 1</button>
+    <button id="shop" aria-label="Shop">🛍️<span class="tipdot" id="tipdot"></span></button>
+    <button id="retry" aria-label="Retry level">↻</button>
   </header>
+  <div class="sign script" id="sign">Alice's Café</div>
   <div class="bossbar hidden" id="bossbar"><div class="bosshead" id="bosshead"></div><div class="bosssay" id="bosssay"></div><div class="bossprog" id="bossprog"></div></div>
   <div class="beltframe"><span class="belttab" id="left">0 treats to go</span><div class="belt" id="belt"></div></div>
   <div class="slots" id="slots"></div>
@@ -352,7 +394,7 @@ const ITEMS=[
  {name:"Cunthyia's Strawberry Baileys",plural:"Cunthyia's Strawberry Baileys"},
  {name:'Golden cinnamon roll',plural:'golden cinnamon rolls'},
  {name:'Pasta',plural:'bowls of pasta'}];
-const K='#1d2f55';
+const K='#1f2f2b';
 function itemInner(i){
   const bg=`<circle cx="20" cy="20" r="19" fill="${COLORS[i].c}"/>`;
   switch(i){
@@ -376,9 +418,12 @@ let G=null, tickTimer=null, timers=[], cupEls=new Map(), sid=0;
 const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t;};
 
 /* ---------- belt geometry ---------- */
-const PER_ROW=10, ROWS=3, VISIBLE=PER_ROW*ROWS;
+// Short screens get a flatter conveyor, so the board stays big enough to tap.
+let PER_ROW=10, ROWS=3, VISIBLE=30;
+const compact=matchMedia('(max-height:739px)');
 let pitch=34, cs=28;
 function beltLayout(){
+  PER_ROW=compact.matches?13:10;ROWS=compact.matches?2:3;VISIBLE=PER_ROW*ROWS;
   const b=$('belt');const w=b.clientWidth-16;
   pitch=Math.floor(w/PER_ROW);cs=Math.round(pitch*0.82);
   b.style.height=(ROWS*pitch+16+5)+'px';
@@ -399,7 +444,7 @@ function beltPos(i){
   const x= r%2===0 ? k : PER_ROW-1-k;
   return {x:8+x*pitch+(pitch-cs)/2, y:8+(ROWS-1-r)*pitch+(pitch-cs)/2};
 }
-const CLOCHE=`<svg viewBox="0 0 40 40" width="100%" height="100%"><circle cx="20" cy="20" r="19" fill="#c9d3e0"/><path d="M8 26 Q8 12 20 12 Q32 12 32 26 Z" fill="#eef2f7" stroke="#1d2f55" stroke-width="1.6"/><rect x="6" y="25.5" width="28" height="3.5" rx="1.75" fill="#eef2f7" stroke="#1d2f55" stroke-width="1.4"/><circle cx="20" cy="10.5" r="2.2" fill="#eef2f7" stroke="#1d2f55" stroke-width="1.4"/><text x="20" y="23.5" font-size="10" text-anchor="middle" fill="#1d2f55" font-weight="700" font-family="system-ui">?</text></svg>`;
+const CLOCHE=`<svg viewBox="0 0 40 40" width="100%" height="100%"><circle cx="20" cy="20" r="19" fill="#c9d3e0"/><path d="M8 26 Q8 12 20 12 Q32 12 32 26 Z" fill="#eef2f7" stroke="#1f2f2b" stroke-width="1.6"/><rect x="6" y="25.5" width="28" height="3.5" rx="1.75" fill="#eef2f7" stroke="#1f2f2b" stroke-width="1.4"/><circle cx="20" cy="10.5" r="2.2" fill="#eef2f7" stroke="#1f2f2b" stroke-width="1.4"/><text x="20" y="23.5" font-size="10" text-anchor="middle" fill="#1f2f2b" font-weight="700" font-family="system-ui">?</text></svg>`;
 function renderBelt(){
   const b=$('belt');
   for(const [id,el] of cupEls){ if(id<G.head||id>=G.head+VISIBLE){el.remove();cupEls.delete(id);} }
@@ -542,7 +587,7 @@ function tapTray(id){
   renderSlot(si);renderBoard();
   const slotEl=document.querySelector(`[data-slot="${si}"] .holder`);
   const to=slotEl.getBoundingClientRect();
-  ghost(from,to,'',{background:COLORS[t.color].c,borderRadius:'8px',border:'2.5px solid #2b2018'});
+  ghost(from,to,'',{background:COLORS[t.color].c,borderRadius:'8px',border:'2.5px solid #1f2f2b'});
   const s=G.slots[si];later(()=>{s.arriving=false;},300);
 }
 function tick(){
@@ -599,7 +644,7 @@ function servedPop(i){
 
 /* ---------- chibi customers (original characters) ---------- */
 function chibi(o){
-  const I='#1d2f55', W=o.wide?27:20, hr=o.wide?33:31;
+  const I='#1f2f2b', W=o.wide?27:20, hr=o.wide?33:31;
   const arm=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1} Q${(x1+x2)/2+(x2<50?-6:6)} ${(y1+y2)/2+4} ${x2} ${y2}" stroke="${I}" stroke-width="${o.wide?15:13}" stroke-linecap="round" fill="none"/><path d="M${x1} ${y1} Q${(x1+x2)/2+(x2<50?-6:6)} ${(y1+y2)/2+4} ${x2} ${y2}" stroke="${o.shirt}" stroke-width="${o.wide?10:8}" stroke-linecap="round" fill="none"/><circle cx="${x2}" cy="${y2}" r="5.5" fill="${o.skin}" stroke="${I}" stroke-width="2.5"/>`;
   let back='',front='',extra='';
   if(o.hair==='long'){
@@ -633,15 +678,15 @@ function chibi(o){
 </svg>`.replace('viewBox="0 0 100 132"',o.hw?'viewBox="0 -16 100 148"':'viewBox="0 0 100 132"');
 }
 const CUSTOMERS=[
-  {hair:'long',hc:'#5b3622',skin:'#ffe1cc',shirt:'#e1546b',cup:'#24407a'},
-  {hair:'short',hc:'#f3f5f8',skin:'#ffd9bf',shirt:'#6f9fd8',eye:'#3f8fe0',wide:true,apron:true,cup:'#e14b4b'},
+  {hair:'long',hc:'#5b3622',skin:'#ffe1cc',shirt:'#e1546b',cup:'#0e6b4a'},
+  {hair:'short',hc:'#f3f5f8',skin:'#ffd9bf',shirt:'#7cc0a0',eye:'#3f8fe0',wide:true,apron:true,cup:'#e14b4b'},
   {hair:'wrap',hat:'#ef77bd',skin:'#7a4a2e',dark:true,shirt:'#f2c51f',wide:true,cup:'#22b8d6'}
 ];
 
 /* ---------- Sam, the pasta demon ---------- */
 function rng(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646;};}
 function samChibi(o={}){
-  const I='#1d2f55',skin='#ffdcc6',hair='#c97a3d',shirt=o.shirtless?skin:'#ffffff';
+  const I='#1f2f2b',skin='#ffdcc6',hair='#c97a3d',shirt=o.shirtless?skin:'#ffffff';
   const r=rng(7);let fur='';
   if(o.shirtless){
     for(let k=0;k<120;k++){const x=29+r()*42,y=88+r()*20;if(Math.abs(x-50)>22-(y-88)*0.25)continue;fur+=`M${x.toFixed(1)} ${y.toFixed(1)} q1.5 -2.4 3 0 q1.5 2.4 3 0 `;}
@@ -708,7 +753,7 @@ function inspect(){
   G.slots[w]=null;renderSlot(w);
   t.removed=false;t.filled=x.filled;renderBoard();
   const to=document.querySelector(`[data-id="${t.id}"]`).getBoundingClientRect();
-  ghost(from,to,'',{background:COLORS[t.color].c,borderRadius:'8px',border:'2.5px solid #1d2f55'});
+  ghost(from,to,'',{background:COLORS[t.color].c,borderRadius:'8px',border:'2.5px solid #1f2f2b'});
   bossSay(`Inspection! ${ITEMS[x.color].name} holder isn't ready. Back you go.`,true);
   checkEnd();
 }
@@ -722,14 +767,14 @@ function makeDemand(){
   bossSay(line,true);$('bossprog').textContent=(G.dIndex+1)+'/3';
   return {id:++sid,color:d.color,cap:d.cap,filled:0,boss:true,fresh:true,done:false,wide:!!G.p.wide};
 }
-const MIDDLE=['Thank you!','Cheers, Alice!','Perfect brew!','Bravo!'];
+const MIDDLE=['Thank you!','Cheers, Alice!','Better than Woolies!','I missed the 72 for this!','Toscanos who?'];
 function crowdHTML(item,override){
   const t=['I love the salt!',MIDDLE[Math.random()*MIDDLE.length|0],'Stunnin\'!'];
   if(override)t[override.idx]=override.line;
   return `<div class="crowd">${CUSTOMERS.map((c,i)=>`<div class="cust"><div class="say">${t[i]}</div>${chibi({...c,item,hw:EQ.hat!=='none'?EQ.hat:null})}</div>`).join('')}</div>`;
 }
 function confetti(){
-  const cols=['#24407a','#ffffff','#6f9fd8','#f3a6c0','#f2c51f'];
+  const cols=['#0e6b4a','#ffffff','#7cc0a0','#f3a6c0','#f2c51f'];
   for(let i=0;i<46;i++){
     const d=document.createElement('div');d.className='confetti';
     d.style.left=(Math.random()*100)+'vw';d.style.background=cols[i%cols.length];
@@ -771,7 +816,7 @@ function win(){
   let earned=stars*10+(G.boss?50:0),unlock='';
   if(G.boss){const bi=G.p.bossIdx;if(!TROPHY[bi]){TROPHY[bi]=true;unlock=`<div class="unlock">🏆 Trophy won! ${G.boss.name}'s bunting is now in the shop.</div>`;}}
   TIPS+=earned;saveShop();
-  const starBlock=starsHTML(stars)+`<div class="startip">${starTip(stars)}${stars>prev&&prev?' New best!':''}</div><div class="earned">+${earned} 🫙 tips</div>${unlock}`;
+  const starBlock=starsHTML(stars)+`<div class="startip">${starTip(stars)}${stars>prev&&prev?' New best!':''}</div><div class="earned">+$${earned} in tips</div>${unlock}`;
   level++;store.set('cr2_level',level);maxLevel=Math.max(maxLevel,level);store.set('cr2_max',maxLevel);
   let top=0;for(let i=0;i<9;i++)if(i!==GOLD&&G.served[i]>G.served[top])top=i;
   const gold=G.served[GOLD]?` Plus a golden cinnamon roll!`:'';
@@ -802,7 +847,7 @@ function showCard(html,onGo){
 $('board').addEventListener('pointerdown',e=>{const t=e.target.closest('.tray');if(t)tapTray(+t.dataset.id);});
 $('retry').onclick=()=>{if(G)startLevel();};
 /* ---------- shop (cosmetic only, paid for with tips earned by playing) ---------- */
-const HI='#1d2f55';
+const HI='#1f2f2b';
 const HATS={
  party:`<g transform="rotate(-14 50 14)"><path d="M37 20 L50 -14 L63 20 Z" fill="#ef77bd" stroke="${HI}" stroke-width="2.6" stroke-linejoin="round"/><path d="M41.5 9 L58.5 9 M45.5 -1 L54.5 -1" stroke="#fff" stroke-width="3"/><circle cx="50" cy="-15" r="4.5" fill="#f2c51f" stroke="${HI}" stroke-width="2.2"/></g>`,
  santa:`<g><path d="M28 18 Q34 -12 64 -8 Q80 -4 84 10 L76 14 Q72 2 62 2 Q66 10 72 18 Z" fill="#e14b4b" stroke="${HI}" stroke-width="2.6" stroke-linejoin="round"/><rect x="25" y="13" width="52" height="10" rx="5" fill="#fff" stroke="${HI}" stroke-width="2.6"/><circle cx="84" cy="12" r="5.5" fill="#fff" stroke="${HI}" stroke-width="2.4"/></g>`,
@@ -810,15 +855,16 @@ const HATS={
  crown:`<g><path d="M33 20 L31 -2 L41 8 L50 -8 L59 8 L69 -2 L67 20 Z" fill="#f5c518" stroke="${HI}" stroke-width="2.6" stroke-linejoin="round"/><circle cx="50" cy="12" r="3" fill="#e14b4b" stroke="${HI}" stroke-width="1.6"/><circle cx="40" cy="14" r="2.2" fill="#3f7fdc"/><circle cx="60" cy="14" r="2.2" fill="#3daa4a"/></g>`
 };
 const BUNT={
- classic:['#24407a','#ffffff','#6f9fd8','#f3a6c0'],
+ classic:['#0e6b4a','#ffffff','#7cc0a0','#f3a6c0'],
  rainbow:['#e14b4b','#f2a231','#f2c51f','#3daa4a','#3f7fdc','#9a6bd6'],
  sam:['#d62f3a','#1a1a1a','#ff8a2a','#ffffff'],
  margot:['#e1546b','#ffffff','#f3a6c0','#9c2a3c'],
- gerald:['#3f8fe0','#f3f5f8','#24407a','#a9bcd1'],
+ gerald:['#3f8fe0','#f3f5f8','#0e6b4a','#a9bcd1'],
  bev:['#f2c51f','#ef77bd','#ffffff','#7a4a2e']
 };
 const SHOP={
  cloth:{title:'Tablecloths',items:[
+  {id:'village',name:'Village stripe',price:0},
   {id:'blue',name:'Blue gingham',price:0},
   {id:'pink',name:'Pink gingham',price:80},
   {id:'green',name:'Picnic green',price:80},
@@ -844,18 +890,19 @@ const SHOP={
   {id:'santa',name:'Santa hats',price:200},
   {id:'crown',name:'Crowns',price:400}]}
 };
-const DEFAULT_EQ={cloth:'blue',bunting:'classic',sign:'classic',hat:'none'};
+const DEFAULT_EQ={cloth:'village',bunting:'classic',sign:'classic',hat:'none'};
 let EQ={...DEFAULT_EQ,...store.get('cr2_equip',{})};
 let OWNED=store.get('cr2_owned',['cloth:blue','bunting:classic','sign:classic','hat:none']);
+if(!OWNED.includes('cloth:village'))OWNED.push('cloth:village');
 let TROPHY=store.get('cr2_trophy',{});
 let TIPS=store.get('cr2_tips',null);
 if(TIPS===null){let t=0;const sa=store.get('cr2_stars',{});for(const k in sa)t+=sa[k]*10;TIPS=t;store.set('cr2_tips',TIPS);}
 function saveShop(){store.set('cr2_equip',EQ);store.set('cr2_owned',OWNED);store.set('cr2_trophy',TROPHY);store.set('cr2_tips',TIPS);updateTipDot();}
 function updateTipDot(){const d=$('tipdot');if(d)d.textContent=TIPS>999?'999+':TIPS;}
 function buntingSVG(cols){
-  let h='<svg viewBox="0 0 400 30" preserveAspectRatio="none"><path d="M0 4 Q200 14 400 4" fill="none" stroke="#1d2f55" stroke-width="2"/>';
+  let h='<svg viewBox="0 0 400 30" preserveAspectRatio="none"><path d="M0 4 Q200 14 400 4" fill="none" stroke="#1f2f2b" stroke-width="2"/>';
   for(let i=0;i<14;i++){const x=i*400/14+4,w=400/14-8,y0=4+10*(1-((x+w/2-200)/200)**2)*0.9;
-    h+=`<path d="M${x.toFixed(1)} ${y0.toFixed(1)} L${(x+w).toFixed(1)} ${y0.toFixed(1)} L${(x+w/2).toFixed(1)} ${(y0+16).toFixed(1)} Z" fill="${cols[i%cols.length]}" stroke="#1d2f55" stroke-width="1.8" stroke-linejoin="round"/>`;}
+    h+=`<path d="M${x.toFixed(1)} ${y0.toFixed(1)} L${(x+w).toFixed(1)} ${y0.toFixed(1)} L${(x+w/2).toFixed(1)} ${(y0+16).toFixed(1)} Z" fill="${cols[i%cols.length]}" stroke="#1f2f2b" stroke-width="1.8" stroke-linejoin="round"/>`;}
   return h+'</svg>';
 }
 function applyLook(){
@@ -881,11 +928,11 @@ function openShop(){
     if(eq)btn=`<span class="state">Using</span>`;
     else if(owned)btn=`<button class="sbtn use" data-use="${it.id}">Use</button>`;
     else if(it.boss!=null)btn=`<span class="state lock">Beat ${BOSSES[it.boss].name}</span>`;
-    else btn=`<button class="sbtn buy" data-buy="${it.id}" ${TIPS<it.price?'disabled':''}>🫙 ${it.price}</button>`;
+    else btn=`<button class="sbtn buy" data-buy="${it.id}" ${TIPS<it.price?'disabled':''}>$${it.price}</button>`;
     return `<div class="sitem ${eq?'eq':''}">${preview(shopTab,it)}<div class="sname">${it.name}</div>${btn}</div>`;
   }).join('');
   $('card').innerHTML=`<div class="top"><span class="script">Café shop</span></div><div class="body shopbody">
-    <div class="wallet">🫙 <b>${TIPS}</b> tips</div>
+    <div class="wallet"><b>$${TIPS}</b> in tips</div>
     <div class="note">Earn tips by playing: 10 per star, +50 for beating a boss. Everything here is just for looks.</div>
     <div class="trophies">${trophies}</div>
     <div class="tabs">${tabs}</div>

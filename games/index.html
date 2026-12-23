@@ -4,57 +4,190 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alice's Street</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-title" content="Alice's Street">
+<meta name="theme-color" content="#0b4a35">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏡</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
+<script src="games.js"></script>
 <style>
-:root{--ink:#1d2f55}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#cfe8f3;color:var(--ink);font-family:Fredoka,system-ui,sans-serif}
-main{flex:1;width:100%;max-width:820px;margin:0 auto;padding:32px 18px 44px}
-h1{margin:0;font:400 clamp(36px,10vw,56px)/1.3 Pacifico,cursive;text-align:center}
-.sub{margin:2px 0 30px;text-align:center;font-size:17px;font-weight:500}
-ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:30px 24px}
-.shop{display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none;background:#fff;border:3px solid var(--ink);border-radius:14px 14px 6px 6px;box-shadow:0 6px 0 var(--ink);transition:transform .12s,box-shadow .12s}
-.shop:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--ink)}
-.shop:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
-.shop:focus-visible{outline:4px solid #e0662f;outline-offset:5px}
-.name{padding:8px 12px 10px;text-align:center;font:400 25px/1.35 Pacifico,cursive}
-.awning{height:44px;margin:0 -10px;border:3px solid var(--ink);border-radius:6px 6px 16px 16px;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%) 0 0/52px 100% round}
-.front{flex:1;display:flex;align-items:center;gap:14px;padding:16px}
-.window{flex:none;width:84px;height:84px;display:grid;place-items:center;font-size:48px;line-height:1;background:#e3f2f8;border:3px solid var(--ink);border-radius:10px}
-.blurb{font-size:16px;line-height:1.35;font-weight:500}
-.level{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:8px;background:var(--ink);color:#fff;font-size:14px;font-weight:600}
-.road{height:56px;background:repeating-linear-gradient(90deg,#fff 0 30px,transparent 30px 60px) 0 50%/100% 4px no-repeat #5a6478;border-top:8px solid #e8e2d4}
-@media (prefers-reduced-motion:reduce){.shop{transition:none}}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--sky2);color:var(--ink);font:500 17px/1.35 Barlow,system-ui,sans-serif;overflow-x:hidden}
+svg{display:block}
+.sky{position:relative;padding:18px max(16px,calc(50vw - 580px)) 18px;color:var(--on-sky);background:linear-gradient(var(--sky),var(--sky2))}
+h1{margin:0;font:400 clamp(38px,11.4vw,76px)/1.05 Shrikhand,serif}
+.sky p{margin:6px 60px 0 0}
+.orb{position:absolute;right:max(22px,calc(50vw - 580px));bottom:12px;width:46px;height:46px;border-radius:50%;background:#fff3c4}
+[data-time=evening] .orb{bottom:-16px;background:#fff0b8}
+[data-time=night] .orb{background:none;box-shadow:inset -11px -4px 0 #fdf3cf}
+
+/* the street: every block sits on the same footpath, so they join up side by side */
+.blocks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));background:var(--path)}
+.block{display:grid;grid-template-columns:200fr 140fr;align-items:end}
+.front{display:flex;align-items:flex-end;justify-content:center;align-self:stretch;position:relative}
+.blocks .front{background:linear-gradient(var(--sky2),var(--sky2))}
+.block>a{display:contents;color:inherit;text-decoration:none}
+.front svg{width:100%;max-width:300px;height:auto}
+.b{filter:var(--dim)}
+.info{grid-column:1/-1;grid-row:2;padding:11px 16px 14px;border-top:6px solid #eef0ee;display:flex;align-items:center;gap:16px}
+[data-time=night] .info{border-color:#8291a8;color:#f3f6fa}
+.info span{flex:1;max-width:34ch}
+.info b{flex:none;min-width:92px;padding:12px 18px;text-align:center;border-radius:9px;background:var(--tram);color:#fff;font-weight:700}
+a:hover .info b{background:#0b4a35}
+a:active .info b{transform:scale(.96)}
+a:focus-visible .info{outline:4px solid var(--gold);outline-offset:-5px}
+button.front{touch-action:manipulation;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;width:100%}
+button.front:focus-visible{outline:4px solid var(--gold);outline-offset:-4px}
+.tell{position:absolute;z-index:5;bottom:62%;right:8px;width:max-content;max-width:min(190px,calc(100% - 16px));padding:8px 12px;border-radius:12px 12px 2px 12px;background:#fff;color:var(--ink);font-weight:600;font-size:16px;line-height:1.25;text-align:left}
+
+/* conversations point at whoever is talking */
+.chat .tell{bottom:41%;left:10px;right:auto;border-radius:12px}
+.chat .tell.r{left:auto;right:10px}
+.chat .tell:after{content:"";position:absolute;top:99%;left:76px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.chat .tell.r:after{left:auto;right:76px}
+
+/* Malvern Road, with the 72 */
+.road{position:relative;height:104px;overflow:hidden;background:var(--road)}
+.road:before,.road:after{content:"";position:absolute;left:0;right:0;height:3px;background:#cdd5d5;opacity:.75}
+.road:before{bottom:24px}.road:after{bottom:12px}
+.tram{position:absolute;left:0;bottom:12px;width:290px;animation:tram 26s linear infinite;z-index:1}
+@keyframes tram{0%{transform:translateX(-300px)}42%,100%{transform:translateX(max(100vw,420px))}}
+
+/* the cottages at the end */
+.lane{flex:1;padding-bottom:max(36px,env(safe-area-inset-bottom));background:var(--grass)}
+.row{display:flex;justify-content:safe center;align-items:flex-end;overflow-x:auto;scrollbar-width:none;background:var(--sky2)}
+.row .front{flex:none;width:182px}
+/* one column on a phone, three across on a computer */
+.corner{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));background:var(--sky2)}
+.corner>div{display:flex;align-items:flex-end;justify-content:center;min-width:0;padding-top:16px;border-bottom:14px solid var(--path)}
+.corner .front{flex:1;min-width:0;max-width:420px}
+.corner .front svg{max-width:none}
+@media (prefers-reduced-motion:reduce){.tram{animation:none;transform:translateX(24px)}}
 </style>
 </head>
 <body>
+<header class="sky"><div class="orb"></div><h1>Alice's Street</h1><p id="hello"></p></header>
 <main>
-  <h1>Alice's Street</h1>
-  <p class="sub">Pick a door and play.</p>
-  <ul id="games"></ul>
+  <ul class="blocks" id="blocks"></ul>
   <noscript>These games need JavaScript turned on.</noscript>
 </main>
-<div class="road"></div>
-<script src="games.js"></script>
+<div class="road" id="road" aria-hidden="true"></div>
+<section class="lane" aria-label="Around the corner"><div class="corner" id="corner"></div><div class="row" id="row"></div></section>
+<div id="said" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 <script>
-function levelOf(g){
-  try{const n=JSON.parse(localStorage.getItem(g.levelKey));return n>1?n:0}catch(e){return 0}
+/* ---------- drawing kit. Class b dims at night; windows (g) light up instead. ---------- */
+const I='#1f2f2b',LIT='fill="var(--glass)"';
+const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
+const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
+const T=(x,y,t,s,f,o='')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" fill="${f}" ${o}>${t}</text>`;
+const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const sign=(x,y,w,t,f='#fff')=>T(x,y,esc(t),Math.min(23,w/(t.length*.56)).toFixed(1),f,'font-family="Shrikhand,serif"');
+const plain='font-family="Barlow,sans-serif" font-weight="700"';
+const pane=(x,y,w,h,f='#fff')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" ${LIT} stroke="${f}" stroke-width="3"/>`;
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+// cast-iron lacework hanging under a verandah
+const lace=(x,y,w,f='#fff')=>`<path d="${many(Math.round(w/10),i=>`M${x+i*10} ${y}q5 11 10 0M${x+i*10+5} ${y+5.500}v3.500`)}M${x} ${y+2}h${w}" fill="none" stroke="${f}" stroke-width="1.800"/>`;
+const pickets=(x,w,y=190)=>`<g fill="#fff">${R(x,y+11,w,3,'#e4e9e6')}${R(x,y+22,w,3,'#e4e9e6')}${many(Math.floor(w/9),i=>`<path d="M${x+i*9+1} ${y+30}V${y+5}l3-5 3 5v25z"/>`)}</g>`;
+const wrap=(w,s)=>`<svg viewBox="0 0 ${w} 220" aria-hidden="true">${s}</svg>`;
+
+// Regulars from the café
+const WHO={
+  sam:{skin:'#ffdcc6',top:'#fff',hair:'#c97a3d',x:'<path d="M-9-34-12-45-3-38zM9-34 12-45 3-38z" fill="#c8322b"/><g fill="none" stroke="#3b2416" stroke-width="1.600"><circle cx="-4" cy="-28" r="3.400"/><circle cx="4" cy="-28" r="3.400"/></g>'},
+  margot:{skin:'#ffe1cc',top:'#d8455c',hair:'#5b3622',long:1},
+  gerald:{skin:'#ffd9bf',top:'#4b86c6',hair:'#f3f5f8',x:'<path d="M-6-17h12v13H-6z" fill="#fff"/>'},
+  mary:{skin:'#ffdcc6',top:'#7a4fc0',hair:'#8a4a2a',long:1},
+  isla:{skin:'#ffe1cc',top:'#ff7a2f',hair:'#e2b65a',long:1,x:'<path d="M0-17V-5" stroke="#fff" stroke-width="1.500"/><path d="M-10-14Q0-8 10-14L9-19Q0-14-9-19Z" fill="#d95a14"/><path d="M3-11h4" stroke="#1f2f2b" stroke-width="1.500"/>'},
+  john:{skin:'#f3c6a5',top:'#27364d',hair:'#2f211b',cross:1,x:'<path d="M-4-20 0-12 4-20z" fill="#fff"/><path d="M-1-18h2l1 8-2 3-2-3z" fill="#b3261e"/>'},
+  carolyn:{skin:'#ffe1cc',top:'#1d1f24',hair:'#f0d58c',long:1,cross:1},
+  bev:{skin:'#7a4a2e',top:'#f2b81f',hair:'#e66aa8',x:'<circle cx="0" cy="-41" r="4.500" fill="#e66aa8"/>'}};
+const folk=(n,x,y=219,z=1)=>{const w=WHO[n];return `<g transform="translate(${x} ${y}) scale(${z})" class="b"><path d="M-4 0v-7M4 0v-7" stroke="${I}" stroke-width="4"/>${w.long?P('M-11-28Q-12-40 0-40T11-28L12-12H-12Z',w.hair):''}${P('M-10-5Q-11-21 0-21T10-5Z',w.top)}<circle cy="-28" r="10" fill="${w.skin}"/>${P('M-10.500-27Q-12-39.500 0-39.500T10.500-27Q7-33.500 0-33.500T-10.500-27Z',w.hair)}<circle cx="-4" cy="-27.500" r="1.300" fill="${I}"/><circle cx="4" cy="-27.500" r="1.300" fill="${I}"/><path d="${w.cross?'M-3-21.500q3-2.500 6 0M-6.500-32l4 1.800M6.500-32l-4 1.800':'M-3-23q3 2.500 6 0'}" stroke="${I}" stroke-width="1.300" fill="none" stroke-linecap="round"/>${w.x||''}</g>`};
+
+const BUILDING={
+  // two-storey Victorian shop with a verandah over the footpath
+  cafe:g=>wrap(200,`<g class="b">${R(14,38,172,182,'#f0b9a6')}${R(8,30,184,10,'#fff5ec')}${P('M62 30Q100 2 138 30Z','#fff5ec')}<circle cx="100" cy="19" r="6" fill="#0e6b4a"/>${many(4,i=>`<circle cx="${[14,58,142,186][i]}" cy="24" r="5" fill="#fff5ec"/>`)}
+    ${many(3,i=>P(`M${35+i*52} 92V62q13-17 26 0v30z`,'#fff5ec'))}</g>
+    ${many(3,i=>`<path d="M${39+i*52} 88V64q9-11 18 0v24z" ${LIT}/>`)}
+    <g class="b">${R(26,136,102,84,'#0e6b4a')}${R(134,136,40,84,'#0b4a35')}</g>${pane(32,142,90,56,'#0b4a35')}${pane(141,143,26,42,'#0e6b4a')}
+    <g class="b">${R(52,186,50,4,'#fff')}${P('M58 186v-13q19-9 38 0v13z','#8a4a2a')}${P('M58 174q19-13 38 0v4q-5 6-9 0-5 6-10 0-5 6-10 0-5 5-9 0z','#f59ac6')}<circle cx="77" cy="165" r="4" fill="#c8322b"/>
+    ${P('M2 122 12 98H188L198 122Z','#0e6b4a')}${many(5,i=>P(`M${20.500+i*37} 122 ${27.500+i*33.500} 98h16.500L${39+i*37} 122Z`,'#fff'))}${R(2,121,196,20,'#0b4a35')}${lace(4,142,192)}${R(5,141,4,79,'#fff')}${R(191,141,4,79,'#fff')}</g>${sign(100,137,176,g.name)}`),
+  // Hawksburn station, 1914: red brick, cement bands, tall chimneys, tiled roof
+  station:g=>wrap(200,`<g class="b">${many(2,i=>R(34+i*112,14,20,48,'#a4432d')+R(31+i*112,22,26,5,'#f0e4d2')+R(37+i*112,6,5,10,'#d9764f')+R(46+i*112,6,5,10,'#d9764f'))}
+    ${P('M2 92 38 46H162L198 92Z','#c8603f')}<path d="M20 80H180M32 66H168" stroke="#a94b30" stroke-width="2"/>${P('M66 92 100 38 134 92Z','#f0e4d2')}${P('M76 90 100 51 124 90Z','#b04a32')}
+    ${R(10,92,180,128,'#b04a32')}${R(10,104,180,6,'#f0e4d2')}${R(10,176,180,5,'#f0e4d2')}${P('M72 220V150Q100 118 128 150V220Z','#f0e4d2')}</g><path d="M79 220V153Q100 129 121 153V220Z" ${LIT}/>
+    ${pane(24,140,34,34,'#f0e4d2')}${pane(142,140,34,34,'#f0e4d2')}<g class="b">${R(16,112,168,22,'#1c4f8c')}</g>${sign(100,129,158,g.name)}
+    <g class="b">${R(4,184,72,30,'#f28c28','rx="2"')}${R(12,214,4,6,I)}${R(64,214,4,6,I)}</g>${T(40,197,'Buses replace',10.500,I,plain)}${T(40,209,'trains',10.500,I,plain)}`),
+  // the default for new games: a worker's cottage with a picket fence
+  cottage:g=>{const c=g.paint||'#7fb6b0';return wrap(200,`<g class="b">${R(140,34,20,40,'#b04a32')}${R(137,32,26,6,'#f0e4d2')}${P('M8 104 46 54H154L192 104Z','#8d9a9c')}<path d="${many(9,i=>`M${46+i*13.500} 54 ${8+i*23} 104`)}" stroke="#7b888a" stroke-width="1.500"/>
+    ${R(18,104,164,116,c)}${many(7,i=>R(18,118+i*15,164,1.500,'#0002'))}${R(84,136,32,84,'#fff')}${R(88,140,24,80,g.door||'#b04a32')}</g>${pane(36,140,34,44)}${pane(130,140,34,44)}<path d="M53 140v44M36 162h34M147 140v44M130 162h34" stroke="#fff" stroke-width="2.500"/>
+    <g class="b">${P('M4 122 16 102H184L196 122Z','#a9b5b5')}${R(6,121,188,5,'#fff')}${lace(6,126,188)}${R(8,122,4,98,'#fff')}${R(188,122,4,98,'#fff')}</g>${g.name?`<g class="b">${R(20,103,160,18,'#0b4a35','rx="2"')}</g>${sign(100,118,150,g.name)}`:''}<g class="b">${pickets(0,82)}${pickets(120,82)}</g>`)},
+};
+
+// a bucket of lilies
+const lily=(x,y,c)=>`<g transform="translate(${x} ${y})">${many(6,i=>`<path d="M0 0Q-4-5 0-11 4-5 0 0" fill="${c}" stroke="#e79ab8" stroke-width=".7" transform="rotate(${i*60})"/>`)}<circle r="2" fill="#f28c28"/></g>`;
+const lilies=x=>`<g class="b"><path d="M${x} 200 ${x-9} 170M${x} 200V160M${x} 200 ${x+9} 172" stroke="#3f8f4a" stroke-width="2.500"/>${lily(x-9,177,'#fff')}${lily(x+9,175,'#ffd3e2')}${lily(x,162,'#fff')}${P(`M${x-13} 192h26l-4 28h-18z`,'#8fa3ad')}</g>`;
+const NEIGHBOURS=[
+  {name:'Toscanos',says:["Bev: Lilies! Stunnin'.",'The mangoes are in.','You came for one lemon. Good luck.'],
+   draw:()=>wrap(140,`<g class="b">${R(8,66,124,154,'#f6e3b0')}${R(4,58,132,10,'#fff5e0')}${R(8,76,124,26,'#1f7a3d')}</g>${sign(70,96,112,'Toscanos')}${pane(16,128,108,50,'#1f7a3d')}
+    <g class="b">${P('M2 126 12 104H128L138 126Z','#fff')}${many(5,i=>P(`M${2+i*27.200} 126 ${12+i*23.200} 104h11.600L${15.600+i*27.200} 126Z`,'#c8322b'))}
+    ${[['#f58a2c',10]].map(([c,x])=>many(4,i=>`<circle cx="${x+5+i*6.500}" cy="${187-(i%2)*4}" r="5" fill="${c}"/>`)+R(x,188,30,14,'#b9793f')+R(x,204,30,16,'#a0662f')).join('')}</g>${lilies(58)}${lilies(90)}${folk('bev',122)}`)},
+  {name:'Woolies',says:['Systems down. The bananas are cash only.','Have you tried turning it off and on again?','Margot: The self-checkout called ME unexpected.'],
+   draw:()=>wrap(140,`<g class="b">${R(2,72,138,148,'#c9ccc6')}${R(2,72,138,38,'#3d8f4a')}</g>${sign(66,99,100,'Woolies')}${pane(10,122,120,72,'#5d6a66')}
+    <g class="b"><path d="M14 140H126M14 158H126M14 176H126" stroke="#8b9793" stroke-width="3"/>${R(24,166,8,9,'#e2483d')}${R(104,131,7,8,'#3f86e0')}${R(34,132,70,42,'#fff','transform="rotate(-3 69 153)"')}</g><g transform="rotate(-3 69 153)">${T(69,150,'Systems down',11,'#b3261e',plain)}${T(69,164,'Back soon-ish',10.500,I,plain)}</g>${folk('margot',122)}`)},
+];
+const SKI={name:'Ski shop, closed',says:['Closed. It was all downhill from here.','Gerald: I only ever went in for socks.','End of season. All of them.'],
+  draw:()=>wrap(140,`<g class="b">${R(8,62,124,158,'#8fb1c9')}${P('M4 64 38 34 58 50 84 24 136 64Z','#fff')}${R(8,72,124,26,'#27496d')}</g>${sign(70,92,100,'Ski Shop')}
+    <g class="b">${R(16,112,74,72,'#e9dcc0')}<path d="M40 112v72M66 112v72M16 146h74" stroke="#d4c4a2" stroke-width="1.500"/>${R(98,112,28,108,'#27496d')}${R(30,132,46,24,'#c8322b','transform="rotate(-6 53 144)"')}<path d="M104 216 110 122q1-6 5-6M112 216l6-92q1-6 5-6" stroke="#f6c445" stroke-width="4" fill="none" stroke-linecap="round"/></g>${T(53,149,'Closed',13,'#fff',plain+' transform="rotate(-6 53 144)"')}${folk('gerald',84)}`)};
+const BAKERY={name:'Baker Bleu',says:['Sam: I only came in for a bagel.','Sam: This is one serve.','Sam: Will it fit on the 72?'],
+  draw:()=>wrap(140,`<g class="b">${R(6,66,128,154,'#eef2f4')}${R(2,58,136,10,'#fff')}${R(6,74,128,28,'#2456a6')}</g>${sign(70,95,116,'Baker Bleu')}${pane(14,112,76,60,'#2456a6')}
+    <g class="b"><path d="M16 142H88" stroke="#b9793f" stroke-width="3"/>${many(4,i=>`<ellipse cx="${25+i*18}" cy="136" rx="8" ry="5" fill="#c98645"/>`)}${R(98,112,28,108,'#2456a6')}</g><path class="b" d="M50 200 38 152M74 200 86 152" stroke="#fff" stroke-width="8" stroke-linecap="round"/>${folk('sam',62,219,1.3)}
+    <g class="b" transform="translate(-15.500 -109) scale(1.250)"><circle cx="62" cy="194" r="22" fill="#a9652f"/><circle cx="62" cy="194" r="18" fill="#d39a58"/><path d="M50 186q12-8 24 0M48 195q14-8 28 0M51 204q11-7 22 0" stroke="#fbe6c2" stroke-width="2.500" fill="none" stroke-linecap="round"/><circle cx="43" cy="208" r="5" fill="#ffdcc6"/><circle cx="81" cy="208" r="5" fill="#ffdcc6"/></g>`)};
+// Conversations: always showing, tap for the next line. `left` is whoever stands on the left.
+const CHATS=[
+  {name:'Mary and Isla at the Mt Erica',left:'Mary',says:["Mary: Let's go to Europe.",'Isla: Do you like my Gore-Tex?','Mary: Picture this, but in Lisbon.',"Isla: It's not even raining. That's how good it is.","Mary: I've found flights. Don't look at the price.","Isla: I'm wearing the Gore-Tex on the plane."],
+   draw:()=>wrap(340,`<g class="b">${R(20,22,300,198,'#ecdfc4')}${R(12,14,316,11,'#fff5e0')}${R(20,25,300,34,'#7a2230')}${R(20,122,300,98,'#2f5d50')}</g>${many(5,i=>pane(40+i*56,68,34,42,'#fff5e0'))}${sign(170,50,200,'Mt Erica')}${pane(36,138,70,50,'#ecdfc4')}${pane(234,138,70,50,'#ecdfc4')}
+    <g class="b">${R(150,136,40,84,'#7a2230')}</g>${folk('mary',92,219,1.6)}${folk('isla',248,219,1.6)}
+    <g class="b">${R(128,184,84,6,'#b9793f')}${R(167,190,6,30,'#8a5a2c')}${many(2,i=>`<path d="M${142+i*48} 162h12q0 11-6 11t-6-11zM${148+i*48} 173v10M${143+i*48} 183.500h10" fill="${['#c23a55','#f6d978'][i]}" stroke="#fff" stroke-width="1.800"/>`)}</g>`)},
+  {name:'John and Carolyn in Victoria Gardens',left:'John',says:['Carolyn: When you said the park, I thought Central.','John: It is central. To Prahran.',"Carolyn: I'm not speaking to you.",'John: You just did.','Carolyn: You lost the keys AND the picnic rug.','John: Not in front of the dog.'],
+   draw:()=>wrap(340,`<g class="b">${R(0,186,340,34,'#8fbf74')}${[[34,1],[306,1.1],[206,.8]].map(([x,z])=>`<g transform="translate(${x} 190) scale(${z})">${R(-5,-60,10,60,'#8a5a2c')}<circle cx="-16" cy="-74" r="26" fill="#4f9a5b"/><circle cx="17" cy="-78" r="28" fill="#5dab68"/><circle cy="-100" r="27" fill="#6bb974"/></g>`).join('')}
+    ${P('M96 128 132 100 168 128Z','#b04a32')}${R(100,128,64,5,'#fff')}${many(3,i=>R(103+i*27,133,4,54,'#fff'))}${R(100,172,64,3,'#fff')}${R(110,192,120,21,'#0b4a35','rx="3"')}</g>${sign(170,208,104,'Victoria Gardens')}
+    ${folk('john',78,217,1.6)}${folk('carolyn',262,217,1.6)}<g class="b" fill="#2b2b30"><path d="M298 218v-14h24v14h-4v-8h-16v8zM318 206v-12l3-4 3 4h8v7h-6l-2 6zM298 206l-7-8"/><path d="M298 206l-7-9" stroke="#2b2b30" stroke-width="3"/></g>`)}];
+const HOMES=[
+  {name:'A cottage',paint:'#e8a9a0',door:'#1c4f8c',says:['The roses are showing off again.']},
+  {name:'A cottage',paint:'#8fb9a8',door:'#f6c445',says:['Two bedrooms, one bathroom, eleven offers.']},
+  {name:'A cottage',paint:'#e7d08a',door:'#b04a32',says:['Someone has painted the fence again.']},
+  {name:'A cottage',paint:'#9fb4d6',door:'#0e6b4a',says:['The 5:42 to Flinders Street is a bus.']}];
+
+function tramSVG(){
+  return `<svg viewBox="0 0 290 84"><path d="M150 12 170 2M150 2h40" stroke="${I}" stroke-width="2.500"/><g class="b">${R(4,12,282,60,'#0e6b4a','rx="9"')}${R(4,44,282,9,'#f6c445')}${R(4,12,282,7,'#f3f5f2','rx="3"')}</g>
+  ${many(8,i=>R(42+i*27,23,22,19,'var(--glass)','rx="2"'))}${R(10,23,24,24,'var(--glass)','rx="3"')}${R(258,23,24,26,'var(--glass)','rx="3"')}
+  ${R(112,55,66,14,I,'rx="2"')}${T(145,66,'72 Camberwell',10,'#ffd95c',plain)}<g fill="${I}">${many(4,i=>`<circle cx="${40+[0,24,186,210][i]}" cy="75" r="8"/>`)}</g></svg>`;
 }
+
+/* ---------- page ---------- */
+const $=id=>document.getElementById(id);
+function levelOf(game){try{const n=JSON.parse(localStorage.getItem(game.levelKey));return n>1?n:0}catch(e){return 0}}
+const spots=[]; // neighbours that can be tapped for a line
+const bubble=(s,cls='')=>`<span class="tell ${cls}">${esc(s)}</span>`;
+const side=(n,line)=>line.startsWith(n.left)?'':'r';
+const spot=n=>{const line=n.left&&n.says[0];spots.push({...n,next:line?1:0});return `<button class="front ${line?'chat':''}" data-spot="${spots.length-1}" aria-label="${esc(n.name+(line?'. '+line:''))}">${n.draw?n.draw():BUILDING.cottage({paint:n.paint,door:n.door})}${line?bubble(line,side(n,line)):''}</button>`};
 function draw(){
-  const list=document.getElementById('games');list.textContent='';
-  const add=(parent,tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;parent.appendChild(e);return e};
-  for(const g of GAMES){
-    const a=add(add(list,'li',''),'a','shop');a.href=g.slug+'/';
-    add(a,'div','name',g.name);
-    const aw=add(a,'div','awning');aw.style.setProperty('--a',g.awning[0]);aw.style.setProperty('--b',g.awning[1]);
-    const f=add(a,'div','front');
-    add(f,'div','window',g.icon).setAttribute('aria-hidden','true');
-    const t=add(f,'div','');add(t,'div','blurb',g.blurb);
-    const n=g.levelKey&&levelOf(g);if(n)add(t,'span','level','Continue level '+n);
-  }
+  spots.length=0;
+  $('blocks').innerHTML=GAMES.map((game,i)=>{
+    const n=game.levelKey&&levelOf(game),house=(BUILDING[game.building]||BUILDING.cottage)(game),next=NEIGHBOURS[i]||HOMES[i%HOMES.length];
+    return `<li class="block"><a href="${game.slug}/${location.search}" aria-label="${esc(game.name+'. '+game.blurb+(n?' Continue level '+n:''))}"><div class="front">${house}</div><div class="info"><span>${esc(game.blurb)}</span><b>${n?'Level '+n:'Play'}</b></div></a>${spot(next)}</li>`}).join('');
+  $('corner').innerHTML=[spot(BAKERY)+spot(SKI),...CHATS.map(spot)].map(h=>`<div>${h}</div>`).join('');
+  $('row').innerHTML=HOMES.map(spot).join('');
 }
 draw();
+$('road').innerHTML=`<div class="tram">${tramSVG()}</div>`;
+$('hello').textContent={morning:'Morning, Alice. Coffee first?',day:'Hawksburn Village is open. Mostly.',evening:'Golden hour on Malvern Road.',night:'Shh, the cottages are asleep.'}[document.documentElement.dataset.time];
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-spot]');document.querySelectorAll('.front:not(.chat) .tell').forEach(t=>t.remove());if(!b)return;
+  const s=spots[b.dataset.spot],line=s.says[s.next++%s.says.length];
+  b.querySelector('.tell')?.remove();b.insertAdjacentHTML('beforeend',bubble(line,s.left?side(s,line):''));
+  b.setAttribute('aria-label',s.name+'. '+line);$('said').textContent=line; // read out by screen readers
+});
 addEventListener('pageshow',e=>{if(e.persisted)draw()}); // refresh levels after the back button
 </script>
 </body>
