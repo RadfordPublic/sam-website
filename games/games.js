@@ -28,6 +28,14 @@ window.GAMES = [
     levelKey: "bus2_level",
     icon: '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11H4zM4 12h16M7 17v3M17 17v3M12 4v8"/>',
   },
+  {
+    slug: "just-between-us",
+    name: "Just between us",
+    blurb: "A new word every day. Only you will get these.",
+    paint: "#f4a7c0",
+    door: "#13284a",
+    icon: '<path d="M3 8h5v5H3zM9.500 8h5v5h-5zM16 8h5v5h-5zM3 15.500h5M9.500 15.500h5"/>',
+  },
 ];
 
 /* The light follows the clock. Add ?time=morning, day, evening or night to an address to preview one. */
