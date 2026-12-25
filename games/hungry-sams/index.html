@@ -84,7 +84,7 @@ const PICTURES=[
   {name:'a doughnut',line:'Sam: This is one serve.',half:1,art:'....PPP ..PPPpP .PPYPPP PPPPPPP PBPPP.. PPPP... PPPY... PPPPP.. PPBPPPP nPPPPYP nnPnPPP .nnnnPn ...nnnn'},
   {name:'the 72',line:'Three came at once.',half:1,art:'.....E ..EEEE .TTTTT .TKKYY .TKKYY .TTTTT TTbbbb TTbbbb TTbbbb TTTTTT YYYYYY TTTTTT TWWTTT TTTTTT KKKKKK .KK...'},
   {name:'a butterfly',line:'Do not chase it into the road.',half:1,art:'......K. ......KK .VVVV..K VVvvVV.K VvPPvVVK VvPPPvVK VVvPPvVK .VVvvVVK ..VVVVVK .OOOYOOK .OYYOOOK .OOYOO.K ..OOO..K'},
-  {name:'Sam',line:'The big one. Still hungry.',half:1,art:'.b...b.. .bbNbbbN .bbbbbbb .bbbbbbb NNSSSSSS NSSSSSSS NKKKKKSS NKWKWKKK NKWWWKSS NSKKKSSS CSPSSSSS CCSSCCCC CCCCCSRR CCCCCCCC .CCCCCCC yyCCCCCC yyyyyyCC'},
+  {name:'Sam',line:'The big one. Still hungry.',half:1,art:'.b...b.. .bbNbbbN .bbbbbbb .bbbbbbb NNSSSSSS NSSSSSSS NKKKKKSS NKWKWKKK NKWWWKSS NSKKKSSS NSPSSSSS SSSSSSSS SSSSSRRR SSSSSSSS .SSSSSSS yyySSSSS yyyyyySS'},
   {name:'a cottage',line:'Two bedrooms, eleven offers.',art:'...........RR... ...........RR... .......EE..RR... .....EEEEEERR... ...EEEEEEEEEE... .EEEEEEEEEEEEEE. EEEEEEEEEEEEEEEE .PPPPPPPPPPPPPP. .PbbbPPDDPPbbbP. .PbbbPDDDDPbbbP. .PbbbPDDDDPbbbP. .PPPPPDYDDPPPPP. GPPGPPDDDDPPGPPG GGGGGGyyyyGGGGGG'},
   {name:'a pineapple',line:'Gerald: Not on pizza.',half:1,art:'..G..G ..GG.G G..GGG GG.GgG .GGGgG ...GGG ..YYYY .YYOYY YOYYYO YYYOYY YYOYYY YOYYYO YYYOYY YYOYYY .YYYYO ..YOYY ...YYY'},
   {name:'a penguin',line:'Dressed for dinner.',half:1,art:'....KKK ..KKKKK ..KKWWK .KKWWWW .KKWKWW .KKWWWO .KKKWWO KKRRRRR KKKRRWW KKKWWWW KKKWWWW KKKWWWW K.KKWWW ..KKWWW ..KKKWW .OOOOO.'},
@@ -109,27 +109,28 @@ function params(L){
     lanes:3,
     wait:L<3?1:L<8?2:3,                    // seats the built-in solution needs, so there is always one to spare
     lo:5, hi:L<3?12:14,                    // appetites
-    mean:Math.min(1,L*.08),                // how often the next Sam in the queue is one who will have to wait
-    open:L<3?1:L<10?1-L*.1:L%4===2?.4:0,   // how far up the sides of the picture they can walk; a hedge blocks the rest
+    mean:Math.min(.7,L*.05),               // how often the next Sam in the queue is one who will have to wait
     patch:Math.max(12,30-L),               // biggest block of one gem colour
     stack:L<6?0:Math.min(.03+L*.003,.12),  // gems stacked two high
     shy:L<10?0:Math.min(.08+L*.005,.28)};  // Sams whose crown colour is a secret until they reach the front
 }
 // A level sits on a grid with a spare tile all the way round the picture. Sams come in at the gate, bottom middle.
 const around=(i,W,N)=>[i-W,i-1,i+1,i+W].filter(j=>j>=0&&j<N&&!(j%W===0&&i%W===W-1)&&!(j%W===W-1&&i%W===0));
+// Dinner goes from the outside in: a gem can be eaten once every gem touching it on its outer side has gone.
+const bare=(lv,gem,i)=>gem[i]>0&&lv.cover[i].every(j=>!gem[j]);
 // The nearest gem of colour c to a Sam at cell `from`, walking only over cleared cells. Null if none is in reach.
 function nearest(lv,gem,from,c){
   const seen=new Uint8Array(lv.N),q=[from];seen[from]=1;
   for(let k=0;k<q.length;k++)for(const j of lv.near[q[k]]){
     if(seen[j])continue;seen[j]=1;
-    if(!gem[j])q.push(j);else if(lv.colour[j]===c)return {at:j,from:q[k]};
+    if(!gem[j])q.push(j);else if(lv.colour[j]===c&&bare(lv,gem,j))return {at:j,from:q[k]};else seen[j]=0;
   }
   return null;
 }
 // Colours with at least one gem that can be reached from outside.
 function inReach(lv,gem){
   const out=new Set(),seen=new Uint8Array(lv.N),q=[lv.gate];seen[lv.gate]=1;
-  for(let k=0;k<q.length;k++)for(const j of lv.near[q[k]]){if(seen[j])continue;seen[j]=1;if(gem[j])out.add(lv.colour[j]);else q.push(j)}
+  for(let k=0;k<q.length;k++)for(const j of lv.near[q[k]]){if(seen[j])continue;seen[j]=1;if(!gem[j])q.push(j);else if(bare(lv,gem,j))out.add(lv.colour[j])}
   return out;
 }
 const newState=lv=>({gem:lv.gem.slice(),lanes:lv.lanes.map(l=>l.slice()),seats:Array(SEATS).fill(null)});
@@ -164,7 +165,7 @@ const lost=s=>!won(s)&&!s.seats.includes(null);
 // Levels are seeded by number: retrying a level gives the same puzzle.
 // PICKED nudges the seed to a layout chosen by test players so the difficulty climbs steadily.
 // It only suits the rules above, so changing how levels are made means choosing again.
-const PICKED=[0,0,21,0,0,0,13,37,14,6,39,1,24,13,40,0,23,0,7,10,1,4,6,12,22,36,7,0,34,37,35,8,3,12,1,9,39,11,20,13,33,2,16,40,7,40,2,20,5,30,9,28,12,37,3,20,25,36,24,33,20,14,29,42,10,20,38,35,0,1,8,20];
+const PICKED=[1,0,2,11,18,3,62,15,18,71,20,2,19,41,65,40,57,24,41,56,2,56,85,8,40,15,12,4,6,74,60,81,45,68,24,48,48,83,34,76,7,70,72,50,44,46,3,28,79,1,49,4,62,83,19,39,42,88,61,8,37,0,79,65,31,78,58,64,80,8,72,49];
 function makeLevel(L){
   // past the picked levels, the last two rounds come back with their colours swapped about
   if(L>PICKED.length&&PICKED.length>24){
@@ -177,8 +178,12 @@ function tryLevel(L,seed){
   const p=params(L),r=rng(seed),pick=a=>a[r()*a.length|0],pic=(L-1)%PICTURES.length,rows=PICTURES[pic].rows;
   const W=rows[0].length+2,H=rows.length+2,N=W*H,paint=Array(N).fill('');
   rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')paint[(y+1)*W+x+1]=ch}));
-  const lv={L,p,pic,W,H,N,paint,wall:Array.from({length:N},(_,i)=>!paint[i]&&(i/W|0)<(H-1)*(1-p.open)),gate:(H-1)*W+(W>>1),colour:new Int8Array(N).fill(-1),gem:Array(N).fill(0)};
-  lv.near=lv.wall.map((_,i)=>around(i,W,N).filter(j=>!lv.wall[j]));
+  const lv={L,p,pic,W,H,N,paint,near:Array.from({length:N},(_,i)=>around(i,W,N)),gate:(H-1)*W+(W>>1),colour:new Int8Array(N).fill(-1),gem:Array(N).fill(0)};
+  // How deep each cell is: 0 on the path outside, 1 for the picture's edge, and so on towards the middle.
+  const deep=lv.deep=Array(N).fill(-1),q=[];
+  for(let i=0;i<N;i++)if(i%W===0||i%W===W-1||i<W||i>=N-W){deep[i]=0;q.push(i)}
+  for(let k=0;k<q.length;k++)for(const j of lv.near[q[k]])if(deep[j]<0){if(paint[j]){deep[j]=deep[q[k]]+1;q.push(j)}else{deep[j]=deep[q[k]];q.splice(k+1,0,j)}}
+  lv.cover=deep.map((d,i)=>[-W-1,-W,-W+1,-1,1,W-1,W,W+1].map(o=>i+o).filter(j=>paint[i]&&paint[j]&&deep[j]<d));
   // Cut the picture into patches: each block of paint, split up when it is too big.
   const patch=new Int16Array(N).fill(-1),patches=[];
   for(let i=0;i<N;i++){
@@ -245,7 +250,7 @@ const pointsOf=(cut,x,y,k)=>cut.map((v,i)=>(v*k+(i%2?y:x)).toFixed(1)).join(' ')
 
 // A little Sam. The paper crown says which gems he eats. c is -1 while that is still a secret.
 function samSVG(c,mood){
-  const col=c<0?'#c3ccd0':COLOURS[c].c,st=`stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`,hair='#6f4527',beard='#c4703a',frame='#5b2a16';
+  const col=c<0?'#c3ccd0':COLOURS[c].c,st=`stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`,hair='#6f4527',frame='#5b2a16';
   const eye=x=>mood==='full'?`<path d="M${x-4.500} 57.500Q${x} 51 ${x+4.500} 57.500" fill="none" ${st}/>`:`<ellipse cx="${x+(mood==='flat'?2:0)}" cy="${mood==='flat'?57:55.500}" rx="3.800" ry="${mood==='flat'?4:5}" fill="${INK}"/><circle cx="${x+(mood==='flat'?3.200:1.400)}" cy="${mood==='flat'?55.500:53.500}" r="1.500" fill="#fff"/>`;
   const mouth={flat:`<path d="M44 84H56" fill="none" stroke="#7a2e22" stroke-width="3.200" stroke-linecap="round"/>`,
     hungry:`<path d="M41 80Q50 92 59 80Z" fill="#8e2430" stroke="#5d1a1a" stroke-width="2"/><path d="M46 85.500Q50 82.500 54 85.500 50 89 46 85.500Z" fill="#f2808a"/>`,
@@ -261,9 +266,7 @@ function samSVG(c,mood){
   <path d="M28 102Q29 88 50 88T72 102L75 118H25Z" fill="#f6ead2" ${st}/><path d="M25 117H75L74 127Q74 130 70 130H30Q26 130 26 127Z" fill="${col}" ${st}/>
   <g>${arm(up)}</g><g transform="translate(100 0) scale(-1 1)">${arm(up)}</g>
   <ellipse cx="50" cy="58" rx="31" ry="32" fill="#ffd9c0" ${st}/>
-  <path d="M19.500 57Q16 80 31 91 40 98 50 97 60 98 69 91 84 80 80.500 57 76 60 74.500 67 72 75 63 74 57 70 50 71.500 43 70 37 74 28 75 25.500 67 24 60 19.500 57Z" fill="${beard}"/>
-  <path d="M19.500 57Q16 80 31 91 40 98 50 97 60 98 69 91 84 80 80.500 57" fill="none" ${st}/>
-  <path d="M50 73Q44 68.500 38 72 34 75.500 30 74.500 37 82 50 77.500 63 82 70 74.500 66 75.500 62 72 56 68.500 50 73Z" fill="#9c4f27"/>${mouth}
+  <g transform="translate(0 -5)">${mouth}</g>
   <ellipse cx="30" cy="68" rx="4" ry="2.600" fill="#f58a8a" opacity=".6"/><ellipse cx="70" cy="68" rx="4" ry="2.600" fill="#f58a8a" opacity=".6"/>
   ${eye(37.500)}${eye(62.500)}<path d="M46.500 65.500Q50 69 53.500 65.500" fill="none" stroke="#c98a6a" stroke-width="2.600" stroke-linecap="round"/>
   <g fill="#fff" fill-opacity=".2" stroke="${frame}" stroke-width="3.800"><circle cx="37.500" cy="55.500" r="9.500"/><circle cx="62.500" cy="55.500" r="9.500"/></g><path d="M47 54Q50 51.500 53 54M28 53.500 20.500 52M72 53.500 79.500 52" stroke="${frame}" stroke-width="3.600" fill="none"/>
@@ -288,7 +291,7 @@ function drawGem(g,c,x,y,k){
   outline(g,cut,x,y,k*q);g.fillStyle=mix(col,'#ffffff',.16);g.fill();
   g.beginPath();g.ellipse(x-k*.22,y-k*.28,k*.2,k*.11,-.6,0,7);g.fillStyle='rgba(255,255,255,.75)';g.fill();
 }
-let gemCache=[];
+let gemCache=[],buried=[];
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);return c};
 
 /* ---------- game ---------- */
@@ -324,12 +327,6 @@ function drawBackdrop(ratio){
   c.fillStyle=css('--grass');c.fillRect(0,lawn,G.w,G.h);
   // mown stripes
   c.fillStyle='rgba(255,255,255,.1)';for(let y=lawn;y<G.benchY-10;y+=56)c.fillRect(0,y,G.w,28);
-  // hedges, where they grow right up against the picture
-  const leafy=[];lv.wall.forEach((on,i)=>{
-    if(!on)return;
-    const x=i%lv.W,y=i/lv.W|0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(x+a>=0&&x+a<lv.W&&lv.paint[(y+b)*lv.W+x+a])return leafy.push(G.cell(i));
-  });
-  [['#1d5b3a',.62,1.500],['#2f8050',.52,-1],['#4a9c62',.24,-G.u*.18]].forEach(([fill,k,dy])=>{c.fillStyle=fill;leafy.forEach(p=>{c.beginPath();c.arc(p.x+(k<.3?-G.u*.14:0),p.y+dy,G.u*k,0,7);c.fill()})});
   // footpath and bench
   const path=G.benchY-G.seat*.42;c.fillStyle=css('--path');c.fillRect(0,path,G.w,G.h);c.fillStyle='rgba(255,255,255,.45)';c.fillRect(0,path,G.w,3);
   const bx=G.seatX+3,bw=G.seatW*SEATS-6;
@@ -349,6 +346,8 @@ function draw(){
   const ratio=Math.min(devicePixelRatio||1,3);cv.width=G.w*ratio;cv.height=G.h*ratio;g=cv.getContext('2d');g.scale(ratio,ratio);
   drawBackdrop(ratio);
   gemCache=COLOURS.map((_,c)=>{const k=canvas(G.u*1.4*ratio,G.u*1.4*ratio),t=k.getContext('2d');t.scale(ratio,ratio);drawGem(t,c,G.u*.7,G.u*.7,G.u*.42);return k});
+  // gems that are still covered on their outer side are drawn in shade
+  buried=gemCache.map(k=>{const b=canvas(k.width,k.height),t=b.getContext('2d');t.drawImage(k,0,0);t.globalCompositeOperation='source-atop';t.fillStyle='rgba(58,48,92,.34)';t.fillRect(0,0,k.width,k.height);return b});
   shown=S.gem.slice();
   S.seats.forEach((v,i)=>{if(v)actors.set(v.sam.id,{sam:v.sam,left:v.left,jobs:[],...G.seatAt(i),cell:-1,seat:i,size:G.seat,want:G.seat,walk:0,chew:0})});
   for(let l=0;l<lv.p.lanes;l++){
@@ -415,6 +414,7 @@ function act(a,dt){
     if(job.t==='bite'){
       a.want=G.u*1.95+G.u*.7*(1-a.left/a.sam.n);
       if(a.cell<0){const p=G.cell(lv.gate);d=moveTo(a,p,d*1.7);if(a.x===p.x&&a.y===p.y)a.cell=lv.gate;continue}
+      if(lv.cover[job.at].some(j=>shown[j]))return; // someone else is still eating what covers it
       const next=lv.near[a.cell].includes(job.at)?[]:way(a.cell,i=>lv.near[i].includes(job.at));
       if(!next)return; // someone else is still clearing the way
       if(next.length){a.path=next;continue}
@@ -454,7 +454,7 @@ function badge(c,n,x,y,s,secret){
 }
 const PAPER='#efe9da';
 function paintField(now){
-  const {u}=G,mid=lv.W/2,gem=(i,x,y)=>g.drawImage(gemCache[lv.colour[i]],x-u*.2,y-u*.2,u*1.4,u*1.4);
+  const {u}=G,mid=lv.W/2,gem=(i,x,y)=>g.drawImage((bare(lv,shown,i)?gemCache:buried)[lv.colour[i]],x-u*.2,y-u*.2,u*1.4,u*1.4);
   // a card edge round the whole picture
   g.fillStyle='rgba(31,47,43,.85)';for(let i=0;i<lv.N;i++)if(lv.paint[i])g.fillRect(G.x+i%lv.W*u-2,G.y+(i/lv.W|0)*u-2,u+4,u+4);
   for(let i=0;i<lv.N;i++){
@@ -514,8 +514,7 @@ function start(L){
   document.querySelectorAll('.say').forEach(e=>e.remove());$('overlay').hidden=true;
   $('lvl').textContent='Lv '+L+' ▾';
   draw();
-  const news=L===4?['Mind the hedge','Hedges are growing up the sides of the pictures. The Sams have to start from the bottom.']
-    :L===6?['Double helpings','Some gems now come stacked in twos. Each one in the stack counts as a bite.']
+  const news=L===6?['Double helpings','Some gems now come stacked in twos. Each one in the stack counts as a bite.']
     :L===10?['Secret crowns','A Sam in a grey crown keeps his colour secret until he gets to the front of the queue.']
     :L===PICTURES.length+1?['Seconds?','You have seen every picture. They come round again from here, with new gems and trickier queues.']:null;
   if(news&&!store.get('sams_seen'+L,false)){store.set('sams_seen'+L,true);card(`<h2>${news[0]}</h2><p>${news[1]}</p><button class="key go">Got it</button>`,()=>{})}
@@ -571,7 +570,7 @@ addEventListener('resize',()=>{
 start(level);requestAnimationFrame(frame);
 if(level===1&&!Object.keys(stars).length)card(`<h2>Hungry Sams</h2>${trio('hungry')}<p>Someone has covered the pictures in gems. Luckily, these little Sams eat gems.</p><ul>
 <li>Tap a Sam at the front of a queue to send him out. He eats gems the colour of his paper crown.</li>
-<li>He can only get to gems at the edge, so each one eaten opens the way to more.</li>
+<li>Dinner goes from the outside in. Bright gems can be eaten now, shaded ones are still buried.</li>
 <li>Once he has eaten the number on his badge, he wanders home happy.</li>
 <li>If he runs out of gems he waits on the bench. When all four seats are full, it's over!</li></ul><button class="key go">Dinner time</button>`,()=>{});
 </script>
