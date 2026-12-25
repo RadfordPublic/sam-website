@@ -69,7 +69,7 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 <script>
 /* ---------- pictures: one letter per tile. `half` pictures are mirrored to the right. ---------- */
 const PAINT={K:'#2b2f38',W:'#fffaf0',R:'#e2483d',D:'#a8322b',P:'#f59ac6',p:'#ffd3e2',O:'#f58a2c',Y:'#f7c92f',y:'#fbe3a6',G:'#3fa652',g:'#9ed36a',
-  B:'#3f86e0',b:'#a9d8f5',N:'#8a5a2c',n:'#d39a58',V:'#8250c8',v:'#c9b1ee',S:'#ffdcc6',C:'#c97a3d',E:'#9aa7ab',T:'#0e6b4a'};
+  B:'#3f86e0',b:'#a9d8f5',N:'#8a5a2c',n:'#d39a58',V:'#8250c8',v:'#c9b1ee',S:'#ffdcc6',C:'#c97a3d',A:'#b0481c',E:'#9aa7ab',T:'#0e6b4a'};
 // The gem colour each paint is closest to, so gems never give the picture away.
 const LIKE={R:0,D:0,B:1,b:1,Y:2,y:2,G:3,g:3,T:3,V:4,v:4,O:5,C:5,n:5,P:6,p:6};
 const PICTURES=[
@@ -84,7 +84,7 @@ const PICTURES=[
   {name:'a doughnut',line:'Sam: This is one serve.',half:1,art:'....PPP ..PPPpP .PPYPPP PPPPPPP PBPPP.. PPPP... PPPY... PPPPP.. PPBPPPP nPPPPYP nnPnPPP .nnnnPn ...nnnn'},
   {name:'the 72',line:'Three came at once.',half:1,art:'.....E ..EEEE .TTTTT .TKKYY .TKKYY .TTTTT TTbbbb TTbbbb TTbbbb TTTTTT YYYYYY TTTTTT TWWTTT TTTTTT KKKKKK .KK...'},
   {name:'a butterfly',line:'Do not chase it into the road.',half:1,art:'......K. ......KK .VVVV..K VVvvVV.K VvPPvVVK VvPPPvVK VVvPPvVK .VVvvVVK ..VVVVVK .OOOYOOK .OYYOOOK .OOYOO.K ..OOO..K'},
-  {name:'Sam',line:'The big one. Still hungry.',half:1,art:'.b...b.. .bbNbbbN .bbbbbbb .bbbbbbb NNSSSSSS NSSSSSSS NKKKKKSS NKWKWKKK NKWWWKSS NSKKKSSS NSPSSSSS SSSSSSSS SSSSSRRR SSSSSSSS .SSSSSSS yyySSSSS yyyyyySS'},
+  {name:'Sam',line:'The big one. Still hungry.',half:1,art:'.b...b.. .bbAbbbA .bbbbbbb .bbbbbbb AASSSSSS ASSSSSSS AKKKKKSS AKWKWKKK AKWWWKSS ASKKKSSS ASPSSSSS SSSSSSSS SSSSSRRR SSSSSSSS .SSSSSSS yyySSSSS yyyyyySS'},
   {name:'a cottage',line:'Two bedrooms, eleven offers.',art:'...........RR... ...........RR... .......EE..RR... .....EEEEEERR... ...EEEEEEEEEE... .EEEEEEEEEEEEEE. EEEEEEEEEEEEEEEE .PPPPPPPPPPPPPP. .PbbbPPDDPPbbbP. .PbbbPDDDDPbbbP. .PbbbPDDDDPbbbP. .PPPPPDYDDPPPPP. GPPGPPDDDDPPGPPG GGGGGGyyyyGGGGGG'},
   {name:'a pineapple',line:'Gerald: Not on pizza.',half:1,art:'..G..G ..GG.G G..GGG GG.GgG .GGGgG ...GGG ..YYYY .YYOYY YOYYYO YYYOYY YYOYYY YOYYYO YYYOYY YYOYYY .YYYYO ..YOYY ...YYY'},
   {name:'a penguin',line:'Dressed for dinner.',half:1,art:'....KKK ..KKKKK ..KKWWK .KKWWWW .KKWKWW .KKWWWO .KKKWWO KKRRRRR KKKRRWW KKKWWWW KKKWWWW KKKWWWW K.KKWWW ..KKWWW ..KKKWW .OOOOO.'},
@@ -250,7 +250,7 @@ const pointsOf=(cut,x,y,k)=>cut.map((v,i)=>(v*k+(i%2?y:x)).toFixed(1)).join(' ')
 
 // A little Sam. The paper crown says which gems he eats. c is -1 while that is still a secret.
 function samSVG(c,mood){
-  const col=c<0?'#c3ccd0':COLOURS[c].c,st=`stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`,hair='#6f4527',frame='#5b2a16';
+  const col=c<0?'#c3ccd0':COLOURS[c].c,st=`stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`,hair='#b0481c',frame='#5b2a16';
   const eye=x=>mood==='full'?`<path d="M${x-4.500} 57.500Q${x} 51 ${x+4.500} 57.500" fill="none" ${st}/>`:`<ellipse cx="${x+(mood==='flat'?2:0)}" cy="${mood==='flat'?57:55.500}" rx="3.800" ry="${mood==='flat'?4:5}" fill="${INK}"/><circle cx="${x+(mood==='flat'?3.200:1.400)}" cy="${mood==='flat'?55.500:53.500}" r="1.500" fill="#fff"/>`;
   const mouth={flat:`<path d="M44 84H56" fill="none" stroke="#7a2e22" stroke-width="3.200" stroke-linecap="round"/>`,
     hungry:`<path d="M41 80Q50 92 59 80Z" fill="#8e2430" stroke="#5d1a1a" stroke-width="2"/><path d="M46 85.500Q50 82.500 54 85.500 50 89 46 85.500Z" fill="#f2808a"/>`,
