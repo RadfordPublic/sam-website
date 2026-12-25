@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hungry Sams</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💎</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{height:100dvh;background:linear-gradient(var(--sky),var(--sky2));color:var(--ink);font-family:Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #e0662f;outline-offset:2px}
+svg{display:block}
+#app{max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column;position:relative}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.key{height:44px;min-width:44px;padding:0 13px;background:#fff;border:0;border-radius:9px;font-weight:700;font-size:17px;white-space:nowrap}
+.key:active{transform:scale(.95)}
+/* everything you see is drawn on one canvas; the buttons lie invisibly on top */
+#scene{flex:1;min-height:0;position:relative;overflow:hidden}
+#scene canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#scene button{position:absolute;padding:0;border:0;background:none;border-radius:12px;touch-action:manipulation}
+#scene button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.say{position:fixed;z-index:60;padding:3px 10px;background:#fff;border-radius:10px 10px 10px 2px;font-weight:600;font-size:15px;white-space:nowrap;pointer-events:none;animation:say 1.3s both}
+@keyframes say{0%{opacity:0;transform:translate(-50%,6px)}15%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
+/* cards */
+.overlay{position:fixed;inset:44px 0 0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,32,26,.6)}
+.overlay[hidden]{display:none}
+.card{width:100%;max-width:350px;max-height:100%;overflow-y:auto;padding:16px 20px 24px;background:#fff;border-radius:14px;text-align:center}
+.card h2{margin:0 0 6px;font:400 28px/1.25 Shrikhand,serif}
+.card p{margin:0 0 16px;font-size:16px;line-height:1.4}
+.card ul{margin:0 0 18px;padding-left:20px;text-align:left;font-size:16px;line-height:1.4}
+.card li+li{margin-top:5px}
+.trio{display:flex;justify-content:center;gap:6px;margin:2px 0 10px}
+.trio svg{height:92px;width:auto;animation:hop .5s ease-in-out infinite alternate}
+.trio svg:nth-child(2){animation-delay:.17s}.trio svg:nth-child(3){animation-delay:.34s}
+@keyframes hop{to{transform:translateY(-7px)}}
+.row .key:not(.go){background:#e6ece9}
+.go{background:var(--tram);color:#fff;font-size:20px;height:52px;padding:0 26px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.row .key{height:52px}
+.stars{font-size:42px;line-height:1.1;color:#dfe3ea}
+.stars b{color:#f0ac00}
+.pic{display:block;margin:6px auto 12px;height:168px;max-width:100%;object-fit:contain;image-rendering:pixelated}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:52vh;overflow-y:auto;margin-bottom:16px;padding:3px 3px 6px}
+.levels button{min-width:0;padding:6px 2px 4px;border:0;border-radius:9px;background:#e6ece9;font-weight:700;font-size:15px;line-height:1.15}
+.levels button.now{background:var(--gold)}
+.levels img,.levels i{display:flex;align-items:center;justify-content:center;width:100%;height:46px;margin-bottom:3px;object-fit:contain;image-rendering:pixelated;font:400 28px Shrikhand,serif;color:#9aa8a3}
+.levels small{display:block;font-size:11px;letter-spacing:1px;color:#8f6200}
+.bit{position:fixed;top:-14px;z-index:101;width:11px;height:11px;border-radius:3px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+@media (prefers-reduced-motion:reduce){.trio svg{animation:none}.bit{display:none}}
+</style>
+</head>
+<body>
+<script src="../games.js" data-game="hungry-sams"></script>
+<div id="app">
+  <header class="controls">
+    <h1>Hungry Sams</h1>
+    <button id="undo"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3 3 7l4 4M3.500 7H12a5 5 0 0 1 0 10H8"/></svg><span id="undos"></span></button>
+    <button id="lvl" aria-label="Choose a level"></button>
+    <button id="retry" aria-label="Restart level">↻</button>
+  </header>
+  <div id="scene"></div>
+</div>
+<div class="overlay" id="overlay" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<div id="said" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+<script>
+/* ---------- pictures: one letter per tile. `half` pictures are mirrored to the right. ---------- */
+const PAINT={K:'#2b2f38',W:'#fffaf0',R:'#e2483d',D:'#a8322b',P:'#f59ac6',p:'#ffd3e2',O:'#f58a2c',Y:'#f7c92f',y:'#fbe3a6',G:'#3fa652',g:'#9ed36a',
+  B:'#3f86e0',b:'#a9d8f5',N:'#8a5a2c',n:'#d39a58',V:'#8250c8',v:'#c9b1ee',S:'#ffdcc6',C:'#c97a3d',E:'#9aa7ab',T:'#0e6b4a'};
+// The gem colour each paint is closest to, so gems never give the picture away.
+const LIKE={R:0,D:0,B:1,b:1,Y:2,y:2,G:3,g:3,T:3,V:4,v:4,O:5,C:5,n:5,P:6,p:6};
+const PICTURES=[
+  {name:'a strawberry',line:"Bev: Stunnin'.",half:1,art:'....GG ..GGGG .RRGGR RRRRGR RRyRRR RRRRRy RyRRRR .RRRyR .RRRRR ..RyRR ...RRR ....RR'},
+  {name:'a flat white',line:'Coffee first. Always.',art:'....b...b.... ...bb..bb.... ...b...b..... ...bb..bb.... WWWWWWWWWW... WnnnNNnnnWWWW WWWWWWWWWW..W RRRRRRRRRR..R RRRRRRRRRRRRR WWWWWWWWWW... .WWWWWWWW.... EEEEEEEEEEE..'},
+  {name:'a heart',line:'Every little Sam agrees.',half:1,art:'.DDDD.. DRRRRD. DRppRRD DRpRRRR DRRRRRR DRRRRRR .DRRRRR ..DRRRR ...DRRR ....DRR .....DR ......D'},
+  {name:'a goldfish',line:'It has already forgotten you.',art:'......OOO....... ....OOOOOO....OO ..OOOOOOOOOO.OOO .OOKOOYOOOOOOOY. OOOOOYOOYOOYOYY. OROOOYOOYOOYOYY. .OOOOOYOOOOOOOY. ..WWWWWWOOOO.OOO ....WWWWWW....OO ......OOO.......'},
+  {name:'a toadstool',line:'Not for eating. They tried.',half:1,art:'....RRR ..RRRRR .RRWWRR RRRWWRR RRRRRRR RWRRRWW RRRRRWW .yyyyyy ...yKyy ...yKyy ...yyyy GgGyyyy GGGGGGG'},
+  {name:'a cat',line:'Unimpressed, as usual.',half:1,art:'.EE..... .EPE.... .EPPEEEE .EEEEEKE EEEEEEKE EEYYEEEE EEYKEEEE EEYKEEEE EEEEEEWP EEEEEWWW .EEEEWKW .EEEEWWK ...EEEWW'},
+  {name:'a cake',line:'Margot: I was told there would be two.',art:'......RR...... ......RR...... ....WWWWWW.... ..WWWWWWWWWW.. .PPPPPPPPPPPP. .PpPPpPPPpPPP. .nnnnnnnnnnnn. .nNnnnnNnnnnn. .WWWWWWWWWWWW. .nnnnnnnnnnnn. .nnnNnnnnnNnn. EEEEEEEEEEEEEE'},
+  {name:'an ice cream',line:'Eat it before it melts.',half:1,art:'....PP ..PPPP .PPpPP .PpPPP PPPPPP PPPPPP yyPPyy .yyyyy .nNnnN ..nNnn ..nnNn ...nnN ...nNn ....nn ....nN .....n'},
+  {name:'a doughnut',line:'Sam: This is one serve.',half:1,art:'....PPP ..PPPpP .PPYPPP PPPPPPP PBPPP.. PPPP... PPPY... PPPPP.. PPBPPPP nPPPPYP nnPnPPP .nnnnPn ...nnnn'},
+  {name:'the 72',line:'Three came at once.',half:1,art:'.....E ..EEEE .TTTTT .TKKYY .TKKYY .TTTTT TTbbbb TTbbbb TTbbbb TTTTTT YYYYYY TTTTTT TWWTTT TTTTTT KKKKKK .KK...'},
+  {name:'a butterfly',line:'Do not chase it into the road.',half:1,art:'......K. ......KK .VVVV..K VVvvVV.K VvPPvVVK VvPPPvVK VVvPPvVK .VVvvVVK ..VVVVVK .OOOYOOK .OYYOOOK .OOYOO.K ..OOO..K'},
+  {name:'Sam',line:'The big one. Still hungry.',half:1,art:'.b...b.. .bbNbbbN .bbbbbbb .bbbbbbb NNSSSSSS NSSSSSSS NKKKKKSS NKWKWKKK NKWWWKSS NSKKKSSS CSPSSSSS CCSSCCCC CCCCCSRR CCCCCCCC .CCCCCCC yyCCCCCC yyyyyyCC'},
+  {name:'a cottage',line:'Two bedrooms, eleven offers.',art:'...........RR... ...........RR... .......EE..RR... .....EEEEEERR... ...EEEEEEEEEE... .EEEEEEEEEEEEEE. EEEEEEEEEEEEEEEE .PPPPPPPPPPPPPP. .PbbbPPDDPPbbbP. .PbbbPDDDDPbbbP. .PbbbPDDDDPbbbP. .PPPPPDYDDPPPPP. GPPGPPDDDDPPGPPG GGGGGGyyyyGGGGGG'},
+  {name:'a pineapple',line:'Gerald: Not on pizza.',half:1,art:'..G..G ..GG.G G..GGG GG.GgG .GGGgG ...GGG ..YYYY .YYOYY YOYYYO YYYOYY YYOYYY YOYYYO YYYOYY YYOYYY .YYYYO ..YOYY ...YYY'},
+  {name:'a penguin',line:'Dressed for dinner.',half:1,art:'....KKK ..KKKKK ..KKWWK .KKWWWW .KKWKWW .KKWWWO .KKKWWO KKRRRRR KKKRRWW KKKWWWW KKKWWWW KKKWWWW K.KKWWW ..KKWWW ..KKKWW .OOOOO.'},
+  {name:'an umbrella',line:'It is Melbourne. Take one.',art:'.......KK....... .....VVYYVV..... ...VVVYYYYVVV... ..VVVVYYYYVVVV.. .YVVVVYYYYVVVVY. YYVVVVYYYYVVVVYY YYVVVVYYYYVVVVYY Y..VV..YY..VV..Y .......KK....... .......KK....... .......KK....... .......KK....... .......KK..K.... .......KK.KK.... ........KKK.....'},
+  {name:'a snail',line:'Still faster than the 72.',art:'.....NNNNN...g.g ...NNnnnnnN..g.g ..NnnNNNNnnN.ggg ..NnNnnnNnnNggKg ..NnNnNNNnnNgggg ..NnNnnnnnnNggg. ...NnNNNNnNgggg. ....NNNNNNggggg. .ggggggggggggg.. gggggggggggggg..'},
+  {name:'a hot air balloon',line:'Flying over the Yarra.',half:1,art:'....RYY ..RRRYY .BRRRYY BBRRRYY BBRRRYY BBRRRYY BBRRRYY .BBRRYY ..BBRRY ...BBRY ....BRY ....K.. ....K.. ....NNN ....NnN ....NNN'},
+  {name:'a sunflower',line:'Facing the right way for once.',half:1,art:'....YYY ..YYYYY .YYYOOO .YYONNN YYONNNN YYONNnN YYONNNN .YYONNN .YYYOOO ..YYYYY ....YYY ......G .GG...G .GGG..G ..GGG.G ...GGGG ......G'},
+  {name:'a corgi',line:'Not in front of the dog.',half:1,art:'nn..... nPn.... nPPn.nn nPPnnnW .nnnnWW .nnnnnW nnnKnnW nnnKnWW nnnnWWW .nWWWWK .WWWWWK ..WWWWW ...WWPP'},
+  {name:'an octopus',line:'Eight arms, no pockets.',half:1,art:'....VVVV ..VVVVVV .VVVvVVV .VVvVVVV .VVVVVVV .VVWWVVV .VVWKVVV .VVVVVVV .VVPVVVK VVVVVVVV V.VVVVVV V.V.VV.V VVV.V..V ....VV.V'},
+  {name:'a bus',line:'It is replacing a train.',art:'.OOOOOOOOOOOOOO. OOOOOOOOOOOOOOOO ObbObbObbObbObbb ObbObbObbObbObbb OOOOOOOOOOOOOOOO WWWWWWWWWWWWWWWW OOOOOOOOOOOOOOOY OOKKOOOOOOOKKOOO OKEEKOOOOOKEEKOO .KEEK.....KEEK.. ..KK.......KK...'},
+  {name:'a rainbow',line:'Four seasons, one lunch break.',half:1,art:'......RRR ...RRRRRR ..RROOOOO .RROOYYYY .ROOYYGGG RROYYGGBB RROYGGBB. RROYGGB.. WWWYGGB.. WWWWWGB.. WWWWWW... .WWWW....'},
+  {name:'a bowl of pasta',line:'FINALLY.',half:1,art:'...YYYYY ..YyYYyY .YYYyYYR .YyYYRRR YYYYyRRG BBBBBBBB BWBWBWBW .BBBBBBB .BBBBBBB ..BBBBBB ...BBBBB ....WWWW'},
+];
+PICTURES.forEach(p=>{p.rows=p.art.split(' ').map(r=>p.half?r+[...r].reverse().join(''):r)});
+
+/* ---------- rules (no DOM in this section) ---------- */
+const UNDOS=3, SEATS=4;
+function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function params(L){
+  return {
+    colours:L<3?3:L<7?4:L<13?5:L<22?6:7,
+    lanes:3,
+    wait:L<3?1:L<8?2:3,                    // seats the built-in solution needs, so there is always one to spare
+    lo:5, hi:L<3?12:14,                    // appetites
+    mean:Math.min(1,L*.08),                // how often the next Sam in the queue is one who will have to wait
+    open:L<3?1:L<10?1-L*.1:L%4===2?.4:0,   // how far up the sides of the picture they can walk; a hedge blocks the rest
+    patch:Math.max(12,30-L),               // biggest block of one gem colour
+    stack:L<6?0:Math.min(.03+L*.003,.12),  // gems stacked two high
+    shy:L<10?0:Math.min(.08+L*.005,.28)};  // Sams whose crown colour is a secret until they reach the front
+}
+// A level sits on a grid with a spare tile all the way round the picture. Sams come in at the gate, bottom middle.
+const around=(i,W,N)=>[i-W,i-1,i+1,i+W].filter(j=>j>=0&&j<N&&!(j%W===0&&i%W===W-1)&&!(j%W===W-1&&i%W===0));
+// The nearest gem of colour c to a Sam at cell `from`, walking only over cleared cells. Null if none is in reach.
+function nearest(lv,gem,from,c){
+  const seen=new Uint8Array(lv.N),q=[from];seen[from]=1;
+  for(let k=0;k<q.length;k++)for(const j of lv.near[q[k]]){
+    if(seen[j])continue;seen[j]=1;
+    if(!gem[j])q.push(j);else if(lv.colour[j]===c)return {at:j,from:q[k]};
+  }
+  return null;
+}
+// Colours with at least one gem that can be reached from outside.
+function inReach(lv,gem){
+  const out=new Set(),seen=new Uint8Array(lv.N),q=[lv.gate];seen[lv.gate]=1;
+  for(let k=0;k<q.length;k++)for(const j of lv.near[q[k]]){if(seen[j])continue;seen[j]=1;if(gem[j])out.add(lv.colour[j]);else q.push(j)}
+  return out;
+}
+const newState=lv=>({gem:lv.gem.slice(),lanes:lv.lanes.map(l=>l.slice()),seats:Array(SEATS).fill(null)});
+const copy=s=>({gem:s.gem.slice(),lanes:s.lanes.map(l=>l.slice()),seats:s.seats.map(v=>v&&{...v})});
+// Lets everyone who is out or waiting eat until nobody can. Returns the bites in order.
+function settle(s,lv){
+  const bites=[],at=new Map();
+  for(let busy=true;busy;){
+    busy=false;
+    // the newest arrival goes first, then the bench from left to right
+    const queue=s.seats.map((v,i)=>[v,i]).filter(([v])=>v).sort((a,b)=>(b[0].fresh||0)-(a[0].fresh||0));
+    for(const [v,i] of queue){
+      for(let f;v.left&&(f=nearest(lv,s.gem,at.get(v)??lv.gate,v.sam.c));){
+        s.gem[f.at]--;v.left--;at.set(v,s.gem[f.at]?f.from:f.at);bites.push({id:v.sam.id,at:f.at});busy=true;
+      }
+      if(!v.left)s.seats[i]=null;
+    }
+  }
+  s.seats.forEach(v=>{if(v)v.fresh=0});
+  return bites;
+}
+// Sends the front Sam of a lane out. Needs a free seat, in case dinner runs out. Returns null if there is none.
+function send(s,lv,lane){
+  const seat=s.seats.indexOf(null);
+  if(seat<0||!s.lanes[lane].length)return null;
+  const sam=s.lanes[lane].shift();s.seats[seat]={sam,left:sam.n,fresh:1};
+  return {sam,seat,bites:settle(s,lv)};
+}
+const won=s=>s.gem.every(g=>!g);
+const lost=s=>!won(s)&&!s.seats.includes(null);
+
+// Levels are seeded by number: retrying a level gives the same puzzle.
+// PICKED nudges the seed to a layout chosen by test players so the difficulty climbs steadily.
+// It only suits the rules above, so changing how levels are made means choosing again.
+const PICKED=[0,0,21,0,0,0,13,37,14,6,39,1,24,13,40,0,23,0,7,10,1,4,6,12,22,36,7,0,34,37,35,8,3,12,1,9,39,11,20,13,33,2,16,40,7,40,2,20,5,30,9,28,12,37,3,20,25,36,24,33,20,14,29,42,10,20,38,35,0,1,8,20];
+function makeLevel(L){
+  // past the picked levels, the last two rounds come back with their colours swapped about
+  if(L>PICKED.length&&PICKED.length>24){
+    const lv=makeLevel(25+(L-25)%48),by=1+(L-25)/48%6|0,turn=c=>c<0?c:(c+by)%7;
+    lv.L=L;lv.colour=lv.colour.map(turn);lv.order.forEach(s=>s.c=turn(s.c));return lv;
+  }
+  for(let k=0;;k++){const lv=tryLevel(L,L*7919+(PICKED[L-1]||0)+k*1000);if(lv)return lv}
+}
+function tryLevel(L,seed){
+  const p=params(L),r=rng(seed),pick=a=>a[r()*a.length|0],pic=(L-1)%PICTURES.length,rows=PICTURES[pic].rows;
+  const W=rows[0].length+2,H=rows.length+2,N=W*H,paint=Array(N).fill('');
+  rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')paint[(y+1)*W+x+1]=ch}));
+  const lv={L,p,pic,W,H,N,paint,wall:Array.from({length:N},(_,i)=>!paint[i]&&(i/W|0)<(H-1)*(1-p.open)),gate:(H-1)*W+(W>>1),colour:new Int8Array(N).fill(-1),gem:Array(N).fill(0)};
+  lv.near=lv.wall.map((_,i)=>around(i,W,N).filter(j=>!lv.wall[j]));
+  // Cut the picture into patches: each block of paint, split up when it is too big.
+  const patch=new Int16Array(N).fill(-1),patches=[];
+  for(let i=0;i<N;i++){
+    if(!paint[i]||patch[i]>=0)continue;
+    const block=[i],seen=new Set(block);
+    for(let k=0;k<block.length;k++)for(const j of lv.near[block[k]])if(paint[j]===paint[i]&&!seen.has(j)){seen.add(j);block.push(j)}
+    const mids=Array.from({length:Math.ceil(block.length/p.patch)},()=>pick(block)),first=patches.length;
+    mids.forEach(()=>patches.push([]));
+    for(const j of block){
+      let best=0,far=1e9;mids.forEach((m,k)=>{const d=Math.hypot(m%W-j%W,(m/W|0)-(j/W|0));if(d<far){far=d;best=k}});
+      patch[j]=first+best;patches[first+best].push(j);
+    }
+  }
+  // Colour the patches: not like the paint underneath, not like the neighbours, and all colours about equally common.
+  const used=Array(p.colours).fill(0);
+  patches.filter(a=>a.length).sort((a,b)=>b.length-a.length).forEach(cells=>{
+    const beside=new Set(cells.flatMap(j=>lv.near[j].map(k=>lv.colour[k]))),like=LIKE[paint[cells[0]]];
+    const cost=c=>used[c]+(beside.has(c)?60:0)+(like===c?40:0)+r()*12;
+    let best=0,low=1e9;for(let c=0;c<p.colours;c++){const v=cost(c);if(v<low){low=v;best=c}}
+    used[best]+=cells.length;cells.forEach(j=>{lv.colour[j]=best;lv.gem[j]=r()<p.stack?2:1});
+  });
+  // Write the queue by playing the level: every Sam sent out leaves at most p.wait of them on the bench.
+  const s={gem:lv.gem.slice(),lanes:[[]],seats:Array(SEATS).fill(null)},left=Array(p.colours).fill(0),order=[];
+  lv.gem.forEach((g,i)=>{if(g)left[lv.colour[i]]+=g});
+  while(left.some(n=>n)){
+    const taken=s.seats.filter(Boolean).length,ways=[];
+    left.forEach((n,c)=>{
+      if(!n)return;
+      const t=copy(s);t.seats[t.seats.indexOf(null)]={sam:{id:-1,c},left:n,fresh:1};
+      const eats=settle(t,lv).filter(b=>b.id===-1).length;
+      const max=taken<p.wait?Math.min(n,p.hi):Math.min(n,p.hi,eats);
+      if(max>=p.lo||max===n)ways.push({c,max,n,eats});
+    });
+    if(!ways.length)return null;
+    // a mean queue is full of Sams who will have to wait
+    const slow=r()<p.mean?ways.filter(w=>w.max>w.eats):[],w=pick(slow.length?slow:ways);
+    let a=Math.min(w.max,Math.max(p.lo+(r()*(p.hi-p.lo+1)|0),slow.length?w.eats+1:0));
+    if(w.n-a<p.lo&&w.n!==a)a=w.n<=w.max?w.n:Math.min(a,w.n-p.lo); // no leftovers too small to be worth a Sam
+    if(a<Math.min(p.lo,w.n))return null;
+    const sam={id:order.length,c:w.c,n:a};left[w.c]-=a;order.push(sam);
+    s.lanes[0].push(sam);send(s,lv,0);
+  }
+  if(!won(s))return null;
+  // Deal them into lanes, keeping that order within each lane, so the same solution still works.
+  lv.lanes=Array.from({length:p.lanes},()=>[]);
+  order.forEach(sam=>{const low=Math.min(...lv.lanes.map(l=>l.length)),lane=pick(lv.lanes.filter(l=>l.length<low+2));sam.lane=lv.lanes.indexOf(lane);sam.shy=lane.length>0&&r()<p.shy;lane.push(sam)});
+  lv.order=order;return lv;
+}
+/* ---------- end of rules ---------- */
+
+/* ---------- drawing ---------- */
+const INK='#1f2f2b';
+// Every colour has its own cut of gem, and the same shape is printed on the crown of the Sam who eats it.
+const COLOURS=[
+  {n:'red',c:'#e2483d',cut:[-.42,-1,.42,-1,1,-.42,1,.42,.42,1,-.42,1,-1,.42,-1,-.42]},
+  {n:'blue',c:'#3f86e0',cut:Array.from({length:16},(_,i)=>[Math.cos(i*Math.PI/8),Math.sin(i*Math.PI/8)]).flat()},
+  {n:'yellow',c:'#f7c92f',cut:[-.16,-1.12,.16,-1.12,1.12,-.16,1.12,.16,.16,1.12,-.16,1.12,-1.12,.16,-1.12,-.16]},
+  {n:'green',c:'#3fa652',cut:[0,-1.08,.98,-.54,.98,.54,0,1.08,-.98,.54,-.98,-.54]},
+  {n:'purple',c:'#8250c8',cut:[-.62,-.92,.62,-.92,1.08,-.3,0,1.08,-1.08,-.3]},
+  {n:'orange',c:'#f58a2c',cut:[-.8,-.95,.8,-.95,.95,-.8,.95,.8,.8,.95,-.8,.95,-.95,.8,-.95,-.8]},
+  {n:'pink',c:'#f59ac6',cut:[0,-.62,.4,-.98,.86,-.86,1.060,-.36,.84,.2,0,1.060,-.84,.2,-1.060,-.36,-.86,-.86,-.4,-.98]}];
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+const pointsOf=(cut,x,y,k)=>cut.map((v,i)=>(v*k+(i%2?y:x)).toFixed(1)).join(' ');
+
+// A little Sam. The paper crown says which gems he eats. c is -1 while that is still a secret.
+function samSVG(c,mood){
+  const col=c<0?'#c3ccd0':COLOURS[c].c,st=`stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`,hair='#6f4527',beard='#c4703a',frame='#5b2a16';
+  const eye=x=>mood==='full'?`<path d="M${x-4.500} 57.500Q${x} 51 ${x+4.500} 57.500" fill="none" ${st}/>`:`<ellipse cx="${x+(mood==='flat'?2:0)}" cy="${mood==='flat'?57:55.500}" rx="3.800" ry="${mood==='flat'?4:5}" fill="${INK}"/><circle cx="${x+(mood==='flat'?3.200:1.400)}" cy="${mood==='flat'?55.500:53.500}" r="1.500" fill="#fff"/>`;
+  const mouth={flat:`<path d="M44 84H56" fill="none" stroke="#7a2e22" stroke-width="3.200" stroke-linecap="round"/>`,
+    hungry:`<path d="M41 80Q50 92 59 80Z" fill="#8e2430" stroke="#5d1a1a" stroke-width="2"/><path d="M46 85.500Q50 82.500 54 85.500 50 89 46 85.500Z" fill="#f2808a"/>`,
+    open:`<ellipse cx="50" cy="84.500" rx="11" ry="8" fill="#8e2430" stroke="#5d1a1a" stroke-width="2"/><path d="M42.500 80.500H57.500" stroke="#fff" stroke-width="4"/>`,
+    shut:`<path d="M43 83Q50 87 57 83" fill="none" stroke="#7a2e22" stroke-width="3.200" stroke-linecap="round"/>`,
+    full:`<path d="M41.500 81Q50 90 58.500 81" fill="none" stroke="#7a2e22" stroke-width="3.400" stroke-linecap="round"/>`}[mood];
+  const arm=up=>up?`<path d="M29 104Q14 98 12 82" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><path d="M29 104Q14 98 12 82" fill="none" stroke="#f6ead2" stroke-width="8.500" stroke-linecap="round"/><circle cx="12" cy="79" r="6.500" fill="#ffd9c0" ${st}/>`
+    :`<path d="M31 100Q20 106 21 117" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><path d="M31 100Q20 106 21 117" fill="none" stroke="#f6ead2" stroke-width="8.500" stroke-linecap="round"/><circle cx="21" cy="118" r="6" fill="#ffd9c0" ${st}/>`;
+  const up=mood==='hungry'||mood==='open'||mood==='full';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="264" viewBox="0 0 100 132" aria-hidden="true">
+  <path d="M27 24Q29 8 40 13 47 4 54 11 64 5 70 14 78 17 75 28Z" fill="${hair}" ${st}/>
+  <path d="M22 34Q10 38 14 47 7 53 13 60 10 68 19 71L30 60ZM78 34Q90 38 86 47 93 53 87 60 90 68 81 71L70 60Z" fill="${hair}" ${st}/>
+  <path d="M28 102Q29 88 50 88T72 102L75 118H25Z" fill="#f6ead2" ${st}/><path d="M25 117H75L74 127Q74 130 70 130H30Q26 130 26 127Z" fill="${col}" ${st}/>
+  <g>${arm(up)}</g><g transform="translate(100 0) scale(-1 1)">${arm(up)}</g>
+  <ellipse cx="50" cy="58" rx="31" ry="32" fill="#ffd9c0" ${st}/>
+  <path d="M19.500 57Q16 80 31 91 40 98 50 97 60 98 69 91 84 80 80.500 57 76 60 74.500 67 72 75 63 74 57 70 50 71.500 43 70 37 74 28 75 25.500 67 24 60 19.500 57Z" fill="${beard}"/>
+  <path d="M19.500 57Q16 80 31 91 40 98 50 97 60 98 69 91 84 80 80.500 57" fill="none" ${st}/>
+  <path d="M50 73Q44 68.500 38 72 34 75.500 30 74.500 37 82 50 77.500 63 82 70 74.500 66 75.500 62 72 56 68.500 50 73Z" fill="#9c4f27"/>${mouth}
+  <ellipse cx="30" cy="68" rx="4" ry="2.600" fill="#f58a8a" opacity=".6"/><ellipse cx="70" cy="68" rx="4" ry="2.600" fill="#f58a8a" opacity=".6"/>
+  ${eye(37.500)}${eye(62.500)}<path d="M46.500 65.500Q50 69 53.500 65.500" fill="none" stroke="#c98a6a" stroke-width="2.600" stroke-linecap="round"/>
+  <g fill="#fff" fill-opacity=".2" stroke="${frame}" stroke-width="3.800"><circle cx="37.500" cy="55.500" r="9.500"/><circle cx="62.500" cy="55.500" r="9.500"/></g><path d="M47 54Q50 51.500 53 54M28 53.500 20.500 52M72 53.500 79.500 52" stroke="${frame}" stroke-width="3.600" fill="none"/>
+  <path d="M18 46Q50 36 82 46L87 13 73 25 62 3 50 23 38 3 27 25 13 13Z" fill="${col}" ${st}/><path d="M38 6V38M62 6V38M26 27 27 40M74 27 73 40" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+  ${c<0?`<text x="50" y="39" text-anchor="middle" font-size="20" font-weight="700" fill="${INK}" font-family="Barlow,system-ui,sans-serif">?</text>`:`<polygon points="${pointsOf(COLOURS[c].cut,50,31,6.500)}" fill="#fff" stroke="${INK}" stroke-width="1.600" stroke-linejoin="round"/>`}</svg>`;
+}
+const MOODS=['hungry','flat','open','shut','full'];
+const picture=svg=>{const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(svg);const cv=document.createElement('canvas');cv.width=150;cv.height=198;im.onload=()=>cv.getContext('2d').drawImage(im,0,0,150,198);return cv};
+const FACES=COLOURS.map((_,c)=>Object.fromEntries(MOODS.map(m=>[m,picture(samSVG(c,m))])));
+const SECRET=picture(samSVG(-1,'flat'));
+
+function outline(g,cut,x,y,k){g.beginPath();for(let i=0;i<cut.length;i+=2)g[i?'lineTo':'moveTo'](x+cut[i]*k,y+cut[i+1]*k);g.closePath()}
+// One cut gem, lit from the top left.
+function drawGem(g,c,x,y,k){
+  const {cut,c:col}=COLOURS[c],n=cut.length,q=.56;
+  outline(g,cut,x,y+k*.1,k*1.08);g.fillStyle=mix(col,'#140c20',.62);g.fill();
+  for(let i=0;i<n;i+=2){
+    const x1=cut[i],y1=cut[i+1],x2=cut[(i+2)%n],y2=cut[(i+3)%n],m=Math.hypot(x1+x2,y1+y2)||1,lit=-((x1+x2)*.45+(y1+y2)*.89)/m;
+    g.beginPath();g.moveTo(x+x1*k,y+y1*k);g.lineTo(x+x2*k,y+y2*k);g.lineTo(x+x2*k*q,y+y2*k*q);g.lineTo(x+x1*k*q,y+y1*k*q);g.closePath();
+    g.fillStyle=g.strokeStyle=lit>0?mix(col,'#ffffff',lit*.5):mix(col,'#140c20',-lit*.42);g.fill();g.lineWidth=k*.05;g.stroke();
+  }
+  outline(g,cut,x,y,k*q);g.fillStyle=mix(col,'#ffffff',.16);g.fill();
+  g.beginPath();g.ellipse(x-k*.22,y-k*.28,k*.2,k*.11,-.6,0,7);g.fillStyle='rgba(255,255,255,.75)';g.fill();
+}
+let gemCache=[];
+const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);return c};
+
+/* ---------- game ---------- */
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let level=store.get('sams_level',1),best=Math.max(store.get('sams_max',1),level),stars=store.get('sams_stars',{});
+let lv,S,G,history=[],undos=UNDOS,help=0,over=false,run=0;
+let cv,g,backdrop,shown,actors=new Map(),spots=new Map(),crumbs=[],reach=new Set(),reveal=0; // what is on screen, which trails behind S
+const YUM=['Crunchy.','Is this pasta?','Al dente.','Carbs acquired.','Needs parmesan.','Sam: Not bad, Sam.','Protein?','*burp*','Not pasta. Still good.','Bev: Stunnin\'.','One more rep.','Compliments to the gem.','Could eat.'];
+const later=(f,ms)=>{const mine=run;setTimeout(()=>{if(mine===run)f()},ms)};
+const blend=(a,b,f)=>a+(b-a)*f;
+
+// Works out where everything goes for this screen and level.
+function measure(){
+  const w=$('scene').clientWidth,h=$('scene').clientHeight,f=Math.max(0,Math.min(1,(h-500)/200));
+  const front=blend(58,82,f),next=blend(34,48,f),awning=blend(18,24,f),shopH=awning+front+next*2+blend(34,46,f),shopTop=h-shopH;
+  const seat=blend(46,64,f),benchY=shopTop-blend(12,16,f),fieldBottom=benchY-seat-4,fence=blend(4,26,f);
+  const u=Math.min((w-6)/lv.W,(fieldBottom-fence)/lv.H,34),x=(w-u*lv.W)/2,y=fence+(fieldBottom-fence-u*lv.H)/2;
+  const n=lv.p.lanes,laneW=Math.min((w-14)/n,118),laneX=(w-laneW*n)/2,places=SEATS+1,seatW=Math.min((w-12)/places,78),seatX=(w-seatW*places)/2;
+  G={w,h,f,front,next,awning,shopTop,seat,benchY,fence,u,x,y,laneW,laneX,seatW,seatX,
+    cell:i=>({x:x+(i%lv.W+.5)*u,y:y+((i/lv.W|0)+.5)*u}),
+    seatAt:i=>({x:seatX+seatW*(i+.5),y:benchY-4}),
+    laneAt:(l,k)=>({x:laneX+laneW*(l+.5),y:shopTop+awning+6+front+(k?blend(14,18,f)+next*k+(k-1)*6:0),s:k?next:front})};
+}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function box(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill()}
+// The lawn, the bench and the shop only change with the level or the time of day.
+function drawBackdrop(ratio){
+  backdrop=canvas(G.w*ratio,G.h*ratio);const c=backdrop.getContext('2d');c.scale(ratio,ratio);
+  const lawn=Math.max(0,G.fence-8);
+  if(lawn>6){for(let x=2;x<G.w;x+=11){c.fillStyle='#fff';c.beginPath();c.moveTo(x,lawn+4);c.lineTo(x,lawn-13);c.lineTo(x+3.500,lawn-18);c.lineTo(x+7,lawn-13);c.lineTo(x+7,lawn+4);c.fill()}c.fillRect(0,lawn-9,G.w,3)}
+  c.fillStyle=css('--grass');c.fillRect(0,lawn,G.w,G.h);
+  // mown stripes
+  c.fillStyle='rgba(255,255,255,.1)';for(let y=lawn;y<G.benchY-10;y+=56)c.fillRect(0,y,G.w,28);
+  // hedges, where they grow right up against the picture
+  const leafy=[];lv.wall.forEach((on,i)=>{
+    if(!on)return;
+    const x=i%lv.W,y=i/lv.W|0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(x+a>=0&&x+a<lv.W&&lv.paint[(y+b)*lv.W+x+a])return leafy.push(G.cell(i));
+  });
+  [['#1d5b3a',.62,1.500],['#2f8050',.52,-1],['#4a9c62',.24,-G.u*.18]].forEach(([fill,k,dy])=>{c.fillStyle=fill;leafy.forEach(p=>{c.beginPath();c.arc(p.x+(k<.3?-G.u*.14:0),p.y+dy,G.u*k,0,7);c.fill()})});
+  // footpath and bench
+  const path=G.benchY-G.seat*.42;c.fillStyle=css('--path');c.fillRect(0,path,G.w,G.h);c.fillStyle='rgba(255,255,255,.45)';c.fillRect(0,path,G.w,3);
+  const bx=G.seatX+3,bw=G.seatW*SEATS-6;
+  c.fillStyle='#6d4422';c.fillRect(bx+12,G.benchY,7,10);c.fillRect(bx+bw-19,G.benchY,7,10);
+  box(c,bx,G.benchY-G.seat*.4,bw,7,3,'#a8703a');box(c,bx,G.benchY-3,bw,8,3,'#c48a4e');
+  // shop: awning, then a carpet for each queue
+  const top=G.shopTop;c.fillStyle='#3a2a57';c.fillRect(0,top,G.w,G.h-top);
+  for(let l=0;l<lv.p.lanes;l++)box(c,G.laneX+G.laneW*l+4,top+G.awning-4,G.laneW-8,G.h,10,'#54407a');
+  const stripes=Math.round(G.w/30),sw=G.w/stripes;
+  for(let i=0;i<stripes;i++){c.beginPath();c.fillStyle=i%2?'#fff':'#f6c445';c.moveTo(i*sw,top);c.lineTo((i+1)*sw+.5,top);c.lineTo((i+1)*sw+.5,top+G.awning-8);c.arc((i+.5)*sw,top+G.awning-8,sw/2,0,Math.PI);c.fill()}
+  c.fillStyle='rgba(31,47,43,.18)';c.fillRect(0,top,G.w,3);
+}
+// Rebuilds the screen from the current state.
+function draw(){
+  measure();$('scene').textContent='';actors.clear();spots.clear();crumbs=[];reveal=0;
+  cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');$('scene').appendChild(cv);
+  const ratio=Math.min(devicePixelRatio||1,3);cv.width=G.w*ratio;cv.height=G.h*ratio;g=cv.getContext('2d');g.scale(ratio,ratio);
+  drawBackdrop(ratio);
+  gemCache=COLOURS.map((_,c)=>{const k=canvas(G.u*1.4*ratio,G.u*1.4*ratio),t=k.getContext('2d');t.scale(ratio,ratio);drawGem(t,c,G.u*.7,G.u*.7,G.u*.42);return k});
+  shown=S.gem.slice();
+  S.seats.forEach((v,i)=>{if(v)actors.set(v.sam.id,{sam:v.sam,left:v.left,jobs:[],...G.seatAt(i),cell:-1,seat:i,size:G.seat,want:G.seat,walk:0,chew:0})});
+  for(let l=0;l<lv.p.lanes;l++){
+    const b=document.createElement('button'),p=G.laneAt(l,0);b.className='lane';b.dataset.lane=l;
+    b.style.cssText=`left:${G.laneX+G.laneW*l+4}px;top:${G.shopTop}px;width:${G.laneW-8}px;height:${G.h-G.shopTop}px`;$('scene').appendChild(b);
+  }
+  const e=document.createElement('button');e.id='extra';e.setAttribute('aria-label','Bring out one more seat');
+  e.style.cssText=`left:${G.seatX+G.seatW*SEATS+2}px;top:${G.benchY-G.seat}px;width:${G.seatW-4}px;height:${G.seat+8}px`;e.hidden=S.seats.length>SEATS;e.onclick=extraSeat;$('scene').appendChild(e);
+  refresh();
+}
+function refresh(){
+  reach=inReach(lv,S.gem);
+  document.querySelectorAll('.lane').forEach(b=>{const s=S.lanes[b.dataset.lane][0];b.disabled=!s;b.setAttribute('aria-label',s?`${COLOURS[s.c].n} Sam, eats ${s.n}${reach.has(s.c)?'':', nothing in reach yet'}. ${S.lanes[b.dataset.lane].length-1} behind`:'Empty queue')});
+  $('undos').textContent=undos;$('undo').disabled=!undos||!history.length;$('undo').setAttribute('aria-label',`Undo, ${undos} left`);
+}
+function say(text,x,y){
+  const r=$('scene').getBoundingClientRect(),d=document.createElement('div');d.className='say';d.textContent=text;
+  d.style.left=Math.max(85,Math.min(innerWidth-85,r.left+x))+'px';d.style.top=r.top+y+'px';
+  document.body.appendChild(d);setTimeout(()=>d.remove(),1300);
+}
+function tap(lane){
+  if(over||!S.lanes[lane].length||!S.seats.includes(null))return;
+  history.push(copy(S));
+  const from=G.laneAt(lane,0),out=send(S,lv,lane),{sam}=out;
+  spots.delete(sam.id);
+  actors.set(sam.id,{sam,left:sam.n,jobs:[],x:from.x,y:from.y,cell:-1,seat:out.seat,size:G.front,want:G.front,walk:0,chew:0});
+  // Hand out the bites. Someone already on the way back to the bench turns round.
+  const busy=new Set([sam.id,...out.bites.map(b=>b.id)]);
+  busy.forEach(id=>{const a=actors.get(id);a.jobs=a.jobs.filter(j=>j.t==='bite')});
+  out.bites.forEach(b=>actors.get(b.id).jobs.push({t:'bite',at:b.at}));
+  busy.forEach(id=>{const i=S.seats.findIndex(v=>v&&v.sam.id===id);actors.get(id).jobs.push(i<0?{t:'bye'}:{t:'home',seat:i})});
+  $('said').textContent=`${COLOURS[sam.c].n} Sam ate ${out.bites.filter(b=>b.id===sam.id).length}. ${S.seats.filter(Boolean).length} of ${S.seats.length} seats taken.`;
+  if(lost(S)||won(S))over=true;
+  refresh();
+}
+// The way from cell a to a cell where `ok` is true, over cleared cells as they look right now. Null if there is none yet.
+function way(a,ok){
+  const back=new Int16Array(lv.N).fill(-1),q=[a];back[a]=a;
+  for(let k=0;k<q.length;k++){
+    if(ok(q[k])){const path=[];for(let i=q[k];i!==a;i=back[i])path.unshift(i);return path}
+    for(const j of lv.near[q[k]])if(back[j]<0&&!shown[j]){back[j]=q[k];q.push(j)}
+  }
+  return null;
+}
+function moveTo(a,p,d){
+  const dx=p.x-a.x,dy=p.y-a.y,far=Math.hypot(dx,dy);
+  if(Math.abs(dx)>.5)a.flip=dx<0;
+  if(far<=d){a.x=p.x;a.y=p.y;return d-far}
+  a.x+=dx/far*d;a.y+=dy/far*d;a.walk+=d;return 0;
+}
+// Moves one Sam along for dt milliseconds.
+function act(a,dt){
+  const hurry=(still?6:1)*(S.lanes.every(l=>!l.length)?1.7:1),pace=G.u*15.500/1000*hurry;
+  a.chew=Math.max(0,a.chew-dt);
+  if(a.rest>0){a.rest-=dt*hurry;return}
+  let d=pace*dt;
+  for(let guard=0;d>0&&guard<60;guard++){
+    if(a.path&&a.path.length){
+      const i=a.path[0],p=G.cell(i);d=moveTo(a,p,d);
+      if(d>0||(a.x===p.x&&a.y===p.y)){a.cell=i;a.path.shift()}
+      continue;
+    }
+    const job=a.jobs[0];if(!job)return;
+    if(job.t==='bite'){
+      a.want=G.u*1.95+G.u*.7*(1-a.left/a.sam.n);
+      if(a.cell<0){const p=G.cell(lv.gate);d=moveTo(a,p,d*1.7);if(a.x===p.x&&a.y===p.y)a.cell=lv.gate;continue}
+      const next=lv.near[a.cell].includes(job.at)?[]:way(a.cell,i=>lv.near[i].includes(job.at));
+      if(!next)return; // someone else is still clearing the way
+      if(next.length){a.path=next;continue}
+      a.jobs.shift();a.left--;shown[job.at]--;a.chew=150;a.rest=48;a.ate=true;
+      const p=G.cell(job.at),c=a.sam.c;a.flip=p.x<a.x-1?true:p.x>a.x+1?false:a.flip;
+      if(!still)for(let k=0;k<4;k++)crumbs.push({x:p.x,y:p.y,vx:(Math.random()-.5)*.14,vy:-Math.random()*.13-.03,c,t:0});
+      if(!shown[job.at])a.path=[job.at];
+      return;
+    }
+    if(job.t==='home'){
+      if(a.cell>=0&&a.cell!==lv.gate){const p=way(a.cell,i=>i===lv.gate);if(!p)return;if(p.length){a.path=p;continue}}
+      a.cell=-1;a.want=G.seat;
+      const p=G.seatAt(job.seat);d=moveTo(a,p,d*1.4);if(a.x===p.x&&a.y===p.y){a.jobs.shift();a.seat=job.seat;return}
+      continue;
+    }
+    // full: off home, by whichever side is nearer
+    if(!a.bye){a.bye=1;if(a.sam.id%3===0)say(YUM[(a.sam.id/3+level*5)%YUM.length|0],a.x,a.y-G.u*3.2)}
+    if(a.cell>=0){const p=way(a.cell,i=>i%lv.W===0||i%lv.W===lv.W-1);if(!p)return;if(p.length){a.path=p;continue}a.cell=-1;a.side=a.x<G.w/2?-60:G.w+60}
+    if(a.side===undefined)a.side=a.x<G.w/2?-60:G.w+60;
+    d=moveTo(a,{x:a.side,y:a.y},d);if(a.x===a.side){actors.delete(a.sam.id);return}
+  }
+}
+function drawSam(sam,x,y,size,o={}){
+  const face=o.secret?SECRET:FACES[sam.c][o.mood||'hungry'],w=size*.76*(o.wide||1),hop=o.hop||0;
+  // shoes
+  const step=o.walk===undefined?0:Math.sin(o.walk/(size*.09))*size*.05,shoe=o.secret?'#8b979c':mix(COLOURS[sam.c].c,'#140c20',.35);
+  g.fillStyle='rgba(20,12,32,.22)';g.beginPath();g.ellipse(x,y+size*.01,w*.36,size*.05,0,0,7);g.fill();
+  g.strokeStyle=INK;g.lineWidth=Math.max(1,size*.018);g.fillStyle=shoe;
+  for(const k of [-1,1]){g.beginPath();g.ellipse(x+k*size*.12,y-size*.02-Math.max(0,step*k),size*.09,size*.05,0,0,7);g.fill();g.stroke()}
+  g.save();g.translate(x,y-size*.03-hop);if(o.flip)g.scale(-1,1);if(o.tilt)g.rotate(o.tilt);g.drawImage(face,-w/2,-size,w,size);g.restore();
+}
+function badge(c,n,x,y,s,secret){
+  const text=secret?'?':String(n),w=s*(text.length>1?2.45:2);
+  box(g,x-w/2-1.200,y-s*.62-1.200,w+2.400,s*1.24+2.400,s,INK);box(g,x-w/2,y-s*.62,w,s*1.24,s,'#fff');
+  if(!secret)drawGem(g,c,x-w/2+s*.62,y,s*.38);
+  g.fillStyle=INK;g.font=`700 ${s}px Barlow,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(text,secret?x:x+s*.42,y+s*.06);
+}
+const PAPER='#efe9da';
+function paintField(now){
+  const {u}=G,mid=lv.W/2,gem=(i,x,y)=>g.drawImage(gemCache[lv.colour[i]],x-u*.2,y-u*.2,u*1.4,u*1.4);
+  // a card edge round the whole picture
+  g.fillStyle='rgba(31,47,43,.85)';for(let i=0;i<lv.N;i++)if(lv.paint[i])g.fillRect(G.x+i%lv.W*u-2,G.y+(i/lv.W|0)*u-2,u+4,u+4);
+  for(let i=0;i<lv.N;i++){
+    if(!lv.paint[i])continue;
+    const cx=i%lv.W,cy=i/lv.W|0,x=G.x+cx*u,y=G.y+cy*u,wave=reveal?Math.max(0,Math.min(1,(now-reveal-Math.hypot(cx-mid,cy-lv.H/2)*45)/260)):0;
+    g.fillStyle=shown[i]?PAPER:wave>=1?PAINT[lv.paint[i]]:mix(PAINT[lv.paint[i]],PAPER,.3*(1-wave));g.fillRect(x,y,u+.4,u+.4);
+    if(!shown[i]&&wave<1){g.fillStyle='rgba(31,47,43,.07)';g.fillRect(x,y,u,1);g.fillRect(x,y,1,u)}
+    if(wave>0&&wave<1){g.fillStyle=`rgba(255,255,255,${.7*Math.sin(wave*Math.PI)})`;g.fillRect(x,y,u,u)}
+  }
+  for(let i=0;i<lv.N;i++)if(shown[i]){const x=G.x+i%lv.W*u,y=G.y+(i/lv.W|0)*u;gem(i,x,y);if(shown[i]>1)gem(i,x,y-u*.26)}
+}
+let last=0;
+function frame(now){
+  const dt=Math.min(now-last,60);last=now;
+  if($('overlay').hidden)[...actors.values()].forEach(a=>act(a,dt));
+  g.clearRect(0,0,G.w,G.h);g.drawImage(backdrop,0,0,G.w,G.h);
+  // empty seats, and the spare one
+  for(let i=0;i<S.seats.length;i++){const p=G.seatAt(i);g.fillStyle='rgba(31,47,43,.16)';g.beginPath();g.ellipse(p.x,p.y+1,G.seatW*.28,3.500,0,0,7);g.fill()}
+  const e=G.seatAt(SEATS);
+  if(S.seats.length>SEATS){box(g,e.x-G.seatW*.36,e.y-2,G.seatW*.72,7,3,'#c48a4e');g.fillStyle='#6d4422';g.fillRect(e.x-G.seatW*.26,e.y+5,5,8);g.fillRect(e.x+G.seatW*.26-5,e.y+5,5,8)}
+  else{const s=G.seatW*.36;g.setLineDash([5,4]);g.lineWidth=2.500;g.strokeStyle=INK;g.beginPath();g.roundRect(e.x-s,e.y-G.seat*.72,s*2,G.seat*.78,9);g.fillStyle='rgba(255,255,255,.55)';g.fill();g.stroke();g.setLineDash([]);
+    g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';g.font=`700 ${blend(14,16,G.f)}px Barlow,system-ui,sans-serif`;g.fillText('+1',e.x,e.y-G.seat*.42);g.font=`600 ${blend(12,13,G.f)}px Barlow,system-ui,sans-serif`;g.fillText('seat',e.x,e.y-G.seat*.16)}
+  paintField(now);
+  crumbs=crumbs.filter(b=>b.t<420);
+  crumbs.forEach(b=>{b.t+=dt;b.vy+=dt*.00055;b.x+=b.vx*dt;b.y+=b.vy*dt;const s=G.u*.2*(1-b.t/480);g.fillStyle=COLOURS[b.c].c;g.fillRect(b.x-s/2,b.y-s/2,s,s)});
+  // the queues
+  S.lanes.forEach((lane,l)=>{
+    lane.slice(0,3).forEach((sam,k)=>{
+      const to=G.laneAt(l,k),q=spots.get(sam.id)||{x:to.x,y:to.y+(k===2?40:0),s:to.s},ease=1-Math.exp(-dt/70);spots.set(sam.id,q);
+      q.x+=(to.x-q.x)*ease;q.y+=(to.y-q.y)*ease;q.s+=(to.s-q.s)*ease;
+      const secret=sam.shy&&k>0,eager=k===0&&reach.has(sam.c)&&!over;
+      drawSam(sam,q.x,q.y,q.s,{secret,mood:eager?'hungry':'flat',hop:eager&&!still?Math.abs(Math.sin(now/210+l))*q.s*.06:0});
+      if(k)badge(sam.c,sam.n,q.x+q.s*.62,q.y-q.s*.3,blend(13,15,G.f),secret);else badge(sam.c,sam.n,q.x,q.y+blend(2,4,G.f),blend(16,19,G.f));
+    });
+    if(lane.length>3){const p=G.laneAt(l,0);g.fillStyle='#fff';g.textAlign='left';g.textBaseline='middle';g.font='700 13px Barlow,system-ui,sans-serif';g.fillText('+'+(lane.length-3),G.laneX+G.laneW*l+10,G.h-12)}
+  });
+  // everyone who is out or on the bench, the nearest drawn last
+  [...actors.values()].sort((a,b)=>a.y-b.y).forEach(a=>{
+    a.size+=(a.want-a.size)*(1-Math.exp(-dt/90));
+    const out=a.jobs.length>0,moving=a.walk!==a.was;a.was=a.walk;
+    const mood=a.bye?'full':a.chew>0?(a.chew>75?'open':'shut'):out?'hungry':'flat',feet=a.y+(a.cell>=0?G.u*.42:0);
+    drawSam(a.sam,a.x,feet,a.size,{mood,walk:a.walk,flip:a.flip,wide:1+.22*(1-a.left/a.sam.n),hop:moving?Math.abs(Math.sin(a.walk/(a.size*.18)))*a.size*.06:0,tilt:moving?Math.sin(a.walk/(a.size*.18))*.06:0});
+    if(a.left)badge(a.sam.c,a.left,a.x,feet+(a.cell<0?4:2),a.cell<0?blend(13,15,G.f):12);
+  });
+  if(over&&!reveal){
+    const quiet=[...actors.values()].every(a=>!a.jobs.length);
+    if(won(S)){if(shown.every(n=>!n)&&quiet){reveal=now;later(win,still?300:1500)}}
+    else if(quiet){reveal=0;over='done';}
+    if(over==='done'){over='told';later(lose,350)}
+  }
+  requestAnimationFrame(frame);
+}
+
+function start(L){
+  run++;level=L;store.set('sams_level',L);if(L>best){best=L;store.set('sams_max',best)}
+  lv=makeLevel(L);S=newState(lv);history=[];undos=UNDOS;help=0;over=false;
+  document.querySelectorAll('.say').forEach(e=>e.remove());$('overlay').hidden=true;
+  $('lvl').textContent='Lv '+L+' ▾';
+  draw();
+  const news=L===4?['Mind the hedge','Hedges are growing up the sides of the pictures. The Sams have to start from the bottom.']
+    :L===6?['Double helpings','Some gems now come stacked in twos. Each one in the stack counts as a bite.']
+    :L===10?['Secret crowns','A Sam in a grey crown keeps his colour secret until he gets to the front of the queue.']
+    :L===PICTURES.length+1?['Seconds?','You have seen every picture. They come round again from here, with new gems and trickier queues.']:null;
+  if(news&&!store.get('sams_seen'+L,false)){store.set('sams_seen'+L,true);card(`<h2>${news[0]}</h2><p>${news[1]}</p><button class="key go">Got it</button>`,()=>{})}
+}
+function undo(){
+  if(!undos||!history.length||(over&&won(S)))return;
+  run++;S=history.pop();undos--;help++;over=false;$('overlay').hidden=true;draw();
+}
+function extraSeat(){if(S.seats.length>SEATS||won(S))return;run++;S.seats.push(null);history.forEach(h=>h.seats.push(null));help++;over=false;$('overlay').hidden=true;draw()}
+
+/* ---------- cards ---------- */
+function card(html,onGo){
+  $('card').innerHTML=html;$('overlay').hidden=false;
+  const go=$('card').querySelector('.go');
+  if(go){go.onclick=()=>{$('overlay').hidden=true;onGo()};go.focus({preventScroll:true})}
+}
+const thumbs={};
+function thumb(k){
+  if(thumbs[k])return thumbs[k];
+  const rows=PICTURES[k].rows,c=canvas(rows[0].length*8,rows.length*8),t=c.getContext('2d');
+  rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){t.fillStyle=PAINT[ch];t.fillRect(x*8,y*8,8,8)}}));
+  return thumbs[k]=c.toDataURL();
+}
+const picOf=L=>(L-1)%PICTURES.length;
+const starRow=n=>`<div class="stars" role="img" aria-label="${n} of 3 stars">${'<b>★</b>'.repeat(n)}${'★'.repeat(3-n)}</div>`;
+const trio=mood=>`<div class="trio">${[0,1,2].map(k=>samSVG((level+k*2)%7,mood)).join('')}</div>`;
+function win(){
+  const n=help===0?3:help===1?2:1,pic=PICTURES[lv.pic];
+  if(n>(stars[level]||0)){stars[level]=n;store.set('sams_stars',stars)}
+  const next=level+1;best=Math.max(best,next);store.set('sams_max',best);store.set('sams_level',next);
+  card(`<h2>It was ${pic.name}!</h2>${starRow(n)}<img class="pic" src="${thumb(lv.pic)}" alt="A picture of ${pic.name} made of coloured tiles"><p>${pic.line}${n<3?' Finish without undo or the extra seat for three stars.':''}</p><button class="key go">Level ${next}</button>`,()=>start(next));
+  for(let i=0;i<44;i++){const d=document.createElement('div');d.className='bit';d.style.cssText=`left:${Math.random()*100}vw;background:${COLOURS[i%7].c};animation-duration:${1.7+Math.random()*1.5}s;animation-delay:${Math.random()*.5}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
+}
+function lose(){
+  card(`<h2>Bench is full!</h2>${trio('flat')}<p>${S.seats.length} hungry Sams, and nothing they like in reach.</p><div class="row">${undos?'<button class="key" id="cu">Undo</button>':''}${S.seats.length===SEATS?'<button class="key" id="ce">+1 seat</button>':''}<button class="key go">Try again</button></div>`,()=>start(level));
+  if($('cu'))$('cu').onclick=undo;if($('ce'))$('ce').onclick=extraSeat;
+}
+function levels(){
+  let h='';for(let L=1;L<=best;L++)h+=`<button class="${L===level?'now':''}" data-l="${L}">${stars[L]?`<img src="${thumb(picOf(L))}" alt="">`:'<i>?</i>'}${L}<small>${'★'.repeat(stars[L]||0)||'&nbsp;'}</small></button>`;
+  card(`<h2>Picture gallery</h2><div class="levels">${h}</div><button class="key go">Close</button>`,()=>{});
+  $('card').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>start(+b.dataset.l));
+  $('card').querySelector('.now').scrollIntoView({block:'nearest'});
+}
+$('scene').addEventListener('click',e=>{const b=e.target.closest('.lane');if(b)tap(+b.dataset.lane)});
+$('lvl').onclick=()=>{if(!over)levels()};
+$('retry').onclick=()=>start(level);
+$('undo').onclick=undo;
+addEventListener('resize',()=>{
+  if($('scene').clientWidth===G.w&&$('scene').clientHeight===G.h)return;
+  if(over){if(won(S)&&!$('overlay').hidden)return;if(lost(S)&&!$('overlay').hidden)return;run++;over=true}
+  draw();
+});
+start(level);requestAnimationFrame(frame);
+if(level===1&&!Object.keys(stars).length)card(`<h2>Hungry Sams</h2>${trio('hungry')}<p>Someone has covered the pictures in gems. Luckily, these little Sams eat gems.</p><ul>
+<li>Tap a Sam at the front of a queue to send him out. He eats gems the colour of his paper crown.</li>
+<li>He can only get to gems at the edge, so each one eaten opens the way to more.</li>
+<li>Once he has eaten the number on his badge, he wanders home happy.</li>
+<li>If he runs out of gems he waits on the bench. When all four seats are full, it's over!</li></ul><button class="key go">Dinner time</button>`,()=>{});
+</script>
+</body>
+</html>
