@@ -45,7 +45,7 @@ window.GAMES = [
   },
   {
     slug: "sam-swap",
-    name: "Sam Swap",
+    name: "Alice Swap",
     blurb: "Everyone is on the wrong square. Swap them round with the bowl.",
     building: "noodles",
     levelKey: "swap_level",
