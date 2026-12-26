@@ -37,6 +37,9 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 .card p{margin:0 20px 16px;font-size:16px;line-height:1.4}
 .card ul{margin:0 20px 18px;padding-left:20px;text-align:left;font-size:16px;line-height:1.4}
 .card li+li{margin-top:5px}
+.card .al-pay{margin:0 20px 28px}
+@media (max-height:700px){.card .pic{height:128px}}
+@media (max-height:640px){.card .pic{height:84px}}
 .card>.go{position:sticky;bottom:12px;width:calc(100% - 40px);box-shadow:0 0 0 12px #fff}
 .case{margin-bottom:14px;padding:20px 12px 0;background:var(--glass);border-bottom:7px solid var(--joinery)}
 .case.velvet{padding:18px 12px 14px;background:var(--velvet);color:#fff}
@@ -65,6 +68,7 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 </head>
 <body>
 <script src="../games.js" data-game="hungry-sams"></script>
+<script src="../alice.js"></script>
 <div id="app">
   <header class="controls">
     <h1>Hungry Sams</h1>
@@ -583,7 +587,7 @@ function win(){
   const n=help===0?3:help===1?2:1,pic=PICTURES[lv.pic];
   if(n>(stars[level]||0)){stars[level]=n;store.set('sams_stars',stars)}
   const next=level+1;best=Math.max(best,next);store.set('sams_max',best);store.set('sams_level',next);
-  card(`<h2>It was ${pic.name}!</h2><div class="case velvet">${starRow(n)}<img class="pic" src="${thumb(lv.pic)}" alt="A picture of ${pic.name} made of coloured tiles"></div><p>${pic.line}${n<3?' Finish without undo or the extra seat for three stars.':''}</p><button class="key go">Level ${next}</button>`,()=>start(next));
+  card(`<h2>It was ${pic.name}!</h2><div class="case velvet">${starRow(n)}<img class="pic" src="${thumb(lv.pic)}" alt="A picture of ${pic.name} made of coloured tiles"></div><p>${pic.line}${n<3?' Finish without undo or the extra seat for three stars.':''}</p>${window.Alice?Alice.reward(n*10):''}<button class="key go">Level ${next}</button>`,()=>start(next));
   for(let i=0;i<44;i++){const d=document.createElement('div');d.className='bit';d.style.cssText=`left:${Math.random()*100}vw;background:${COLOURS[i%7].c};animation-duration:${1.7+Math.random()*1.5}s;animation-delay:${Math.random()*.5}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
 }
 function lose(){

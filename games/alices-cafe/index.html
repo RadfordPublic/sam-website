@@ -139,7 +139,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .btn{font:inherit;font-weight:700;font-size:20px;min-height:46px;color:#fff;background:var(--tram);border:0;border-radius:9px;padding:9px 26px;cursor:pointer}
 .btn.small{font-size:16px;min-height:44px;padding:7px 18px}
 .btn.ghostbtn{background:#e3ece8;color:var(--tram)}
-.btn:active,.lv:active,.tab:active,.sbtn:active{transform:scale(.95)}
+.btn:active,.lv:active{transform:scale(.95)}
 .lrow{display:flex;gap:10px;justify-content:center;margin-top:12px}
 
 /* level picker */
@@ -174,7 +174,6 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .tfill{position:absolute;right:3px;top:3px;background:#fff;border:2px solid var(--ink);border-radius:8px;font-size:11px;font-weight:700;padding:0 4px;line-height:15px;pointer-events:none}
 
 .controls .ic{height:21px;vertical-align:0}.controls #lvl .ic{height:16px}
-.tipdot{background:#f5b301;color:var(--ink);border-radius:6px;font-size:12px;font-weight:700;padding:0 5px;line-height:18px}
 
 /* tablecloths */
 html.cloth-pink body{background-image:linear-gradient(90deg,rgba(235,110,160,.38) 50%,transparent 50%),linear-gradient(rgba(235,110,160,.38) 50%,transparent 50%)}
@@ -193,40 +192,6 @@ html.cloth-village .boardwrap{background:var(--marble) url("data:image/svg+xml,%
 html[data-time=night]:not(.cloth-village) body:before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(16,29,56,.62)}
 html[data-time=night]:not(.cloth-village) .boardwrap{background-color:#b9c5c6}
 
-/* shop */
-.shopbody{padding-top:10px}
-.wallet{font-size:20px;color:var(--soft)}
-.wallet b{color:#9a6800;font-size:24px}
-.note{font-size:13px;color:var(--soft);margin:2px 0 8px;line-height:1.3}
-.trophies{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
-.tro{width:52px;display:flex;flex-direction:column;align-items:center;font-size:17px;line-height:1.1}
-.tro>svg{width:40px;height:40px;filter:grayscale(1) opacity(.45)}
-.tro.won>svg{filter:none}
-.tabs{display:flex;gap:4px;overflow-x:auto;margin:0 -8px 8px;padding:3px}
-.tab{font:inherit;font-weight:600;font-size:14px;white-space:nowrap;min-height:44px;border:0;border-radius:9px;background:#e3ece8;color:var(--tram);padding:4px 10px;cursor:pointer}
-.tab.on{background:var(--tram);color:#fff}
-.sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:36vh;overflow-y:auto;padding:2px 2px 6px}
-.sitem{border-radius:9px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#eef3f0}
-.sitem.eq{background:#cfe5d8}
-.sw{width:100%;height:46px;border-radius:5px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff}
-.cloth-sw-blue{background-image:linear-gradient(90deg,rgba(80,130,200,.38) 50%,transparent 50%),linear-gradient(rgba(80,130,200,.38) 50%,transparent 50%);background-size:16px 16px}
-.cloth-sw-pink{background-image:linear-gradient(90deg,rgba(235,110,160,.38) 50%,transparent 50%),linear-gradient(rgba(235,110,160,.38) 50%,transparent 50%);background-size:16px 16px}
-.cloth-sw-green{background-image:linear-gradient(90deg,rgba(80,165,95,.4) 50%,transparent 50%),linear-gradient(rgba(80,165,95,.4) 50%,transparent 50%);background-size:16px 16px}
-.cloth-sw-polka{background-color:#dfeaf8;background-image:radial-gradient(#fff 22%,transparent 24%),radial-gradient(#fff 22%,transparent 24%);background-size:16px 16px;background-position:0 0,8px 8px}
-.cloth-sw-diner{background-image:conic-gradient(#1f2f2b 25%,#fff 0 50%,#1f2f2b 0 75%,#fff 0);background-size:16px 16px}
-.cloth-sw-lace{background-color:#f6efe3;background-image:radial-gradient(circle,transparent 30%,rgba(255,255,255,.95) 32% 38%,transparent 40%);background-size:16px 16px}
-.cloth-sw-village{background:linear-gradient(#f0b9a6 48%,#d9a66e 48%,#d9a66e 62%,#edf1ec 62%)}
-.bsw{background:#f0b9a6}.bsw svg{width:100%;height:100%}
-.ssw .sign{align-self:auto;margin:0;font-size:16px;padding:0 10px 3px;box-shadow:none;border-width:2px;flex:none}
-.hsw svg{height:100%;width:auto}
-.sname{font-weight:600;font-size:14px}
-.sbtn{font:inherit;font-weight:700;font-size:15px;min-height:44px;min-width:72px;border:0;border-radius:9px;padding:3px 12px;cursor:pointer}
-.sbtn.buy{background:#f6c445;color:var(--ink)}
-.sbtn.buy:disabled{opacity:.45;cursor:default}
-.sbtn.use{background:#fff;color:var(--tram)}
-.state{font-size:14px;font-weight:700;color:var(--tram);line-height:44px}
-.state.lock{color:#a3211a}
-.earned{font-weight:700;color:#8a5a00;font-size:16px;margin-bottom:2px}
 .unlock{background:#fff1c9;border-radius:6px;padding:5px 8px;font-size:14px;font-weight:600;margin:4px 0}
 
 /* the bench, seen from above, with the board of holders on it */
@@ -265,9 +230,8 @@ html[data-time=night]:not(.cloth-village) .boardwrap{background-color:#b9c5c6}
   .bosshead{width:42px;height:42px}.bosssay{font-size:14px;padding:4px 9px}
   .card .top{padding-top:20px}.card .top:before{height:16px}.card .body{padding:10px 14px 14px}
   .howto li{font-size:14.5px;margin-bottom:6px;gap:10px}.howto li>svg{width:70px;height:45px}
-  .sgrid{max-height:30vh}
 }
-@media (max-width:350px){header.controls button{padding:0 6px;font-size:15px;gap:4px}.tipdot{font-size:11px;padding:0 4px}}
+@media (max-width:350px){header.controls button{padding:0 6px;font-size:15px;gap:4px}}
 @media (prefers-reduced-motion:reduce){
   *,:before,:after{animation:none!important;transition:none!important}
   .served{transform:translate(-50%,-14px)}.confetti,.shred{display:none}
@@ -276,11 +240,11 @@ html[data-time=night]:not(.cloth-village) .boardwrap{background-color:#b9c5c6}
 </head>
 <body>
 <script src="../games.js" data-game="alices-cafe"></script>
+<script src="../alice.js"></script>
 <div id="app">
   <div class="bunting" id="bunting"></div>
   <header class="controls">
     <button id="lvl" aria-label="Choose a level">Level 1</button>
-    <button id="shop" aria-label="Shop"><svg class="ic" viewBox="0 0 22 24" aria-hidden="true"><path d="M7 8V6a4 4 0 0 1 8 0v2" fill="none" stroke="#fff" stroke-width="2"/><path d="M2 8h18l-1.500 15h-15z" fill="#fff"/><path d="M6 8h3.300l.4 15H6.600zM12.700 8H16l-.6 15h-3.100z" fill="#f59ac6"/></svg><span class="tipdot" id="tipdot"></span></button>
     <button id="retry" aria-label="Retry level">↻</button>
   </header>
   <div class="sign script" id="sign">Alice's Café</div>
@@ -825,10 +789,9 @@ function starTip(n){
 function win(){
   G.over=true;clearInterval(tickTimer);
   const stars=calcStars(),all=getStars(),prev=all[level]||0;if(stars>prev){all[level]=stars;store.set('cr2_stars',all);}
-  let earned=stars*10+(G.boss?50:0),unlock='';
-  if(G.boss){const bi=G.p.bossIdx;if(!TROPHY[bi]){TROPHY[bi]=true;unlock=`<div class="unlock">${ICO.cup} Trophy won! ${G.boss.name}'s bunting is now in the shop.</div>`;}}
-  TIPS+=earned;saveShop();
-  const starBlock=starsHTML(stars)+`<div class="startip">${starTip(stars)}${stars>prev&&prev?' New best!':''}</div><div class="earned">+$${earned} in tips</div>${unlock}`;
+  const earned=stars*10+(G.boss?50:0);let unlock='';
+  if(G.boss){const bi=G.p.bossIdx;if(!TROPHY[bi]){TROPHY[bi]=true;store.set('cr2_trophy',TROPHY);unlock=`<div class="unlock">${ICO.cup} Trophy won! ${G.boss.name}'s bunting is yours, in the op shop.</div>`;}}
+  const starBlock=starsHTML(stars)+`<div class="startip">${starTip(stars)}${stars>prev&&prev?' New best!':''}</div>${unlock}${window.Alice?Alice.reward(earned):''}`;
   level++;store.set('cr2_level',level);maxLevel=Math.max(maxLevel,level);store.set('cr2_max',maxLevel);
   let top=0;for(let i=0;i<9;i++)if(i!==GOLD&&G.served[i]>G.served[top])top=i;
   const gold=G.served[GOLD]?` Plus a golden cinnamon roll!`:'';
@@ -858,106 +821,17 @@ function showCard(html,onGo){
 }
 $('board').addEventListener('pointerdown',e=>{const t=e.target.closest('.tray');if(t)tapTray(+t.dataset.id);});
 $('retry').onclick=()=>{if(G)startLevel();};
-/* ---------- shop (cosmetic only, paid for with tips earned by playing) ---------- */
-const HI='#1f2f2b';
-const HATS={
- party:`<g transform="rotate(-14 50 14)"><path d="M37 20 L50 -14 L63 20 Z" fill="#ef77bd" stroke="${HI}" stroke-width="2.6" stroke-linejoin="round"/><path d="M41.5 9 L58.5 9 M45.5 -1 L54.5 -1" stroke="#fff" stroke-width="3"/><circle cx="50" cy="-15" r="4.5" fill="#f2c51f" stroke="${HI}" stroke-width="2.2"/></g>`,
- santa:`<g><path d="M28 18 Q34 -12 64 -8 Q80 -4 84 10 L76 14 Q72 2 62 2 Q66 10 72 18 Z" fill="#e14b4b" stroke="${HI}" stroke-width="2.6" stroke-linejoin="round"/><rect x="25" y="13" width="52" height="10" rx="5" fill="#fff" stroke="${HI}" stroke-width="2.6"/><circle cx="84" cy="12" r="5.5" fill="#fff" stroke="${HI}" stroke-width="2.4"/></g>`,
- chef:`<g><circle cx="37" cy="0" r="10" fill="#fff" stroke="${HI}" stroke-width="2.6"/><circle cx="63" cy="0" r="10" fill="#fff" stroke="${HI}" stroke-width="2.6"/><circle cx="50" cy="-6" r="12" fill="#fff" stroke="${HI}" stroke-width="2.6"/><rect x="33" y="2" width="34" height="18" rx="3" fill="#fff" stroke="${HI}" stroke-width="2.6"/><path d="M33 8 L67 8" stroke="#e3e8ef" stroke-width="2"/></g>`,
- crown:`<g><path d="M33 20 L31 -2 L41 8 L50 -8 L59 8 L69 -2 L67 20 Z" fill="#f5c518" stroke="${HI}" stroke-width="2.6" stroke-linejoin="round"/><circle cx="50" cy="12" r="3" fill="#e14b4b" stroke="${HI}" stroke-width="1.6"/><circle cx="40" cy="14" r="2.2" fill="#3f7fdc"/><circle cx="60" cy="14" r="2.2" fill="#3daa4a"/></g>`
-};
-const BUNT={
- classic:['#0e6b4a','#ffffff','#7cc0a0','#f3a6c0'],
- rainbow:['#e14b4b','#f2a231','#f2c51f','#3daa4a','#3f7fdc','#9a6bd6'],
- sam:['#d62f3a','#1a1a1a','#ff8a2a','#ffffff'],
- margot:['#e1546b','#ffffff','#f3a6c0','#9c2a3c'],
- gerald:['#3f8fe0','#f3f5f8','#0e6b4a','#a9bcd1'],
- bev:['#f2c51f','#ef77bd','#ffffff','#7a4a2e']
-};
-const SHOP={
- cloth:{title:'Tablecloths',items:[
-  {id:'village',name:'No cloth',price:0},
-  {id:'blue',name:'Blue gingham',price:0},
-  {id:'pink',name:'Pink gingham',price:80},
-  {id:'green',name:'Picnic green',price:80},
-  {id:'polka',name:'Polka dots',price:150},
-  {id:'diner',name:'Retro diner',price:200},
-  {id:'lace',name:"Nana's lace",price:300}]},
- bunting:{title:'Bunting',items:[
-  {id:'classic',name:'Classic',price:0},
-  {id:'rainbow',name:'Rainbow',price:120},
-  {id:'sam',name:"Sam's devil",boss:0},
-  {id:'margot',name:"Margot's",boss:1},
-  {id:'gerald',name:"Gerald's",boss:2},
-  {id:'bev',name:"Bev's",boss:3}]},
- sign:{title:'Café sign',items:[
-  {id:'classic',name:'Classic',price:0},
-  {id:'chalk',name:'Chalkboard',price:100},
-  {id:'gold',name:'Gold leaf',price:220},
-  {id:'neon',name:'Neon',price:350}]},
- hat:{title:'Hats',items:[
-  {id:'none',name:'No hats',price:0},
-  {id:'party',name:'Party hats',price:120},
-  {id:'chef',name:'Chef hats',price:160},
-  {id:'santa',name:'Santa hats',price:200},
-  {id:'crown',name:'Crowns',price:400}]}
-};
-const DEFAULT_EQ={cloth:'village',bunting:'classic',sign:'classic',hat:'none'};
-let EQ={...DEFAULT_EQ,...store.get('cr2_equip',{})};
-let OWNED=store.get('cr2_owned',['cloth:blue','bunting:classic','sign:classic','hat:none']);
-if(!OWNED.includes('cloth:village'))OWNED.push('cloth:village');
+/* ---------- the look: bought in the op shop on Alice's Street, which keeps the coins too (../alice.js) ---------- */
 let TROPHY=store.get('cr2_trophy',{});
-let TIPS=store.get('cr2_tips',null);
-if(TIPS===null){let t=0;const sa=store.get('cr2_stars',{});for(const k in sa)t+=sa[k]*10;TIPS=t;store.set('cr2_tips',TIPS);}
-function saveShop(){store.set('cr2_equip',EQ);store.set('cr2_owned',OWNED);store.set('cr2_trophy',TROPHY);store.set('cr2_tips',TIPS);updateTipDot();}
-function updateTipDot(){const d=$('tipdot');if(d)d.textContent=TIPS>999?'999+':TIPS;}
-function buntingSVG(cols){
-  let h='<svg viewBox="0 0 400 30" preserveAspectRatio="none"><path d="M0 4 Q200 14 400 4" fill="none" stroke="#1f2f2b" stroke-width="1.5"/>';
-  for(let i=0;i<14;i++){const x=i*400/14+4,w=400/14-8,y0=4+10*(1-((x+w/2-200)/200)**2)*0.9;
-    h+=`<path d="M${x.toFixed(1)} ${y0.toFixed(1)} L${(x+w).toFixed(1)} ${y0.toFixed(1)} L${(x+w/2).toFixed(1)} ${(y0+16).toFixed(1)} Z" fill="${cols[i%cols.length]}"/>`;}
-  return h+'</svg>';
-}
+let EQ={cloth:'village',bunting:'classic',sign:'classic',hat:'none'};
+const HATS=window.Alice?Alice.HATS:{};
 function applyLook(){
+  if(window.Alice){EQ=Alice.cafe();$('bunting').innerHTML=Alice.bunting(EQ.bunting);}
   const root=document.documentElement;
   root.className=root.className.replace(/\bcloth-\S+/g,'').trim();root.classList.add('cloth-'+EQ.cloth);
-  $('bunting').innerHTML=buntingSVG(BUNT[EQ.bunting]||BUNT.classic);
   $('sign').className='sign script sign-'+EQ.sign;
-  updateTipDot();
 }
-function preview(cat,it){
-  if(cat==='cloth')return `<div class="sw cloth-sw-${it.id}"></div>`;
-  if(cat==='bunting')return `<div class="sw bsw">${buntingSVG(BUNT[it.id])}</div>`;
-  if(cat==='sign')return `<div class="sw ssw"><div class="sign script sign-${it.id}">Alice's</div></div>`;
-  if(cat==='hat')return `<div class="sw hsw">${chibi({...CUSTOMERS[1],hw:it.id==='none'?null:it.id}).replace(/viewBox="[^"]*"/,'viewBox="4 -18 92 96"')}</div>`;
-}
-let shopTab='cloth';
-function openShop(){
-  const trophies=BOSSES.map((b,i)=>`<div class="tro ${TROPHY[i]?'won':''}" title="${b.name}">${bossHead(b)}<span>${TROPHY[i]?ICO.cup:ICO.lock}</span></div>`).join('');
-  const tabs=Object.keys(SHOP).map(k=>`<button class="tab ${k===shopTab?'on':''}" data-tab="${k}">${SHOP[k].title}</button>`).join('');
-  const items=SHOP[shopTab].items.map(it=>{
-    const key=shopTab+':'+it.id,owned=OWNED.includes(key)||(it.boss!=null&&TROPHY[it.boss]),eq=EQ[shopTab]===it.id;
-    let btn;
-    if(eq)btn=`<span class="state">Using</span>`;
-    else if(owned)btn=`<button class="sbtn use" data-use="${it.id}">Use</button>`;
-    else if(it.boss!=null)btn=`<span class="state lock">Beat ${BOSSES[it.boss].name}</span>`;
-    else btn=`<button class="sbtn buy" data-buy="${it.id}" ${TIPS<it.price?'disabled':''}>$${it.price}</button>`;
-    return `<div class="sitem ${eq?'eq':''}">${preview(shopTab,it)}<div class="sname">${it.name}</div>${btn}</div>`;
-  }).join('');
-  $('card').innerHTML=`<div class="top"><span class="script">Café shop</span></div><div class="body shopbody">
-    <div class="wallet"><b>$${TIPS}</b> in tips</div>
-    <div class="note">Earn tips by playing: 10 per star, +50 for beating a boss. Everything here is just for looks.</div>
-    <div class="trophies">${trophies}</div>
-    <div class="tabs">${tabs}</div>
-    <div class="sgrid">${items}</div>
-    <div class="lrow"><button class="btn small" id="sclose">Done</button></div></div>`;
-  $('overlay').classList.remove('hidden');
-  $('card').querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{shopTab=b.dataset.tab;openShop();});
-  $('card').querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{EQ[shopTab]=b.dataset.use;saveShop();applyLook();openShop();});
-  $('card').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=SHOP[shopTab].items.find(x=>x.id===b.dataset.buy);
-    if(TIPS<it.price)return;TIPS-=it.price;OWNED.push(shopTab+':'+it.id);EQ[shopTab]=it.id;saveShop();applyLook();openShop();});
-  $('sclose').onclick=()=>$('overlay').classList.add('hidden');
-}
-$('shop').onclick=()=>{if(G&&!G.over)openShop();};
+window.addEventListener('alice',applyLook); // something new was put up
 applyLook();
 
 function bossOf(L){return BOSSES[(Math.floor(L/5)-1)%4];}

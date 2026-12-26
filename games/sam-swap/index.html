@@ -48,6 +48,7 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 .score{display:flex;justify-content:center;gap:8px;margin:4px 0 10px}
 .score svg{width:58px}
 .pic{display:block;margin:6px auto 12px;height:168px;max-width:100%;object-fit:contain;image-rendering:pixelated}
+@media (max-height:640px){.pic{height:88px}}
 .levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:52vh;overflow-y:auto;margin-bottom:16px;padding:3px 3px 6px}
 .levels button{min-width:0;padding:6px 2px 4px;border:0;border-radius:4px;background:#e4f3f0;font-weight:700;font-size:15px;line-height:1.15}
 .levels button.now{background:var(--gold)}
@@ -62,6 +63,7 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 </head>
 <body>
 <script src="../games.js" data-game="sam-swap"></script>
+<script src="../alice.js"></script>
 <div id="app">
   <header class="controls">
     <h1>Alice Swap</h1>
@@ -495,7 +497,7 @@ function win(){
   const n=help===0?3:help===1?2:1,pic=PICTURES[lv.pic];
   if(n>(stars[level]||0)){stars[level]=n;store.set('swap_stars',stars)}
   const next=level+1;best=Math.max(best,next);store.set('swap_max',best);store.set('swap_level',next);
-  card(`<h2>It's ${pic.name}!</h2>${scoreRow(n)}<img class="pic" src="${thumb(lv.pic)}" alt="A picture of ${pic.name} made of coloured squares"><p>${pic.line}${n<3?' Finish without undo or the bigger bowl for three bows.':''}</p><button class="key go">Play level ${next}</button>`,()=>start(next));
+  card(`<h2>It's ${pic.name}!</h2>${scoreRow(n)}<img class="pic" src="${thumb(lv.pic)}" alt="A picture of ${pic.name} made of coloured squares"><p>${pic.line}${n<3?' Finish without undo or the bigger bowl for three bows.':''}</p>${window.Alice?Alice.reward(n*10):''}<button class="key go">Play level ${next}</button>`,()=>start(next));
   for(let i=0;i<44;i++){const d=document.createElement('div');d.className='bit';d.style.cssText=`left:${Math.random()*100}vw;background:${COLOURS[i%7].c};animation-duration:${1.7+Math.random()*1.5}s;animation-delay:${Math.random()*.5}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
 }
 function lose(){

@@ -21,6 +21,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏡</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
 <script src="games.js"></script>
+<script src="alice.js"></script>
 <style>
 *{box-sizing:border-box}
 /* light that only shows after dark: lamps, lanterns, stars */
@@ -244,10 +245,10 @@ const NEIGHBOURS=[
     ${R(10,178,90,42,'#fff')}${R(10,174,90,5,'#e0457b')}${many(6,i=>R(14+i*14,165,11,9,'#e9f1f0')+many(5,j=>dot(16+i*14+j%3*3.500,172-(j>2?3:0),1.700,['#e2483d','#8a5a2c','#5a5fc0','#f6c445','#3fa652','#f59ac6'][i])))}${many(9,i=>many(4,j=>(i+j)%2?R(10+i*10,180+j*10,10,10,'#e6f5ef'):''))}
     ${R(106,130,24,90,'#e0457b')}</g>${pane(110,135,16,40,'#fdf1f4')}
     ${folk('him',68,219,1.32)}${folk('her',117,219,1.32)}<g class="b kid">${line('M81 204 89 201','#8f1f2f',5)}${line('M105 204 97 201','#22345c',5)}${P('M86 193h14l-2.500 14h-9z','#e0457b')}${P('M90.500 193h5l-1 14h-3z','#fff')}${P('M86 193q0-5 5-5 0-4 4-6 0 4 2 6 3 1 3 5z','#fff5e6')}${dot(89,190.500,1.500,'#5a5fc0')}${dot(94,189,1.500,'#e2483d')}${dot(97.500,191,1.500,'#3fa652')}${line('M88 188 84 180M98 187 102 180','#9ad7bd',1.8)}${dot(87,203,2.600,WHO.him.skin)}${dot(99,203,2.600,WHO.her.skin)}</g>`)},
-  {name:'The op shop',says:['Everything in here has a past.','One careful owner. Several careless ones.','You should have seen the lamp that just left.'],
-   draw:()=>wrap(140,`<g class="b">${R(8,58,124,162,'#e0a94f')}${P('M4 60 16 44H124L136 60Z','#fff5ec')}${bricks(12,62,116,14,'#c98f38')}${R(8,78,124,26,'#5b3d7a')}</g>${sign(70,98,108,'Op Shop')}${pane(14,116,78,64,'#5b3d7a')}
-    <g class="b">${line('M20 128H86','#8b9793',2)}${[['#e2483d',28],['#3f86e0',44],['#3fa652',60]].map(([c,x])=>P(`M${x-5} 131l5-3 5 3 4 5-4 2v18h-10v-18l-4-2z`,c)).join('')}${R(72,156,16,3,'#8a5a2c')}${line('M75 159v19M85 159v19','#8a5a2c',2)}${P('M74 143h12l4 9h-20z','#f59ac6')}${R(79,152,2,5,I)}${R(18,162,28,16,'#8a5a2c')}${R(21,165,15,10,'#cfe0dc')}${dot(41,168,1.500,'#f6c445')}${dot(41,173,1.500,'#f6c445')}
-    ${R(100,112,28,108,'#5b3d7a')}${R(16,196,46,24,'#c98645')}${P('M16 196 10 188H34L39 196 44 188H68L62 196Z','#d9a066')}</g>${pane(104,118,20,44,'#e0a94f')}${T(39,212,'Free',10.500,I,plain)}`)},
+  {name:'The dry cleaner',says:['Ready Tuesday. Not this Tuesday.',"Gerald: It's gravy. It's always gravy.",'We found your other glove. And eleven others.'],
+   draw:()=>wrap(140,`<g class="b">${R(8,58,124,162,'#cfe0dc')}${P('M4 58V46H50V36H90V46H136V58Z','#fff')}${bricks(12,62,116,14,'#b3ccc6')}${R(8,78,124,26,'#c8322b')}</g>${sign(70,98,112,'Dry Cleaner')}${pane(14,114,78,66,'#c8322b')}
+    <g class="b">${line('M18 126H88','#8b9793',2)}${[['#8f1f2f',29],['#fff',46],['#22345c',63],['#5b3d7a',79]].map(([c,x],i)=>line(`M${x} 126v4`,'#5d6a66',1.4)+P(`M${x-7} 134l7-4 7 4 1 ${[32,28,34,30][i]}h-16z`,c)+P(`M${x-8} 133l8-4 8 4 1 38h-18z`,'#fff','opacity=".35"')).join('')}
+    ${R(100,112,28,108,'#c8322b')}${R(14,182,78,38,'#fff')}${many(6,i=>dot(22+i*12.400,201,4,['#c8322b','#9ad7bd'][i%2]))}</g>${pane(104,118,20,44,'#fff')}${T(114,143,'Tues',8,I,plain)}${folk('gerald',52,219,1.1)}`)},
 ];
 const SKI={name:'Ski shop, closed',says:['Closed. It was all downhill from here.','Gerald: I only ever went in for socks.','End of season. All of them.'],
   draw:()=>wrap(140,`<g class="b">${R(8,62,124,158,'#8fb1c9')}${P('M4 64 38 34 58 50 84 24 136 64Z','#fff')}${R(8,72,124,26,'#27496d')}${many(9,i=>P(`M${10+i*13.500} 64h8l-4 ${7+(i*5)%6}z`,'#fff'))}</g>${sign(70,92,100,'Ski Shop')}
@@ -256,6 +257,17 @@ const BAKERY={name:'Baker Bleu',says:['Sam: I only came in for a bagel.','Sam: T
   draw:()=>wrap(140,`<g class="b">${R(6,66,128,154,'#eef2f4')}${R(2,58,136,10,'#fff')}${R(6,74,128,28,'#2456a6')}</g>${sign(70,95,116,'Baker Bleu')}${pane(14,112,76,60,'#2456a6')}
     <g class="b">${P('M40 58Q70 36 100 58Z','#fff')}${line('M70 54V42M70 50l-6-5M70 50l6-5M70 54l-6-5M70 54l6-5','#c98645',2)}${R(14,174,76,46,'#dfe7ec')}${many(4,i=>R(18+i*18,179,14,36,'#eef2f4'))}${many(5,i=>line(`M${22+i*4} 162l6-16`,'#c98645',4))}${P('M18 158h26l-4 13h-18z','#a0662f')}<path d="M16 142H88" stroke="#b9793f" stroke-width="3"/>${many(4,i=>`<ellipse cx="${25+i*18}" cy="136" rx="8" ry="5" fill="#c98645"/>`)}${R(98,112,28,108,'#2456a6')}${dot(120,170,2,'#f6c445')}</g>${R(103,118,18,40,'var(--glass)')}<path class="b" d="M50 200 38 152M74 200 86 152" stroke="#fff" stroke-width="8" stroke-linecap="round"/>${folk('sam',62,219,1.3)}
     <g class="b" transform="translate(-15.500 -109) scale(1.250)"><circle cx="62" cy="194" r="22" fill="#a9652f"/><circle cx="62" cy="194" r="18" fill="#d39a58"/><path d="M50 186q12-8 24 0M48 195q14-8 28 0M51 204q11-7 22 0" stroke="#fbe6c2" stroke-width="2.500" fill="none" stroke-linecap="round"/><circle cx="43" cy="208" r="5" fill="#ffdcc6"/><circle cx="81" cy="208" r="5" fill="#ffdcc6"/></g>`)};
+// The op shop: some of what Alice can wear, in the window. Its door opens the shop in alice.js, not another page.
+const inWindow=(key,x,y,w,h)=>Alice.thing(key).replace('<svg ',()=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
+const OPSHOP=()=>wrap(340,`<g class="b">${P('M12 50 30 32H112L128 10H212L228 32H310L328 50Z','#fff5ec')}${dot(170,30,9,'#5b3d7a')}${R(14,48,312,172,'#e0a94f')}${bricks(18,50,304,16,'#c98f38')}${R(14,68,312,32,'#5b3d7a')}</g>${sign(170,92,250,"Alice's Op Shop")}
+    ${pane(24,132,116,66,'#5b3d7a')}${pane(200,132,116,66,'#5b3d7a')}<g class="b">
+    ${line('M28 141H136','#8b9793',2.5)}${['berry','raincoat','gingham','overalls'].map((k,i)=>line(`M${43+i*26} 141v6`,'#5d6a66',1.6)+inWindow('outfit:'+k,25+i*26,144,36,30)).join('')}${R(27,192,110,4,'#c98645')}${inWindow('feet:wellies',28,176,34,17)}${inWindow('feet:skates',60,176,34,17)}${inWindow('hand:coffee',92,171,24,22)}
+    ${R(203,164,110,3,'#c98645')}${R(203,192,110,4,'#c98645')}${inWindow('head:sunhat',200,135,40,32)}${inWindow('head:beanie',238,135,40,32)}${inWindow('head:papercrown',275,135,40,32)}${inWindow('friend:cat',206,168,28,26)}${inWindow('hand:lilies',243,167,30,28)}${inWindow('hand:lemon',280,171,26,24)}
+    ${R(148,128,44,92,'#5b3d7a')}${R(24,202,116,16,'#4a3065')}${R(200,202,116,16,'#4a3065')}${dot(187,186,2.200,'#f6c445')}</g>${R(155,142,30,38,'var(--glass)')}<g class="b">${R(158,152,24,12,'#fff','rx="1.500"')}</g>${T(170,161,'Open',8.500,'#5b3d7a',plain)}
+    <g class="b">${P('M4 126 18 100H322L336 126Z','#5b3d7a')}${many(8,i=>P(`M${24.750+i*41.500} 126 ${37+i*38} 100h19L${45.500+i*41.500} 126Z`,'#fff5ec'))}${many(16,i=>P(`M${4+i*20.750} 126h20.750q0 9-10.375 9t-10.375-9z`,i%2?'#fff5ec':'#5b3d7a'))}</g>${board(134,'Pay with','coins','#26332f','#fff')}`);
+const shopBlock=()=>`<li class="block rest"><a href="#shop" data-alice-shop aria-label="The op shop. Dress Alice up with coins from any game"><div class="front">${OPSHOP()}</div><div class="info"><span data-purse>${esc(Alice.purseLine())}</span><b>Go in</b></div></a></li>`;
+// Alice outside the last game, in whatever she has on
+const aliceHere=()=>window.Alice?`<g class="b" transform="translate(224 226) scale(.55)"><g data-alice="g">${Alice.figure(Alice.worn())}</g></g>`:folk('alice',222,226,1.65);
 // Conversations: always showing, tap for the next line. `left` is whoever stands on the left.
 const CHATS=[
   {name:'Mary and Isla at the Mt Erica',left:'Mary',says:["Mary: Let's go to Europe.",'Isla: Do you like my Gore-Tex?','Mary: Picture this, but in Lisbon.',"Isla: It's not even raining. That's how good it is.","Mary: I've found flights. Don't look at the price.","Isla: I'm wearing the Gore-Tex on the plane."],
@@ -319,7 +331,7 @@ const ROOFS=['M196 220V46h30l12-13 12 13h18V30h9v16h20l14-15 14 15h15v174z','M19
 const back=i=>`<svg class="back" viewBox="0 0 340 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="${ROOFS[i%3]}" fill="var(--on-sky)" opacity=".08"/></svg>`;
 const bird=(x,y)=>`<g class="b">${P(`M${x-6} ${y-1}q1-7 7-7 1-4 4-3l3 2-3 1q0 6-6 7z`,'#26282d')}${P(`M${x-2} ${+y-4}q4-1 4 2l-5 1z`,'#fff')}</g>`;
 // festoon lights over every second shop, magpies on the wire over the others. Alice waits outside the last game she opened.
-const dress=(i,here)=>`<svg class="dress" viewBox="0 0 340 226" style="aspect-ratio:340/226;margin-bottom:calc(-100%*6/340)" aria-hidden="true">${i%2?line('M190 30Q262 46 340 24',I,1.2,'opacity=".7"')+[[226,35.500],[312,31],[326,28.500]].map(b=>bird(...b)).join(''):strung(190,34,340,30,10,9,bulb)}${lamp(201)}${here?folk('alice',222,226,1.65):''}</svg>`;
+const dress=(i,here)=>`<svg class="dress" viewBox="0 0 340 226" style="aspect-ratio:340/226;margin-bottom:calc(-100%*6/340)" aria-hidden="true">${i%2?line('M190 30Q262 46 340 24',I,1.2,'opacity=".7"')+[[226,35.500],[312,31],[326,28.500]].map(b=>bird(...b)).join(''):strung(190,34,340,30,10,9,bulb)}${lamp(201)}${here?aliceHere():''}</svg>`;
 
 /* ---------- page ---------- */
 const $=id=>document.getElementById(id);
@@ -331,7 +343,7 @@ const bubble=(s,cls='')=>`<span class="tell ${cls}">${esc(s)}</span>`;
 const side=(n,line)=>line.startsWith(n.left)?'':'r';
 const spot=n=>{const line=n.left&&n.says[0];spots.push({...n,next:line?1:0});return `<button class="front ${line?'chat':''}" data-spot="${spots.length-1}" aria-label="${esc(n.name+(line?'. '+line:''))}">${n.draw?n.draw():BUILDING.cottage(n.paint?{paint:n.paint,door:n.door,has:n.has}:{})}${line?bubble(line,side(n,line)):''}</button>`};
 // On a wide screen the last row can fall short. The gardens fill it, so there's never a bare patch of path.
-const gap=()=>{const c=Math.max(1,Math.floor($('blocks').getBoundingClientRect().width/350)),n=GAMES.length;return n<c?0:(c-n%c)%c};
+const gap=()=>{const c=Math.max(1,Math.floor($('blocks').getBoundingClientRect().width/350)),n=GAMES.length+(window.Alice?1:0);return n<c?0:(c-n%c)%c};
 const gardens=n=>{const w=340*n;return `<li class="block rest" style="grid-column:span ${n}"><div class="front">${wrap(w,`${R(0,0,w,220,'var(--sky2)')}<path d="${many(n*6,i=>`M${i*62-20} 190q30-${40+i*23%34} 66 0z`)}" fill="var(--on-sky)" opacity=".08"/>${R(0,184,w,36,'var(--grass)')}<g class="b">${many(n*2,i=>`<g transform="translate(${64+i*176} 192) scale(${1.15+i%3*.14})">${P('M-5 0 -3-60H3L5 0Z','#8a5a2c')}${dot(-17,-72,25,'#4f9a5b')}${dot(18,-76,27,'#5dab68')}${dot(0,-99,26,'#6bb974')}${dot(-22,-82,6,'#6bb974')}${dot(24,-66,7,'#4f9a5b')}</g>`)}
     ${many(n,i=>{const x=152+i*340;return line(`M${x-34} 190h68M${x-34} 183h68M${x-36} 199h72`,'#a0662f',4)+line(`M${x-26} 181v34M${x+26} 181v34`,I,2.500)+blooms(x-88,212,7,7,['#f59ac6','#fff','#f6c445'])+blooms(x+60,214,8,7,['#e2483d','#fff'])})}</g>`)}</div><div class="info"><span>Tap anyone you meet. They all have something to say.</span></div></li>`};
 let gapNow;
@@ -339,7 +351,7 @@ function draw(){
   spots.length=0;gapNow=gap();const here=lastGame();
   $('blocks').innerHTML=GAMES.map((game,i)=>{
     const n=game.levelKey&&levelOf(game),house=(BUILDING[game.building]||BUILDING.cottage)(game),next=NEIGHBOURS[i]||HOMES[i%HOMES.length];
-    return `<li class="block">${back(i)}<a data-game="${game.slug}" href="${game.slug}/${location.search}" aria-label="${esc(game.name+'. '+game.blurb+(n?' Continue level '+n:''))}"><div class="front">${house}</div><div class="info"><span>${esc(game.blurb)}</span><b>${n?'Play level '+n:'Play'}</b></div></a>${spot(next)}${dress(i,game.slug===here)}</li>`}).join('')+(gapNow?gardens(gapNow):'');
+    return `<li class="block">${back(i)}<a data-game="${game.slug}" href="${game.slug}/${location.search}" aria-label="${esc(game.name+'. '+game.blurb+(n?' Continue level '+n:''))}"><div class="front">${house}</div><div class="info"><span>${esc(game.blurb)}</span><b>${n?'Play level '+n:'Play'}</b></div></a>${spot(next)}${dress(i,game.slug===here)}</li>${!i&&window.Alice?shopBlock():''}`}).join('')+(gapNow?gardens(gapNow):'');
   $('corner').innerHTML=[spot(BAKERY)+spot(SKI),...CHATS.map(spot)].map(h=>`<div>${h}</div>`).join('');
   $('row').innerHTML=HOMES.map(spot).join('');$('park').innerHTML=spot(PARK);
 }

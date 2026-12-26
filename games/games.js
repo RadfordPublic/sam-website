@@ -6,6 +6,8 @@
         (`building` can name a special one drawn in games/index.html.)
      3. Make this the first thing inside the game's <body>:
           <script src="../games.js" data-game="<slug>"></script>
+          <script src="../alice.js"></script>
+        (alice.js is Alice's purse and the op shop. The top of that file says how to pay out coins.)
         Put its buttons in <header class="controls"> and they sit in the top bar,
         which leaves the whole phone screen for the game.
 

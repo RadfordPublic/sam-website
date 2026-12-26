@@ -75,6 +75,7 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 </head>
 <body>
 <script src="../games.js" data-game="bus-stop"></script>
+<script src="../alice.js"></script>
 <div id="app">
   <header class="controls">
     <h1>Alice's Bus Stop</h1>
@@ -492,7 +493,7 @@ function win(){
   const n=help===0?3:help===1?2:1;
   if(n>(stars[level]||0)){stars[level]=n;store.set('bus2_stars',stars)}
   const next=level+1;best=Math.max(best,next);store.set('bus2_max',best);store.set('bus2_level',next);
-  card(`<h2>${lv.p.rush?'Rush hour beaten!':'Everyone aboard!'}</h2>${starRow(n)}${trio()}<p>${lv.total*ABREAST} people on ${lv.buses.length} buses. ${n===3?'Smooth service!':'Finish without undo or the extra bay for three stars.'}</p><button class="key go">Level ${next}</button>`,()=>start(next));
+  card(`<h2>${lv.p.rush?'Rush hour beaten!':'Everyone aboard!'}</h2>${starRow(n)}${trio()}<p>${lv.total*ABREAST} people on ${lv.buses.length} buses. ${n===3?'Smooth service!':'Finish without undo or the extra bay for three stars.'}</p>${window.Alice?Alice.reward(n*10+(lv.p.rush?20:0)):''}<button class="key go">Level ${next}</button>`,()=>start(next));
   for(let i=0;i<44;i++){const d=document.createElement('div');d.className='bit';d.style.cssText=`left:${Math.random()*100}vw;background:${COLOURS[i%7].c};animation-duration:${1.7+Math.random()*1.5}s;animation-delay:${Math.random()*.5}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
 }
 function lose(){
