@@ -98,6 +98,8 @@ footer{text-align:center;color:#fff;font-size:14px;line-height:1.2;font-weight:6
 @keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
 [hidden]{display:none!important}
 @media (max-height:780px){#result{padding:5px 10px 8px}#result .btns{margin-top:8px}#result .btns button{height:44px}#result .tally{margin-top:5px}#result:not([hidden])+footer{padding-top:0;visibility:hidden;height:6px}}
+#result .al-pay{margin:0;padding:2px 8px 2px 4px}#result .al-pay>span:first-child{width:54px;height:54px}
+@media (max-height:700px){#result .al-pay~.tally{display:none}#result .al-pay>span:first-child{width:46px;height:46px}}
 @media (max-height:650px){#paper{padding-top:5px}#sub{padding-top:1px}#board{--t:min(5.9dvh,calc((min(100vw,480px) - 48px) / var(--n)));margin:3px 0 5px}.counter{padding-top:8px}#kb{gap:6px}footer{padding:7px 0 4px}}
 @media (max-height:540px){#news{display:none}#paper{margin-top:0}.awning{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bit{display:none}}
@@ -105,6 +107,7 @@ footer{text-align:center;color:#fff;font-size:14px;line-height:1.2;font-weight:6
 </head>
 <body>
 <script src="../games.js" data-game="just-between-us"></script>
+<script src="../alice.js"></script>
 <header class="controls">
   <h1>Just between us</h1>
   <button id="prev" aria-label="Previous word">&#8249;</button>
@@ -174,7 +177,7 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const RANK = { miss: 1, near: 2, hit: 3 };
 
-let S, revealRow = -1, popNext = false, shakeNext = false, danceRow = -1, waiting = false, timer;
+let S, revealRow = -1, popNext = false, shakeNext = false, danceRow = -1, waiting = false, timer, justPaid = "";
 
 function puzzle(i) {
   const raw = String(LIST[i].word).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ");
@@ -332,6 +335,7 @@ function renderBottom(P, G) {
   res.replaceChildren(el("h2", "", head));
   if (!G.won) res.append(ans); // a win is already up there in green
   if (w.note) res.append(el("p", "", String(w.note)));
+  if (justPaid) res.insertAdjacentHTML("beforeend", justPaid);
   const btns = el("div", "btns");
   if (LIST.length > 1) { const nx = el("button", "", "Next word"); nx.onclick = () => go(S.cur + 1); btns.append(nx); }
   if (S.cur !== todayIndex()) { const td = el("button", "alt", "Today's word"); td.onclick = () => go(todayIndex()); btns.append(td); }
@@ -346,8 +350,13 @@ function render() {
   renderHeader(P); renderPaper(P, G); renderBoard(P, G); renderKb(P, G); renderBottom(P, G);
 }
 
+/* Coins for solved words. `due` is saved with the word, so they come even if she leaves before the squares finish turning. */
+function payUp() {
+  justPaid = "";
+  if (window.Alice) for (const g of Object.values(S.games)) if (g.due) { delete g.due; save(); justPaid = Alice.reward(Alice.wordPay(g.g.length)); }
+}
 function go(i) {
-  clearTimeout(timer); waiting = false;
+  clearTimeout(timer); waiting = false; payUp(); justPaid = "";
   S.cur = ((i % LIST.length) + LIST.length) % LIST.length;
   S.typing = [];
   render();
@@ -365,14 +374,14 @@ function press(key) {
     const guess = S.typing.join("");
     G.g.push(guess); S.typing = []; revealRow = G.g.length - 1;
     const won = guess === P.letters.join("");
-    if (won || G.g.length >= MAX) { G.done = true; G.won = won; }
+    if (won || G.g.length >= MAX) { G.done = true; G.won = won; if (won) G.due = true; }
     save();
     if (G.done) {
       waiting = true; render();
       const delay = reduce ? 300 : Math.min(110, 800 / n) * n + 550;
       timer = setTimeout(() => {
         if (won && !reduce) danceRow = G.g.length - 1;
-        waiting = false; render();
+        waiting = false; payUp(); render();
         if (won) confetti();
       }, delay);
     } else render();
@@ -401,6 +410,7 @@ function start(d) {
   $("foot").textContent = CONFIG.to && CONFIG.from ? `Made for ${CONFIG.to} by ${CONFIG.from}` : "";
   if (d && d.games && typeof d.cur === "number") S = { games: d.games, cur: d.cur, typing: Array.isArray(d.typing) ? d.typing : [] };
   else S = { ...load(), cur: 0, typing: [] };
+  payUp(); justPaid = "";
   if (LIST.length) S.cur = (d && typeof d.cur === "number" && d.cur < LIST.length) ? d.cur : todayIndex();
   render();
 }
