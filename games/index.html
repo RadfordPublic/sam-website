@@ -143,6 +143,17 @@ const BUILDING={
     ${R(33,191,94,14,'#fff')}${[['#f7c92f',42],['#e2483d',57],['#8250c8',72],['#f58a2c',96],['#3f86e0',118]].map(([c,x])=>P(`M${x-3.500} 185h7l3 3.500-6.500 6.500-6.500-6.500z`,c)+P(`M${x-3.500} 185h7l-3.500 3.500z`,'#fff','opacity=".5"')).join('')}
     ${P('M2 122 12 98H188L198 122Z','#54407a')}${many(5,i=>P(`M${20.500+i*37} 122 ${27.500+i*33.500} 98h16.500L${39+i*37} 122Z`,'#f6c445'))}${R(2,121,196,20,'#3a2a57')}${lace(4,142,192)}${R(5,141,4,79,'#fff')}${R(191,141,4,79,'#fff')}
     ${P('M136 220 146 184H178L188 220Z','#fff')}<path d="M136 220 146 184H178L188 220" stroke="${I}" stroke-width="2" fill="none"/></g>${T(162,198,'All you',9,I,plain)}${T(162,209,'can eat',9,I,plain)}${sign(100,137,176,g.name)}`),
+  // the noodle bar: a big bowl of Sams on the roof, and coloured squares in the window
+  noodles:g=>wrap(200,`<g class="b">${R(14,62,172,158,'#a9dcd3')}${R(8,54,184,10,'#fff5ec')}
+    ${[['#f58a2c',64],['#8250c8',100],['#f7c92f',136]].map(([c,x])=>`<g transform="translate(${x} 22) scale(1.250)"><path d="M-10 4Q-13-8 0-9T10 4Z" fill="#b0481c"/><circle r="9.500" fill="#ffdcc6"/><path d="M-3 4.500q3 2.500 6 0" stroke="${I}" stroke-width="1.200" fill="none" stroke-linecap="round"/><circle cx="-3.700" cy="-1" r="1.200" fill="${I}"/><circle cx="3.700" cy="-1" r="1.200" fill="${I}"/><g fill="none" stroke="#5b2a16" stroke-width="1.400"><circle cx="-3.700" cy="-1" r="3"/><circle cx="3.700" cy="-1" r="3"/></g>${P('M-10-4-11.500-15-6-10.500 0-17 6-10.500 11.500-15 10-4Q0-7.500-10-4Z',c)}</g>`).join('')}
+    ${P('M36 30H164Q160 56 128 56H72Q40 56 36 30Z','#1c7a7c')}${R(31,26,138,7,'#fff5ec','rx="3.500"')}${many(8,i=>R(39+i*16,28,9,3,'#e2483d','rx="1.500"'))}
+    ${many(2,i=>R(30+i*112,70,28,24,'#fff5ec'))}${R(84,70,32,24,'#fff5ec')}</g>
+    ${many(2,i=>R(34+i*112,74,20,20,'var(--glass)'))}${R(88,74,24,20,'var(--glass)')}
+    <g class="b">${R(26,136,148,84,'#1c7a7c')}</g>${pane(32,144,58,62,'#0f5557')}${pane(110,144,58,48,'#0f5557')}
+    <g class="b">${R(94,144,12,76,'#0f5557')}${many(4,r=>many(4,c=>R(39+c*11.500,152+r*11.500,10,10,['#e2483d','#f7c92f','#3f86e0','#3fa652','#f59ac6','#f58a2c'][(c*2+r*3)%6],'rx="2"')))}
+    <path d="M116 176h46" stroke="#fff" stroke-width="4"/>${P('M122 160h34q-2 14-12 14h-10q-10 0-12-14z','#e2483d')}<path d="M128 158q3-8 7 0 3-8 7 0 3-8 7 0" stroke="#f7c92f" stroke-width="3" fill="none"/>
+    ${P('M2 122 12 98H188L198 122Z','#fff')}${many(5,i=>P(`M${20.500+i*37} 122 ${27.500+i*33.500} 98h16.500L${39+i*37} 122Z`,'#e2483d'))}${R(2,121,196,20,'#0f5557')}${lace(4,142,192)}${R(5,141,4,79,'#fff')}${R(191,141,4,79,'#fff')}
+    ${P('M134 220 144 186H180L190 220Z','#fff')}<path d="M134 220 144 186H180L190 220" stroke="${I}" stroke-width="2" fill="none"/></g>${T(162,200,'Budge',9,I,plain)}${T(162,211,'up!',9,I,plain)}${sign(100,137,176,g.name)}`),
   // the default for new games: a worker's cottage with a picket fence
   cottage:g=>{const c=g.paint||'#7fb6b0';return wrap(200,`<g class="b">${R(140,34,20,40,'#b04a32')}${R(137,32,26,6,'#f0e4d2')}${P('M8 104 46 54H154L192 104Z','#8d9a9c')}<path d="${many(9,i=>`M${46+i*13.500} 54 ${8+i*23} 104`)}" stroke="#7b888a" stroke-width="1.500"/>
     ${R(18,104,164,116,c)}${many(7,i=>R(18,118+i*15,164,1.500,'#0002'))}${R(84,136,32,84,'#fff')}${R(88,140,24,80,g.door||'#b04a32')}</g>${pane(36,140,34,44)}${pane(130,140,34,44)}<path d="M53 140v44M36 162h34M147 140v44M130 162h34" stroke="#fff" stroke-width="2.500"/>

@@ -43,6 +43,14 @@ window.GAMES = [
     levelKey: "sams_level",
     icon: '<path d="M4 18 3 7l5 4 4-7 4 7 5-4-1 11zM4 21h16"/>',
   },
+  {
+    slug: "sam-swap",
+    name: "Sam Swap",
+    blurb: "Everyone is on the wrong square. Swap them round with the bowl.",
+    building: "noodles",
+    levelKey: "swap_level",
+    icon: '<path d="M3 12h18a9 9 0 0 1-18 0zM8 21h8M7 8V4M12 8V3M17 8V4"/>',
+  },
 ];
 
 /* The light follows the clock. Add ?time=morning, day, evening or night to an address to preview one. */
