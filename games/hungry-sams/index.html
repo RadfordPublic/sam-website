@@ -9,7 +9,10 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden}
-body{height:100dvh;background:linear-gradient(var(--sky),var(--sky2));color:var(--ink);font-family:Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+/* the jeweller's: lilac brick, deep purple joinery, gold, and velvet under the gems */
+:root{--wall:#b9a3dc;--joinery:#54407a;--deep:#3a2a57;--velvet:#46316c}
+[data-time=evening]{--wall:#ae90c0}[data-time=night]{--wall:#675f8a}
+body{height:100dvh;background:var(--wall);color:var(--ink);font-family:Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #e0662f;outline-offset:2px}
 svg{display:block}
@@ -24,31 +27,38 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 #scene button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .say{position:fixed;z-index:60;padding:3px 10px;background:#fff;border-radius:10px 10px 10px 2px;font-weight:600;font-size:15px;white-space:nowrap;pointer-events:none;animation:say 1.3s both}
 @keyframes say{0%{opacity:0;transform:translate(-50%,6px)}15%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
-/* cards */
-.overlay{position:fixed;inset:44px 0 0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,32,26,.6)}
+/* cards: the shopfront again. Awning, sign, lace, and something in the window */
+.overlay{position:fixed;inset:44px 0 0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(24,14,46,.66)}
 .overlay[hidden]{display:none}
-.card{width:100%;max-width:350px;max-height:100%;overflow-y:auto;padding:16px 20px 24px;background:#fff;border-radius:14px;text-align:center}
-.card h2{margin:0 0 6px;font:400 28px/1.25 Shrikhand,serif}
-.card p{margin:0 0 16px;font-size:16px;line-height:1.4}
-.card ul{margin:0 0 18px;padding-left:20px;text-align:left;font-size:16px;line-height:1.4}
+.card{width:100%;max-width:350px;max-height:100%;overflow:hidden auto;padding-bottom:20px;background:#fff;border-radius:10px 10px 14px 14px;text-align:center}
+.card::before{content:"";display:block;height:20px;background:repeating-linear-gradient(90deg,var(--joinery) 0,var(--joinery) 9.091%,var(--gold) 9.091%,var(--gold) 18.182%)}
+.card h2{position:relative;z-index:1;margin:0;padding:7px 16px 9px;background:var(--deep);color:#fff;font:400 28px/1.2 Shrikhand,serif}
+.card h2::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M0 0q5 11 10 0M5 5.5v3.500M0 .9h10' fill='none' stroke='%23fff' stroke-width='1.800'/%3E%3C/svg%3E") 50% 0 repeat-x}
+.card p{margin:0 20px 16px;font-size:16px;line-height:1.4}
+.card ul{margin:0 20px 18px;padding-left:20px;text-align:left;font-size:16px;line-height:1.4}
 .card li+li{margin-top:5px}
-.trio{display:flex;justify-content:center;gap:6px;margin:2px 0 10px}
-.trio svg{height:92px;width:auto;animation:hop .5s ease-in-out infinite alternate}
+.card>.go{position:sticky;bottom:12px;width:calc(100% - 40px);box-shadow:0 0 0 12px #fff}
+.case{margin-bottom:14px;padding:20px 12px 0;background:var(--glass);border-bottom:7px solid var(--joinery)}
+.case.velvet{padding:18px 12px 14px;background:var(--velvet);color:#fff}
+.trio{display:flex;justify-content:center;gap:6px}
+.trio svg{height:min(92px,14vh);width:auto;animation:hop .5s ease-in-out infinite alternate}
 .trio svg:nth-child(2){animation-delay:.17s}.trio svg:nth-child(3){animation-delay:.34s}
 @keyframes hop{to{transform:translateY(-7px)}}
-.row .key:not(.go){background:#e6ece9}
+.row .key:not(.go){background:#ebe4f7}
 .go{background:var(--tram);color:#fff;font-size:20px;height:52px;padding:0 26px}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .row .key{height:52px}
-.stars{font-size:42px;line-height:1.1;color:#dfe3ea}
-.stars b{color:#f0ac00}
-.pic{display:block;margin:6px auto 12px;height:168px;max-width:100%;object-fit:contain;image-rendering:pixelated}
-.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:52vh;overflow-y:auto;margin-bottom:16px;padding:3px 3px 6px}
-.levels button{min-width:0;padding:6px 2px 4px;border:0;border-radius:9px;background:#e6ece9;font-weight:700;font-size:15px;line-height:1.15}
-.levels button.now{background:var(--gold)}
-.levels img,.levels i{display:flex;align-items:center;justify-content:center;width:100%;height:46px;margin-bottom:3px;object-fit:contain;image-rendering:pixelated;font:400 28px Shrikhand,serif;color:#9aa8a3}
-.levels small{display:block;font-size:11px;letter-spacing:1px;color:#8f6200}
-.bit{position:fixed;top:-14px;z-index:101;width:11px;height:11px;border-radius:3px;pointer-events:none;animation:fall linear forwards}
+.stars{font-size:42px;line-height:1.1;color:#9683c0}
+.stars b{color:var(--gold)}
+.pic{display:block;margin:8px auto 0;height:min(176px,27vh);max-width:100%;object-fit:contain;image-rendering:pixelated}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:52vh;overflow-y:auto}
+.levels button{min-width:0;padding:6px 2px 4px;border:0;border-radius:9px;background:#5a4485;color:#fff;font-weight:700;font-size:15px;line-height:1.15}
+.levels button.now{background:var(--gold);color:var(--ink)}
+.levels button:focus-visible{outline-color:#fff;outline-offset:-3px}
+.levels img,.levels i{display:flex;align-items:center;justify-content:center;width:100%;height:46px;margin-bottom:3px;object-fit:contain;image-rendering:pixelated;font:400 28px Shrikhand,serif;color:#c3b2e6}
+.levels small{display:block;font-size:11px;letter-spacing:1px;color:var(--gold)}
+.levels .now small,.levels .now i{color:var(--ink)}
+.bit{position:fixed;top:-14px;z-index:101;width:12px;height:12px;clip-path:polygon(25% 0,75% 0,100% 40%,50% 100%,0 40%);pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
 @media (prefers-reduced-motion:reduce){.trio svg{animation:none}.bit{display:none}}
 </style>
@@ -236,15 +246,16 @@ function tryLevel(L,seed){
 
 /* ---------- drawing ---------- */
 const INK='#1f2f2b';
+// `d` is the colour deep inside the stone.
 // Every colour has its own cut of gem, and the same shape is printed on the crown of the Sam who eats it.
 const COLOURS=[
-  {n:'red',c:'#e2483d',cut:[-.42,-1,.42,-1,1,-.42,1,.42,.42,1,-.42,1,-1,.42,-1,-.42]},
-  {n:'blue',c:'#3f86e0',cut:Array.from({length:16},(_,i)=>[Math.cos(i*Math.PI/8),Math.sin(i*Math.PI/8)]).flat()},
-  {n:'yellow',c:'#f7c92f',cut:[-.16,-1.12,.16,-1.12,1.12,-.16,1.12,.16,.16,1.12,-.16,1.12,-1.12,.16,-1.12,-.16]},
-  {n:'green',c:'#3fa652',cut:[0,-1.08,.98,-.54,.98,.54,0,1.08,-.98,.54,-.98,-.54]},
-  {n:'purple',c:'#8250c8',cut:[-.62,-.92,.62,-.92,1.08,-.3,0,1.08,-1.08,-.3]},
-  {n:'orange',c:'#f58a2c',cut:[-.8,-.95,.8,-.95,.95,-.8,.95,.8,.8,.95,-.8,.95,-.95,.8,-.95,-.8]},
-  {n:'pink',c:'#f59ac6',cut:[0,-.62,.4,-.98,.86,-.86,1.060,-.36,.84,.2,0,1.060,-.84,.2,-1.060,-.36,-.86,-.86,-.4,-.98]}];
+  {n:'red',c:'#e2483d',d:'#6a0a1c',cut:[-.42,-1,.42,-1,1,-.42,1,.42,.42,1,-.42,1,-1,.42,-1,-.42]},
+  {n:'blue',c:'#3f86e0',d:'#154a9e',cut:Array.from({length:16},(_,i)=>[Math.cos(i*Math.PI/8),Math.sin(i*Math.PI/8)]).flat()},
+  {n:'yellow',c:'#f7c92f',d:'#a86200',cut:[-.16,-1.12,.16,-1.12,1.12,-.16,1.12,.16,.16,1.12,-.16,1.12,-1.12,.16,-1.12,-.16]},
+  {n:'green',c:'#3fa652',d:'#0b7040',cut:[0,-1.08,.98,-.54,.98,.54,0,1.08,-.98,.54,-.98,-.54]},
+  {n:'purple',c:'#8250c8',d:'#33126b',cut:[-.62,-.92,.62,-.92,1.08,-.3,0,1.08,-1.08,-.3]},
+  {n:'orange',c:'#f58a2c',d:'#8f3203',cut:[-.8,-.95,.8,-.95,.95,-.8,.95,.8,.8,.95,-.8,.95,-.95,.8,-.95,-.8]},
+  {n:'pink',c:'#f59ac6',d:'#982c69',cut:[0,-.62,.4,-.98,.86,-.86,1.060,-.36,.84,.2,0,1.060,-.84,.2,-1.060,-.36,-.86,-.86,-.4,-.98]}];
 const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
 const pointsOf=(cut,x,y,k)=>cut.map((v,i)=>(v*k+(i%2?y:x)).toFixed(1)).join(' ');
 
@@ -279,19 +290,23 @@ const FACES=COLOURS.map((_,c)=>Object.fromEntries(MOODS.map(m=>[m,picture(samSVG
 const SECRET=picture(samSVG(-1,'flat'));
 
 function outline(g,cut,x,y,k){g.beginPath();for(let i=0;i<cut.length;i+=2)g[i?'lineTo':'moveTo'](x+cut[i]*k,y+cut[i+1]*k);g.closePath()}
-// One cut gem, lit from the top left.
-function drawGem(g,c,x,y,k){
-  const {cut,c:col}=COLOURS[c],n=cut.length,q=.56;
-  outline(g,cut,x,y+k*.1,k*1.08);g.fillStyle=mix(col,'#140c20',.62);g.fill();
+// One cut gem in flat facets, lit from the top left. A buried one has no light in it.
+function drawGem(g,c,x,y,k,dull){
+  const {cut,c:col,d}=COLOURS[c],n=cut.length,q=.55,at=(i,f)=>[x+cut[i%n]*k*f,y+cut[(i+1)%n]*k*f];
+  const tone=dull?[mix(d,col,.5),mix(d,col,.34),mix(d,col,.2),d]:[mix(col,'#ffffff',.55),mix(col,'#ffffff',.18),mix(col,d,.28),mix(col,d,.66)];
+  outline(g,cut,x,y+k*.06,k*1.1);g.fillStyle=mix(d,'#140c20',dull?.55:.4);g.fill();
   for(let i=0;i<n;i+=2){
-    const x1=cut[i],y1=cut[i+1],x2=cut[(i+2)%n],y2=cut[(i+3)%n],m=Math.hypot(x1+x2,y1+y2)||1,lit=-((x1+x2)*.45+(y1+y2)*.89)/m;
-    g.beginPath();g.moveTo(x+x1*k,y+y1*k);g.lineTo(x+x2*k,y+y2*k);g.lineTo(x+x2*k*q,y+y2*k*q);g.lineTo(x+x1*k*q,y+y1*k*q);g.closePath();
-    g.fillStyle=g.strokeStyle=lit>0?mix(col,'#ffffff',lit*.5):mix(col,'#140c20',-lit*.42);g.fill();g.lineWidth=k*.05;g.stroke();
+    const mx=cut[i]+cut[(i+2)%n],my=cut[i+1]+cut[(i+3)%n],lit=-(mx*.5+my*.87)/Math.hypot(mx,my);
+    g.beginPath();g.moveTo(...at(i,1));g.lineTo(...at(i+2,1));g.lineTo(...at(i+2,q));g.lineTo(...at(i,q));g.closePath();
+    g.fillStyle=g.strokeStyle=tone[lit>.6?0:lit>0?1:lit>-.6?2:3];g.fill();g.lineWidth=k*.04;g.stroke();
   }
-  outline(g,cut,x,y,k*q);g.fillStyle=mix(col,'#ffffff',.16);g.fill();
-  g.beginPath();g.ellipse(x-k*.22,y-k*.28,k*.2,k*.11,-.6,0,7);g.fillStyle='rgba(255,255,255,.75)';g.fill();
+  // the flat top, with the light falling across half of it
+  outline(g,cut,x,y,k*q);g.fillStyle=dull?mix(d,col,.42):col;g.fill();
+  if(dull)return;
+  g.save();g.clip();g.beginPath();g.moveTo(x-k,y-k);g.lineTo(x+k*.5,y-k);g.lineTo(x-k*.5,y+k);g.lineTo(x-k,y+k);g.fillStyle='rgba(255,255,255,.3)';g.fill();g.restore();
+  g.fillStyle='#fff';g.beginPath();g.moveTo(x-k*.34,y-k*.72);g.lineTo(x-k*.22,y-k*.42);g.lineTo(x+k*.02,y-k*.32);g.lineTo(x-k*.22,y-k*.22);g.lineTo(x-k*.34,y+k*.08);g.lineTo(x-k*.46,y-k*.22);g.lineTo(x-k*.7,y-k*.32);g.lineTo(x-k*.46,y-k*.42);g.fill();
 }
-let gemCache=[],buried=[];
+let gemCache=[],buried=[],pips=[];
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);return c};
 
 /* ---------- game ---------- */
@@ -308,46 +323,69 @@ const blend=(a,b,f)=>a+(b-a)*f;
 // Works out where everything goes for this screen and level.
 function measure(){
   const w=$('scene').clientWidth,h=$('scene').clientHeight,f=Math.max(0,Math.min(1,(h-500)/200));
-  const front=blend(58,82,f),next=blend(34,48,f),awning=blend(18,24,f),shopH=awning+front+next*2+blend(34,46,f),shopTop=h-shopH;
-  const seat=blend(46,64,f),benchY=shopTop-blend(12,16,f),fieldBottom=benchY-seat-4,fence=blend(4,26,f);
-  const u=Math.min((w-6)/lv.W,(fieldBottom-fence)/lv.H,34),x=(w-u*lv.W)/2,y=fence+(fieldBottom-fence-u*lv.H)/2;
+  const front=blend(58,82,f),next=blend(34,48,f),awning=blend(12,16,f),shopTop=h-front-next*2-blend(34,46,f);
+  const seat=blend(46,64,f),benchY=shopTop-blend(12,16,f),fieldBottom=benchY-seat-4;
+  // the shop's name goes up whenever it doesn't make the gems any smaller
+  const fit=top=>Math.min((w-6)/lv.W,(fieldBottom-top)/lv.H,34),name=fit(awning+34)>=fit(blend(22,50,f))?26:0,top=awning+name+8;
+  const u=fit(top),x=(w-u*lv.W)/2,y=top+(fieldBottom-top-u*lv.H)/2;
   const n=lv.p.lanes,laneW=Math.min((w-14)/n,118),laneX=(w-laneW*n)/2,places=SEATS+1,seatW=Math.min((w-12)/places,78),seatX=(w-seatW*places)/2;
-  G={w,h,f,front,next,awning,shopTop,seat,benchY,fence,u,x,y,laneW,laneX,seatW,seatX,
+  G={w,h,f,front,next,awning,name,top,shopTop,seat,benchY,fieldBottom,u,x,y,laneW,laneX,seatW,seatX,
     cell:i=>({x:x+(i%lv.W+.5)*u,y:y+((i/lv.W|0)+.5)*u}),
     seatAt:i=>({x:seatX+seatW*(i+.5),y:benchY-4}),
-    laneAt:(l,k)=>({x:laneX+laneW*(l+.5),y:shopTop+awning+6+front+(k?blend(14,18,f)+next*k+(k-1)*6:0),s:k?next:front})};
+    laneAt:(l,k)=>({x:laneX+laneW*(l+.5),y:shopTop+6+front+(k?blend(14,18,f)+next*k+(k-1)*6:0),s:k?next:front})};
 }
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 function box(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill()}
-// The lawn, the bench and the shop only change with the level or the time of day.
-function drawBackdrop(ratio){
-  backdrop=canvas(G.w*ratio,G.h*ratio);const c=backdrop.getContext('2d');c.scale(ratio,ratio);
-  const lawn=Math.max(0,G.fence-8);
-  if(lawn>6){for(let x=2;x<G.w;x+=11){c.fillStyle='#fff';c.beginPath();c.moveTo(x,lawn+4);c.lineTo(x,lawn-13);c.lineTo(x+3.500,lawn-18);c.lineTo(x+7,lawn-13);c.lineTo(x+7,lawn+4);c.fill()}c.fillRect(0,lawn-9,G.w,3)}
-  c.fillStyle=css('--grass');c.fillRect(0,lawn,G.w,G.h);
-  // mown stripes
-  c.fillStyle='rgba(255,255,255,.1)';for(let y=lawn;y<G.benchY-10;y+=56)c.fillRect(0,y,G.w,28);
-  // footpath and bench
-  const path=G.benchY-G.seat*.42;c.fillStyle=css('--path');c.fillRect(0,path,G.w,G.h);c.fillStyle='rgba(255,255,255,.45)';c.fillRect(0,path,G.w,3);
+const VELVET='#46316c',GOLD='#f6c445',GOLD2='#a06c14';
+// What the light does to everything that isn't in the shop window.
+const LIGHT={evening:['#6b2a3a',.14],night:['#101d38',.5]};
+// The shop, the window display and the queue outside only change with the level or the time of day.
+let ratio=1,painted;
+function drawBackdrop(){
+  const {w,h,u,x,y,top,awning,name,seat,benchY,fieldBottom:sill,shopTop:q}=G,W=u*lv.W,H=u*lv.H,[tint,much]=LIGHT[painted=document.documentElement.dataset.time]||['#000000',0],lit=k=>mix(k,tint,much);
+  backdrop=canvas(w*ratio,h*ratio);const c=backdrop.getContext('2d');c.scale(ratio,ratio);
+  const rect=(a,b,k,l,fill)=>{c.fillStyle=fill;c.fillRect(a,b,k,l)};
+  // the window, lit up at night, with velvet swags
+  rect(0,0,w,sill,css('--glass'));
+  const n=Math.round(w/64),sw=w/n;
+  for(let i=0;i<n;i++){c.beginPath();c.ellipse((i+.5)*sw,top-4,sw/2,18,0,0,Math.PI);c.fillStyle='#8250c8';c.fill()}
+  for(let i=0;i<=n;i++){c.beginPath();c.arc(i*sw,top-1,3.500,0,7);c.fillStyle=GOLD;c.fill()}
+  // the velvet tray
+  const r=Math.min(14,u*.6);
+  box(c,x-2,y+2,W+4,H+3,r+2,'#2b1d45');box(c,x-2,y-2,W+4,H+4,r+2,'#3a2a57');box(c,x+1,y+1,W-2,H-2,r,VELVET);
+  c.beginPath();c.roundRect(x+3.500,y+3.500,W-7,H-7,r-2);c.lineWidth=1;c.strokeStyle=GOLD;c.stroke();
+  // the picture's gold setting
+  const e=Math.min(3.500,u*.17),shape=(by,d,fill)=>{c.fillStyle=fill;for(let i=0;i<lv.N;i++)if(lv.paint[i])c.fillRect(x+i%lv.W*u-by,y+(i/lv.W|0)*u-by+d,u+by*2,u+by*2)};
+  shape(e,e*1.9,'#2b1d45');shape(e,e*.8,GOLD2);shape(e,0,GOLD);shape(1,0,INK);
+  // sill, brick, footpath
+  rect(0,sill,w,h,lit('#b9a3dc'));
+  for(let i=0,b=sill+12;b<benchY-seat*.42;b+=9,i++)for(let k=i%2*17+6;k<w;k+=61)rect(k,b,15,5,lit('#a78fce'));
+  rect(0,sill,w,6,lit('#54407a'));rect(0,sill+6,w,1.500,lit(GOLD));
+  const path=benchY-seat*.36;rect(0,path,w,h,css('--path'));rect(0,path,w,3,lit('#ffffff'));
+  // the bench: a cushion for everyone who has to wait
   const bx=G.seatX+3,bw=G.seatW*SEATS-6;
-  c.fillStyle='#6d4422';c.fillRect(bx+12,G.benchY,7,10);c.fillRect(bx+bw-19,G.benchY,7,10);
-  box(c,bx,G.benchY-G.seat*.4,bw,7,3,'#a8703a');box(c,bx,G.benchY-3,bw,8,3,'#c48a4e');
-  // shop: awning, then a carpet for each queue
-  const top=G.shopTop;c.fillStyle='#3a2a57';c.fillRect(0,top,G.w,G.h-top);
-  for(let l=0;l<lv.p.lanes;l++)box(c,G.laneX+G.laneW*l+4,top+G.awning-4,G.laneW-8,G.h,10,'#54407a');
-  const stripes=Math.round(G.w/30),sw=G.w/stripes;
-  for(let i=0;i<stripes;i++){c.beginPath();c.fillStyle=i%2?'#fff':'#f6c445';c.moveTo(i*sw,top);c.lineTo((i+1)*sw+.5,top);c.lineTo((i+1)*sw+.5,top+G.awning-8);c.arc((i+.5)*sw,top+G.awning-8,sw/2,0,Math.PI);c.fill()}
-  c.fillStyle='rgba(31,47,43,.18)';c.fillRect(0,top,G.w,3);
+  for(const k of [bx+10,bx+bw/2-2.500,bx+bw-15])rect(k,benchY,5,11,lit(GOLD));
+  box(c,bx,benchY-seat*.5,bw,seat*.5+4,9,lit('#54407a'));
+  for(let i=0;i<SEATS;i++){const m=G.seatAt(i).x;c.beginPath();c.arc(m,benchY-seat*.33,2,0,7);c.fillStyle=lit(GOLD);c.fill();box(c,m-G.seatW*.45,benchY-11,G.seatW*.9,12,5,lit('#e6daf8'))}
+  // a purple carpet for each queue, and gold posts between them
+  for(let l=0;l<lv.p.lanes;l++){const a=G.laneX+G.laneW*l+4;box(c,a,q+4,G.laneW-8,h,8,lit('#54407a'));rect(a+4,q+4,1.500,h,lit(GOLD));rect(a+G.laneW-13.500,q+4,1.500,h,lit(GOLD))}
+  // awning, sign and lace
+  const s=Math.round(w/60)*2+1,bw1=w/s,bw0=w*.92/s;
+  for(let i=0;i<s;i++){c.beginPath();c.moveTo(w*.04+i*bw0-(i?0:w),0);c.lineTo(w*.04+(i+1)*bw0+(i<s-1?.5:w),0);c.lineTo((i+1)*bw1+.5,awning);c.lineTo(i*bw1,awning);c.fillStyle=lit(i%2?GOLD:'#54407a');c.fill()}
+  rect(0,awning,w,name||3,lit('#3a2a57'));
+  if(name){c.fillStyle='#fff';c.font='400 21px Shrikhand,serif';c.textAlign='center';c.textBaseline='alphabetic';c.fillText('Hungry Sams',w/2,awning+20)}
+  c.beginPath();for(let i=-1,a=(name||3)+awning;i<w/10;i++){const k=i*10+w/2%10;c.moveTo(k,a);c.quadraticCurveTo(k+5,a+11,k+10,a);c.moveTo(k+5,a+5.500);c.lineTo(k+5,a+9)}
+  c.moveTo(0,awning+(name||3)+.9);c.lineTo(w,awning+(name||3)+.9);c.lineWidth=1.800;c.strokeStyle=lit('#ffffff');c.stroke();
 }
 // Rebuilds the screen from the current state.
 function draw(){
   measure();$('scene').textContent='';actors.clear();spots.clear();crumbs=[];reveal=0;
   cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');$('scene').appendChild(cv);
-  const ratio=Math.min(devicePixelRatio||1,3);cv.width=G.w*ratio;cv.height=G.h*ratio;g=cv.getContext('2d');g.scale(ratio,ratio);
-  drawBackdrop(ratio);
-  gemCache=COLOURS.map((_,c)=>{const k=canvas(G.u*1.4*ratio,G.u*1.4*ratio),t=k.getContext('2d');t.scale(ratio,ratio);drawGem(t,c,G.u*.7,G.u*.7,G.u*.42);return k});
-  // gems that are still covered on their outer side are drawn in shade
-  buried=gemCache.map(k=>{const b=canvas(k.width,k.height),t=b.getContext('2d');t.drawImage(k,0,0);t.globalCompositeOperation='source-atop';t.fillStyle='rgba(58,48,92,.34)';t.fillRect(0,0,k.width,k.height);return b});
+  ratio=Math.min(devicePixelRatio||1,3);cv.width=G.w*ratio;cv.height=G.h*ratio;g=cv.getContext('2d');g.scale(ratio,ratio);
+  drawBackdrop();
+  const stone=(c,k,dull)=>{const o=canvas(k*3.4*ratio,k*3.4*ratio),t=o.getContext('2d');t.scale(ratio,ratio);drawGem(t,c,k*1.7,k*1.7,k,dull);return o};
+  // gems that are still covered on their outer side have no light in them
+  gemCache=COLOURS.map((_,c)=>stone(c,G.u*.42));buried=COLOURS.map((_,c)=>stone(c,G.u*.42,1));pips=COLOURS.map((_,c)=>stone(c,8));
   shown=S.gem.slice();
   S.seats.forEach((v,i)=>{if(v)actors.set(v.sam.id,{sam:v.sam,left:v.left,jobs:[],...G.seatAt(i),cell:-1,seat:i,size:G.seat,want:G.seat,walk:0,chew:0})});
   for(let l=0;l<lv.p.lanes;l++){
@@ -446,21 +484,21 @@ function drawSam(sam,x,y,size,o={}){
   for(const k of [-1,1]){g.beginPath();g.ellipse(x+k*size*.12,y-size*.02-Math.max(0,step*k),size*.09,size*.05,0,0,7);g.fill();g.stroke()}
   g.save();g.translate(x,y-size*.03-hop);if(o.flip)g.scale(-1,1);if(o.tilt)g.rotate(o.tilt);g.drawImage(face,-w/2,-size,w,size);g.restore();
 }
+// a jeweller's price tag: the gem he eats, and how many
 function badge(c,n,x,y,s,secret){
-  const text=secret?'?':String(n),w=s*(text.length>1?2.45:2);
-  box(g,x-w/2-1.200,y-s*.62-1.200,w+2.400,s*1.24+2.400,s,INK);box(g,x-w/2,y-s*.62,w,s*1.24,s,'#fff');
-  if(!secret)drawGem(g,c,x-w/2+s*.62,y,s*.38);
-  g.fillStyle=INK;g.font=`700 ${s}px Barlow,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(text,secret?x:x+s*.42,y+s*.06);
+  const text=secret?'?':String(n),w=s*(text.length>1?2.5:2.05),l=x-w/2,t=y-s*.64,b=y+s*.64,r=x+w/2,k=s*.34;
+  g.beginPath();g.moveTo(l+k,t);g.lineTo(r,t);g.lineTo(r,b);g.lineTo(l+k,b);g.lineTo(l,b-k);g.lineTo(l,t+k);g.closePath();
+  g.lineJoin='round';g.lineWidth=4;g.strokeStyle=INK;g.stroke();g.lineWidth=1.500;g.fillStyle=g.strokeStyle='#fff';g.fill();g.stroke();
+  if(!secret){const z=s*.4*3.4;g.drawImage(pips[c],l+s*.62-z/2,y-z/2,z,z)}
+  g.fillStyle=INK;g.font=`700 ${s}px Barlow,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(text,secret?x:x+s*.44,y+s*.06);
 }
-const PAPER='#efe9da';
+const PAPER='#efe9da',SHADE='#a898c2';
 function paintField(now){
-  const {u}=G,mid=lv.W/2,gem=(i,x,y)=>g.drawImage((bare(lv,shown,i)?gemCache:buried)[lv.colour[i]],x-u*.2,y-u*.2,u*1.4,u*1.4);
-  // a card edge round the whole picture
-  g.fillStyle='rgba(31,47,43,.85)';for(let i=0;i<lv.N;i++)if(lv.paint[i])g.fillRect(G.x+i%lv.W*u-2,G.y+(i/lv.W|0)*u-2,u+4,u+4);
+  const {u}=G,mid=lv.W/2,z=u*.42*3.4,o=(u-z)/2,open=lv.gem.map((_,i)=>bare(lv,shown,i)),gem=(i,x,y)=>g.drawImage((open[i]?gemCache:buried)[lv.colour[i]],x+o,y+o,z,z);
   for(let i=0;i<lv.N;i++){
     if(!lv.paint[i])continue;
     const cx=i%lv.W,cy=i/lv.W|0,x=G.x+cx*u,y=G.y+cy*u,wave=reveal?Math.max(0,Math.min(1,(now-reveal-Math.hypot(cx-mid,cy-lv.H/2)*45)/260)):0;
-    g.fillStyle=shown[i]?PAPER:wave>=1?PAINT[lv.paint[i]]:mix(PAINT[lv.paint[i]],PAPER,.3*(1-wave));g.fillRect(x,y,u+.4,u+.4);
+    g.fillStyle=shown[i]?open[i]?'#fff8ec':SHADE:wave>=1?PAINT[lv.paint[i]]:mix(PAINT[lv.paint[i]],PAPER,.3*(1-wave));g.fillRect(x,y,u+.4,u+.4);
     if(!shown[i]&&wave<1){g.fillStyle='rgba(31,47,43,.07)';g.fillRect(x,y,u,1);g.fillRect(x,y,1,u)}
     if(wave>0&&wave<1){g.fillStyle=`rgba(255,255,255,${.7*Math.sin(wave*Math.PI)})`;g.fillRect(x,y,u,u)}
   }
@@ -471,15 +509,14 @@ function frame(now){
   const dt=Math.min(now-last,60);last=now;
   if($('overlay').hidden)[...actors.values()].forEach(a=>act(a,dt));
   g.clearRect(0,0,G.w,G.h);g.drawImage(backdrop,0,0,G.w,G.h);
-  // empty seats, and the spare one
-  for(let i=0;i<S.seats.length;i++){const p=G.seatAt(i);g.fillStyle='rgba(31,47,43,.16)';g.beginPath();g.ellipse(p.x,p.y+1,G.seatW*.28,3.500,0,0,7);g.fill()}
+  // the spare seat
   const e=G.seatAt(SEATS);
-  if(S.seats.length>SEATS){box(g,e.x-G.seatW*.36,e.y-2,G.seatW*.72,7,3,'#c48a4e');g.fillStyle='#6d4422';g.fillRect(e.x-G.seatW*.26,e.y+5,5,8);g.fillRect(e.x+G.seatW*.26-5,e.y+5,5,8)}
-  else{const s=G.seatW*.36;g.setLineDash([5,4]);g.lineWidth=2.500;g.strokeStyle=INK;g.beginPath();g.roundRect(e.x-s,e.y-G.seat*.72,s*2,G.seat*.78,9);g.fillStyle='rgba(255,255,255,.55)';g.fill();g.stroke();g.setLineDash([]);
+  if(S.seats.length>SEATS){box(g,e.x-G.seatW*.3,e.y+4,5,11,1,GOLD);box(g,e.x+G.seatW*.3-5,e.y+4,5,11,1,GOLD);box(g,e.x-G.seatW*.45,e.y-7,G.seatW*.9,12,5,'#e6daf8')}
+  else{const s=G.seatW*.36;g.setLineDash([5,4]);g.lineWidth=2.500;g.strokeStyle=INK;g.beginPath();g.roundRect(e.x-s,e.y-G.seat*.72,s*2,G.seat*.78,9);g.fillStyle='#f1e9ff';g.fill();g.stroke();g.setLineDash([]);
     g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';g.font=`700 ${blend(14,16,G.f)}px Barlow,system-ui,sans-serif`;g.fillText('+1',e.x,e.y-G.seat*.42);g.font=`600 ${blend(12,13,G.f)}px Barlow,system-ui,sans-serif`;g.fillText('seat',e.x,e.y-G.seat*.16)}
   paintField(now);
   crumbs=crumbs.filter(b=>b.t<420);
-  crumbs.forEach(b=>{b.t+=dt;b.vy+=dt*.00055;b.x+=b.vx*dt;b.y+=b.vy*dt;const s=G.u*.2*(1-b.t/480);g.fillStyle=COLOURS[b.c].c;g.fillRect(b.x-s/2,b.y-s/2,s,s)});
+  crumbs.forEach(b=>{b.t+=dt;b.vy+=dt*.00055;b.x+=b.vx*dt;b.y+=b.vy*dt;const s=G.u*.17*(1-b.t/480);g.fillStyle=COLOURS[b.c][b.vx>0?'c':'d'];g.beginPath();g.moveTo(b.x-s,b.y-s*.4);g.lineTo(b.x+s,b.y-s*.7);g.lineTo(b.x,b.y+s);g.fill()});
   // the queues
   S.lanes.forEach((lane,l)=>{
     lane.slice(0,3).forEach((sam,k)=>{
@@ -489,7 +526,7 @@ function frame(now){
       drawSam(sam,q.x,q.y,q.s,{secret,mood:eager?'hungry':'flat',hop:eager&&!still?Math.abs(Math.sin(now/210+l))*q.s*.06:0});
       if(k)badge(sam.c,sam.n,q.x+q.s*.62,q.y-q.s*.3,blend(13,15,G.f),secret);else badge(sam.c,sam.n,q.x,q.y+blend(2,4,G.f),blend(16,19,G.f));
     });
-    if(lane.length>3){const p=G.laneAt(l,0);g.fillStyle='#fff';g.textAlign='left';g.textBaseline='middle';g.font='700 13px Barlow,system-ui,sans-serif';g.fillText('+'+(lane.length-3),G.laneX+G.laneW*l+10,G.h-12)}
+    if(lane.length>3){const p=G.laneAt(l,0);g.fillStyle='#fff';g.textAlign='left';g.textBaseline='middle';g.font='700 13px Barlow,system-ui,sans-serif';g.fillText('+'+(lane.length-3),G.laneX+G.laneW*l+13,G.h-12)}
   });
   // everyone who is out or on the bench, the nearest drawn last
   [...actors.values()].sort((a,b)=>a.y-b.y).forEach(a=>{
@@ -517,7 +554,7 @@ function start(L){
   const news=L===6?['Double helpings','Some gems now come stacked in twos. Each one in the stack counts as a bite.']
     :L===10?['Secret crowns','A Sam in a grey crown keeps his colour secret until he gets to the front of the queue.']
     :L===PICTURES.length+1?['Seconds?','You have seen every picture. They come round again from here, with new gems and trickier queues.']:null;
-  if(news&&!store.get('sams_seen'+L,false)){store.set('sams_seen'+L,true);card(`<h2>${news[0]}</h2><p>${news[1]}</p><button class="key go">Got it</button>`,()=>{})}
+  if(news&&!store.get('sams_seen'+L,false)){store.set('sams_seen'+L,true);card(`<h2>${news[0]}</h2>${trio(L===10?'flat':'hungry',L===10?-1:null)}<p>${news[1]}</p><button class="key go">Got it</button>`,()=>{})}
 }
 function undo(){
   if(!undos||!history.length||(over&&won(S)))return;
@@ -534,18 +571,19 @@ function card(html,onGo){
 const thumbs={};
 function thumb(k){
   if(thumbs[k])return thumbs[k];
-  const rows=PICTURES[k].rows,c=canvas(rows[0].length*8,rows.length*8),t=c.getContext('2d');
-  rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){t.fillStyle=PAINT[ch];t.fillRect(x*8,y*8,8,8)}}));
+  const rows=PICTURES[k].rows,c=canvas(rows[0].length*8+8,rows.length*8+8),t=c.getContext('2d');
+  t.fillStyle=GOLD;rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')t.fillRect(x*8+1,y*8+1,14,14)}));
+  rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){t.fillStyle=PAINT[ch];t.fillRect(x*8+4,y*8+4,8,8)}}));
   return thumbs[k]=c.toDataURL();
 }
 const picOf=L=>(L-1)%PICTURES.length;
 const starRow=n=>`<div class="stars" role="img" aria-label="${n} of 3 stars">${'<b>★</b>'.repeat(n)}${'★'.repeat(3-n)}</div>`;
-const trio=mood=>`<div class="trio">${[0,1,2].map(k=>samSVG((level+k*2)%7,mood)).join('')}</div>`;
+const trio=(mood,c)=>`<div class="case"><div class="trio">${[0,1,2].map(k=>samSVG(c??(level+k*2)%7,mood)).join('')}</div></div>`;
 function win(){
   const n=help===0?3:help===1?2:1,pic=PICTURES[lv.pic];
   if(n>(stars[level]||0)){stars[level]=n;store.set('sams_stars',stars)}
   const next=level+1;best=Math.max(best,next);store.set('sams_max',best);store.set('sams_level',next);
-  card(`<h2>It was ${pic.name}!</h2>${starRow(n)}<img class="pic" src="${thumb(lv.pic)}" alt="A picture of ${pic.name} made of coloured tiles"><p>${pic.line}${n<3?' Finish without undo or the extra seat for three stars.':''}</p><button class="key go">Level ${next}</button>`,()=>start(next));
+  card(`<h2>It was ${pic.name}!</h2><div class="case velvet">${starRow(n)}<img class="pic" src="${thumb(lv.pic)}" alt="A picture of ${pic.name} made of coloured tiles"></div><p>${pic.line}${n<3?' Finish without undo or the extra seat for three stars.':''}</p><button class="key go">Level ${next}</button>`,()=>start(next));
   for(let i=0;i<44;i++){const d=document.createElement('div');d.className='bit';d.style.cssText=`left:${Math.random()*100}vw;background:${COLOURS[i%7].c};animation-duration:${1.7+Math.random()*1.5}s;animation-delay:${Math.random()*.5}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
 }
 function lose(){
@@ -554,7 +592,7 @@ function lose(){
 }
 function levels(){
   let h='';for(let L=1;L<=best;L++)h+=`<button class="${L===level?'now':''}" data-l="${L}">${stars[L]?`<img src="${thumb(picOf(L))}" alt="">`:'<i>?</i>'}${L}<small>${'★'.repeat(stars[L]||0)||'&nbsp;'}</small></button>`;
-  card(`<h2>Picture gallery</h2><div class="levels">${h}</div><button class="key go">Close</button>`,()=>{});
+  card(`<h2>Picture gallery</h2><div class="case velvet"><div class="levels">${h}</div></div><button class="key go">Close</button>`,()=>{});
   $('card').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>start(+b.dataset.l));
   $('card').querySelector('.now').scrollIntoView({block:'nearest'});
 }
@@ -568,6 +606,9 @@ addEventListener('resize',()=>{
   draw();
 });
 start(level);requestAnimationFrame(frame);
+// the sign waits for its lettering, and the light for the clock
+if(document.fonts&&document.fonts.load)document.fonts.load('21px Shrikhand','Hungry Sams').then(drawBackdrop,()=>{});
+new MutationObserver(()=>{if(painted!==document.documentElement.dataset.time)drawBackdrop()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-time']});
 if(level===1&&!Object.keys(stars).length)card(`<h2>Hungry Sams</h2>${trio('hungry')}<p>Someone has covered the pictures in gems. Luckily, these little Sams eat gems.</p><ul>
 <li>Tap a Sam at the front of a queue to send him out. He eats gems the colour of his paper crown.</li>
 <li>Dinner goes from the outside in. Bright gems can be eaten now, shaded ones are still buried.</li>

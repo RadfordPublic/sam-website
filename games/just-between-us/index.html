@@ -4,76 +4,102 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Just between us</title>
-<meta name="claude:search" content="A small daily word-guessing puzzle where every answer is a private in-joke, set on a drawn village street. The player types a guess on the on-screen or physical keyboard, and tiles turn green for the right letter, gold for the wrong spot and grey for letters not in the word. Sky colours follow the time of day, with white cards, chunky outlined tiles and a bold script sign. Like a daily word game, but answers can be any length or two words.">
+<meta name="claude:search" content="A small daily word-guessing puzzle where every answer is a private in-joke, set on a drawn village street. The player types a guess on the on-screen or physical keyboard, and tiles turn green for the right letter, gold for the wrong spot and grey for letters not in the word. The board is a crossword printed in a silly local paper with one reader, taped up outside a pink newsagent with a navy striped awning, and the headline changes with every guess. Like a daily word game, but answers can be any length or two words.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📰</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:linear-gradient(var(--sky,#8ccfee),var(--sky2,#dcf1f3)) fixed;color:var(--on-sky,#1f2f2b);font:500 17px/1.35 Barlow,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+:root{--wall:#f3a6c0;--navy:#1c4f8c;--navy2:#163f70;--stripe:#fff;--news:#f2f4f1;--key:#fff;--red:#d0342c}
+[data-time=morning]{--wall:#f5b7c6}
+[data-time=evening]{--wall:#ec9c92;--stripe:#ffeacb;--news:#f8ebe6}
+[data-time=night]{--wall:#5a4562;--navy:#17365f;--navy2:#10284a;--stripe:#8c98ad;--news:#e4e9ee;--key:#e4e9ee}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--wall) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='90'%3E%3Cpath d='M8 12h18M74 30h18M34 48h18M96 66h18M14 80h18' stroke='%23a2305e' stroke-opacity='.2' stroke-width='7'/%3E%3C/svg%3E");color:var(--ink,#1f2f2b);font:500 17px/1.35 Barlow,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #e0662f;outline-offset:2px}
 h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 
 /* top bar buttons (games.js moves these into the shared bar) */
 .controls{display:flex;justify-content:center;gap:6px;padding:8px}
-.controls button{height:44px;min-width:46px;padding:0 12px;border:0;border-radius:12px;background:var(--tram,#0e6b4a);color:#fff;font-weight:700;font-size:16px}
-.controls button:disabled{opacity:.45;cursor:default}
 
-#app{flex:1;width:100%;max-width:480px;margin:0 auto;padding:10px 10px 8px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.sign{width:100%;text-align:center;padding:2px 12px 6px;background:#fff;color:var(--ink,#1f2f2b);border:3px solid var(--ink,#1f2f2b);border-radius:16px;box-shadow:0 4px 0 var(--ink,#1f2f2b)}
-.sign b{display:block;font:400 clamp(22px,6.4vw,28px)/1.3 Shrikhand,serif;color:var(--tram,#0e6b4a)}
-.sign span{display:block;font-weight:600;font-size:15px;line-height:1.2}
+/* the shop awning, and the paper pinned up under it */
+.awning{flex:none;height:clamp(10px,calc(12dvh - 58px),40px);background:radial-gradient(circle at 50% 0,var(--navy) 14.5px,transparent 15px) calc(50% - 15px) 100%/60px 15px repeat-x,radial-gradient(circle at 50% 0,var(--stripe) 14.5px,transparent 15px) calc(50% + 15px) 100%/60px 15px repeat-x,linear-gradient(90deg,var(--navy) 50%,var(--stripe) 0) 50% 0/60px calc(100% - 15px) repeat-x}
+#paper{flex:1 1 auto;position:relative;width:calc(100% - 16px);max-width:464px;margin:8px auto 0;padding:7px 8px 0;display:flex;flex-direction:column;align-items:center;background:var(--news)}
+#paper::before,#result::before{content:"";position:absolute;left:0;right:0;top:-5px;height:5px;background:linear-gradient(45deg,var(--news) 35%,transparent 36%) 0 0/10px 10px,linear-gradient(-45deg,var(--news) 35%,transparent 36%) 0 0/10px 10px;background-position:0 -5px}
+#title{align-self:stretch;padding:1px 8px 4px;background:var(--red);color:#fff;text-align:center;font:400 clamp(24px,min(9.4vw,5.2dvh),42px)/1.2 Shrikhand,serif}
+#sub{align-self:stretch;display:flex;justify-content:space-between;padding:3px 2px 0;font-weight:600;font-size:15px;line-height:1.25}
+#news{align-self:stretch;margin:0;min-height:2.1em;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance;font-weight:700;font-size:clamp(17px,min(7vw,3.3dvh),30px);line-height:1.05;letter-spacing:-.01em}
+#news.stamp{animation:stamp .22s ease-out}
+@keyframes stamp{0%{transform:scale(1.12);opacity:0}}
 
-#board{display:grid;gap:5px;width:100%;margin-top:4px}
-.row{display:flex;justify-content:center;gap:clamp(3px,calc(60px / var(--n)),6px)}
-.tile{flex:1 1 0;max-width:min(50px,6.2dvh);aspect-ratio:1;display:grid;place-items:center;background:rgba(255,255,255,.55);border:2px solid rgba(31,47,43,.22);border-radius:9px;color:var(--ink,#1f2f2b);font-weight:700;text-transform:uppercase;font-size:clamp(13px,min(calc(min(100vw - 20px,460px) / var(--n) * .55),3.6dvh),26px);line-height:1}
-.tile.full{background:#fff;border:3px solid var(--ink,#1f2f2b);box-shadow:0 3px 0 var(--ink,#1f2f2b)}
-[data-time=night] .tile:not(.full){background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4)}
-.sep{flex:0 0 clamp(6px,calc(80px / var(--n)),14px)}
+/* the crossword: ink shows through the gaps between the squares */
+#board{--t:min(54px,6.2dvh,calc((min(100vw,480px) - 48px) / var(--n)));flex:none;display:grid;gap:2px;margin:6px 0 8px;padding:3px;background:var(--ink,#1f2f2b);border-radius:4px;counter-reset:row}
+.row{display:flex;justify-content:center;gap:2px;counter-increment:row}
+.tile{position:relative;flex:none;width:calc(var(--t) - 2px);height:calc(var(--t) - 2px);display:grid;place-items:center;background:#d9dfdd;color:var(--ink,#1f2f2b);font-weight:700;text-transform:uppercase;font-size:calc(var(--t) * .6);line-height:1}
+.live .tile{background:#fff}
+.tile:first-child::before{content:counter(row);position:absolute;left:3px;top:2px;font-size:clamp(8px,calc(var(--t) * .22),11px);opacity:.75}
+.long .tile::before{display:none}
+.sep{flex:none;width:calc(var(--t) * .4)}
 .hit{--c:var(--tram,#0e6b4a);--ct:#fff}
 .near{--c:var(--gold,#f6c445);--ct:var(--ink,#1f2f2b)}
-.miss{--c:#8d9a9c;--ct:#fff}
-.tile.hit,.tile.near,.tile.miss{background:var(--c);color:var(--ct);border:3px solid var(--ink,#1f2f2b);box-shadow:0 3px 0 var(--ink,#1f2f2b)}
+.miss{--c:#8d9a9c;--ct:var(--ink,#1f2f2b)}
+.tile.hit,.tile.near,.tile.miss{background:var(--c);color:var(--ct)}
 .tile.flip{animation:flip .5s ease both}
 @keyframes flip{0%{transform:rotateX(0);background:#fff;color:var(--ink,#1f2f2b)}49%{transform:rotateX(90deg);background:#fff;color:var(--ink,#1f2f2b)}50%{transform:rotateX(90deg);background:var(--c);color:var(--ct)}100%{transform:none;background:var(--c);color:var(--ct)}}
 .tile.pop{animation:pop .12s ease}
 @keyframes pop{50%{transform:scale(1.1)}}
 .row.shake{animation:shake .35s ease}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-.row.dance .tile{animation:hop .45s ease both}
+.row.dance .tile{z-index:1;animation:hop .45s ease both}
 @keyframes hop{40%{transform:translateY(-10px)}}
 
-#hintbtn{height:36px;padding:0 16px;border:0;border-radius:18px;background:#fff;color:var(--tram,#0e6b4a);font-weight:700;font-size:15px;box-shadow:0 3px 0 rgba(31,47,43,.3)}
-#hint{margin:0;padding:6px 14px;border-radius:12px;background:#fff;color:var(--ink,#1f2f2b);font-weight:600;font-size:16px;text-align:center}
+#hintbtn{flex:none;height:44px;padding:0 18px;margin-bottom:8px;border:2px dashed var(--ink,#1f2f2b);background:none;font-weight:700;font-size:16px}
+#hint{margin:0 0 8px;font-weight:600;font-size:16px;text-align:center}
 
-#kb{width:100%;display:grid;gap:7px;margin-top:auto}
+/* the front page picture takes whatever height is left, and drops out of sight (wraps to a hidden column) under 60px */
+#pic{flex:1 1 0;min-height:0;align-self:stretch;display:flex;flex-flow:column wrap;align-content:flex-start;overflow:hidden}
+#pic::before{content:"";flex:0 0 0;width:100%}
+#pic div{flex:1 0 60px;width:100%;max-height:220px;margin-top:auto;position:relative;background:#f9cfdc radial-gradient(circle,#f3a6c0 28%,transparent 30%) 50% 0/9px 9px}
+#pic svg{position:absolute;inset:0;width:100%;height:100%}
+.readit{transition:transform .35s ease-out}
+.won .readit{transform:translateY(11px)}
+.lost .readit{transform:translateY(-7px)}
+.happy,.won .open{display:none}
+.won .happy{display:inline}
+
+/* the shop counter */
+.counter{flex:none;position:relative;padding:12px 8px 0;background:var(--navy);border-top:5px solid var(--navy2)}
+#kb{width:100%;max-width:464px;margin:0 auto;display:grid;gap:7px}
 .kr{display:flex;gap:5px;justify-content:center}
 .kr.mid{padding-inline:4.5%}
-.k{flex:1 1 0;max-width:42px;height:min(50px,6.4dvh);border:0;border-radius:9px;background:#fff;color:var(--ink,#1f2f2b);font-weight:700;font-size:18px;padding:0;box-shadow:0 3px 0 rgba(31,47,43,.35)}
-.k.wide{max-width:66px;flex-grow:1.6;font-size:15px;background:var(--tram,#0e6b4a);color:#fff}
-.k.hit,.k.near{background:var(--c);color:var(--ct)}
-.k.miss{background:#c9cfcd;color:#7c8784;box-shadow:none}
+.k{position:relative;flex:1 1 0;max-width:42px;height:clamp(38px,6dvh,50px);border:0;border-radius:6px;background:var(--key);color:var(--ink,#1f2f2b);font-weight:700;font-size:19px;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.k::after{content:"";position:absolute;inset:-4px -3px}
+.k.wide{max-width:66px;flex-grow:1.6;font-size:15px;background:#f3a6c0}
+.k.hit,.k.near,.k.miss{background:var(--c);color:var(--ct)}
+.k.miss{box-shadow:none}
 .k:active{transform:translateY(2px);box-shadow:none}
 
-#result{width:100%;margin-top:auto;padding:14px 18px 18px;background:#fff;color:var(--ink,#1f2f2b);border-radius:14px;text-align:center}
-#result h2{margin:0 0 4px;font:400 26px/1.25 Shrikhand,serif}
-#result .ans{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:10px 0}
-#result .ans span{background:var(--tram,#0e6b4a);color:#fff;border:3px solid var(--ink,#1f2f2b);font-weight:700;font-size:19px;width:34px;height:38px;display:grid;place-items:center;border-radius:8px}
-#result .ans span.gap{background:none;border:0;width:10px}
-#result.lost .ans span{background:var(--gold,#f6c445);color:var(--ink,#1f2f2b)}
+/* the late edition, laid over the counter */
+#result{position:relative;max-width:464px;margin:0 auto;padding:8px 14px 14px;background:var(--news);text-align:center}
+#result h2{margin:0;font:400 clamp(21px,6.4vw,28px)/1.2 Shrikhand,serif;color:var(--red);text-wrap:balance}
+#result .ans{--t:min(38px,calc((min(100vw,480px) - 60px) / var(--n)));display:flex;width:max-content;gap:2px;margin:8px auto 0;padding:3px;background:var(--ink,#1f2f2b);border-radius:4px}
+#result .ans span{width:calc(var(--t) - 2px);height:calc(var(--t) - 2px);display:grid;place-items:center;background:#fff;font-weight:700;font-size:calc(var(--t) * .6);line-height:1}
+#result .ans span.gap{background:none;width:calc(var(--t) * .4)}
 #result p{margin:6px auto 0;max-width:40ch;font-size:16px}
-#result .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
-#result .btns button{height:52px;padding:0 24px;border:0;border-radius:9px;font-weight:700;font-size:18px;background:var(--tram,#0e6b4a);color:#fff}
-#result .btns button.alt{background:#e6ece9;color:var(--ink,#1f2f2b)}
-#result .tally{color:#5d6a66;font-size:15px;margin-top:12px}
+#result .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+#result .btns button{height:48px;padding:0 20px;border:0;border-radius:6px;font-weight:700;font-size:17px;background:#1c4f8c;color:#fff}
+#result .btns button.alt{background:#f3a6c0;color:var(--ink,#1f2f2b)}
+#result .tally{font-size:15px;font-weight:600;margin-top:8px}
 
-#toast{position:fixed;left:50%;top:104px;z-index:150;transform:translate(-50%,-8px);padding:6px 14px;background:#fff;color:var(--ink,#1f2f2b);border-radius:10px 10px 10px 2px;font-weight:700;font-size:16px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 3px 0 rgba(31,47,43,.3)}
+#toast{position:fixed;left:50%;top:104px;z-index:150;transform:translate(-50%,-8px);padding:8px 16px;background:var(--ink,#1f2f2b);color:#fff;border-radius:4px;font-weight:700;font-size:16px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-footer{text-align:center;font-size:14px;font-weight:600;opacity:.75;padding:0 16px 10px}
+footer{text-align:center;color:#fff;font-size:14px;line-height:1.2;font-weight:600;padding:9px 0 7px}
 .bit{position:fixed;top:-14px;z-index:160;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
 [hidden]{display:none!important}
+@media (max-height:780px){#result{padding:5px 10px 8px}#result .btns{margin-top:8px}#result .btns button{height:44px}#result .tally{margin-top:5px}#result:not([hidden])+footer{padding-top:0;visibility:hidden;height:6px}}
+@media (max-height:650px){#paper{padding-top:5px}#sub{padding-top:1px}#board{--t:min(5.9dvh,calc((min(100vw,480px) - 48px) / var(--n)));margin:3px 0 5px}.counter{padding-top:8px}#kb{gap:6px}footer{padding:7px 0 4px}}
+@media (max-height:540px){#news{display:none}#paper{margin-top:0}.awning{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bit{display:none}}
 </style>
 </head>
@@ -85,15 +111,28 @@ footer{text-align:center;font-size:14px;font-weight:600;opacity:.75;padding:0 16
   <button id="which" aria-label="Go to today's word">Today</button>
   <button id="next" aria-label="Next word">&#8250;</button>
 </header>
-<div id="app">
-  <div class="sign"><b id="title">Just between us</b><span id="sub" aria-live="polite"></span></div>
+<div class="awning" aria-hidden="true"></div>
+<main id="paper">
+  <div id="title">Just between us</div>
+  <div id="sub" aria-live="polite"></div>
+  <p id="news" aria-live="polite"></p>
   <div id="board" role="group" aria-label="Guesses"></div>
   <button id="hintbtn" hidden>Need a hint?</button>
   <p id="hint" hidden></p>
+  <div id="pic" aria-hidden="true"><div><svg viewBox="70 3 120 89" preserveAspectRatio="xMidYMax meet">
+    <path d="M91 112Q82 20 130 20t39 92z" fill="#f0c95c"/><path d="M104 112q2-18 26-18t26 18z" fill="#3f86e0"/><circle cx="130" cy="60" r="32" fill="#ffe1cc"/><path d="M97 64Q88 24 130 23t33 41Q157 42 139 34 121 46 97 64Z" fill="#f7d878"/>
+    <g class="open"><circle cx="118" cy="60" r="6.500" fill="#2f9e58"/><circle cx="142" cy="60" r="6.500" fill="#2f9e58"/><circle cx="118" cy="62" r="3" fill="#1f2f2b"/><circle cx="142" cy="62" r="3" fill="#1f2f2b"/></g>
+    <path class="happy" d="M111 61q7-9 14 0M135 61q7-9 14 0" fill="none" stroke="#1f2f2b" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="109" cy="70" rx="7" ry="5" fill="#f58f8f"/><ellipse cx="151" cy="70" rx="7" ry="5" fill="#f58f8f"/><path d="M121 81q9 8 18 0" fill="none" stroke="#1f2f2b" stroke-width="3" stroke-linecap="round"/>
+    <path d="M130 22q-22-20-26-7t26 7q22-20 26-7t-26 7z" fill="#e2483d"/><circle cx="130" cy="20" r="5" fill="#b8332a"/>
+    <g class="readit"><path d="M78 74 130 79 182 74V140H78Z" fill="#fff"/><path d="M130 79V140" stroke="#c3cbc8" stroke-width="2"/><path d="M84 81 124 85V96L84 92Z" fill="#d0342c"/><path d="M136 85 176 81V112H136Z" fill="#1f2f2b"/><path d="M139 88 147 87V95H139ZM150 87 158 86V95H150ZM161 86 173 85V95H161ZM139 98H147V112H139ZM161 98H173V112H161Z" fill="#fff"/><path d="M84 100 124 102M84 108H124" stroke="#8b9793" stroke-width="3"/><circle cx="78" cy="87" r="7" fill="#ffe1cc"/><circle cx="182" cy="87" r="7" fill="#ffe1cc"/></g>
+  </svg></div></div>
+</main>
+<div class="counter">
   <div id="kb"></div>
   <section id="result" hidden aria-live="polite"></section>
+  <footer id="foot"></footer>
 </div>
-<footer id="foot"></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -185,15 +224,54 @@ function renderHeader(P) {
   w.textContent = S.cur === ti ? "Today" : `Word ${S.cur + 1}`;
   w.disabled = S.cur === ti;
   const bits = [CONFIG.to ? `For ${CONFIG.to}` : "", `${P.letters.length} letters${words > 1 ? `, ${words} words` : ""}`, CONFIG.sampleWords ? "sample words" : ""];
-  $("sub").textContent = bits.filter(Boolean).join(" · ");
+  $("sub").replaceChildren(...bits.filter(Boolean).map(b => el("span", "", b)));
   const one = LIST.length < 2; $("prev").hidden = one; $("next").hidden = one;
+}
+
+/* The paper's headline. It only repeats what the colours already show,
+   and a line that happens to spell the answer is never printed. */
+function headline(P, G) {
+  const me = CONFIG.to || "Reader", n = P.letters.length, k = G.g.length;
+  const num = ["", "one", "two", "three", "four", "five", "six", "seven", "eight"][k] || k;
+  let lines;
+  if (G.done && !G.won) lines = [`Paper says sorry to ${me}`];
+  else if (G.done) lines = [k === 1 ? `${me} reads minds, neighbours say` : k === MAX ? `${me} cracks it right on deadline` : `${me} cracks it in ${num}`];
+  else if (!k) { lines = ["One word missing from today's paper", "Readership holds steady at one", `Page for ${me}'s eyes only`]; lines.push(...lines.splice(0, S.cur % 3)); }
+  else if (k === MAX - 1) lines = ["Last guess! Hold the front page"];
+  else {
+    const sc = score([...G.g[k - 1]], P.letters), hits = sc.filter(s => s === "hit").length, near = sc.filter(s => s === "near").length;
+    if (hits && hits === n - 1) lines = ["So close the printer is nervous"];
+    else if (hits) lines = [`Green letter${hits > 1 ? "s" : ""} spotted, crowd goes mild`, `Letter${hits > 1 ? "s turn" : " turns"} up in the right place`];
+    else if (near) lines = [`Right letter${near > 1 ? "s, wrong seats" : ", wrong seat"}`, `Gold letter${near > 1 ? "s" : ""} asked to move along`];
+    else lines = ["Every letter cleared of wrongdoing", "Grey all over, clearing later"];
+    if (k % 2 === 0) lines.reverse();
+  }
+  const az = s => s.toUpperCase().replace(/[^A-Z]/g, ""), ans = P.letters.join("");
+  return lines.find(l => !az(l).includes(ans)) || "";
+}
+let pressTimer;
+function renderPaper(P, G) {
+  clearTimeout(pressTimer);
+  if (waiting) return; // the result isn't news until the squares have turned
+  const h = $("news"), text = headline(P, G);
+  const print = () => {
+    $("paper").className = G.done ? (G.won ? "won" : "lost") : "";
+    if (h.textContent === text) return;
+    h.classList.remove("stamp"); void h.offsetWidth;
+    if (h.textContent) h.classList.add("stamp");
+    h.textContent = text;
+  };
+  if (revealRow < 0 || reduce) print();
+  else pressTimer = setTimeout(print, Math.min(110, 800 / P.letters.length) * P.letters.length + 400);
 }
 
 function renderBoard(P, G) {
   const b = $("board"), n = P.letters.length, step = Math.min(110, 800 / n);
   b.replaceChildren();
+  b.style.setProperty("--n", P.slots.length);
+  b.className = n > 8 ? "long" : ""; // no room for row numbers in small squares
   for (let r = 0; r < MAX; r++) {
-    const row = el("div", "row"); row.style.setProperty("--n", P.slots.length);
+    const row = el("div", "row" + (r === G.g.length && !G.done ? " live" : ""));
     const sub = r < G.g.length, live = r === G.g.length && !G.done;
     const word = sub ? G.g[r] : live ? S.typing.join("") : "";
     const sc = sub ? score([...G.g[r]], P.letters) : null;
@@ -249,9 +327,10 @@ function renderBottom(P, G) {
   res.className = G.won ? "" : "lost";
   const n = G.g.length, msgs = ["First try! Are you reading my mind?", "Two guesses. You know me far too well.", "Three guesses. Very impressive.", "Four guesses. Nicely done.", "Five guesses. Got there!"];
   const head = G.won ? (n === MAX && n > 1 ? "Phew, just in time!" : msgs[Math.min(n - 1, msgs.length - 1)]) : "Not this time! It was";
-  const ans = el("div", "ans");
+  const ans = el("div", "ans"); ans.style.setProperty("--n", P.slots.length);
   for (const sl of P.slots) ans.append(sl.l ? el("span", "", sl.l) : el("span", "gap"));
-  res.replaceChildren(el("h2", "", head), ans);
+  res.replaceChildren(el("h2", "", head));
+  if (!G.won) res.append(ans); // a win is already up there in green
   if (w.note) res.append(el("p", "", String(w.note)));
   const btns = el("div", "btns");
   if (LIST.length > 1) { const nx = el("button", "", "Next word"); nx.onclick = () => go(S.cur + 1); btns.append(nx); }
@@ -264,7 +343,7 @@ function renderBottom(P, G) {
 function render() {
   if (!LIST.length) { $("board").replaceChildren(el("p", "", "Add some words to the list at the top of the script.")); $("kb").hidden = true; return; }
   const P = puzzle(S.cur), G = game(P);
-  renderHeader(P); renderBoard(P, G); renderKb(P, G); renderBottom(P, G);
+  renderHeader(P); renderPaper(P, G); renderBoard(P, G); renderKb(P, G); renderBottom(P, G);
 }
 
 function go(i) {
