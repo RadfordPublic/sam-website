@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sam Swap</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥣</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
+<title>Alice Swap</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎀</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Sansita+Swashed:wght@700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden}
 body{height:100dvh;background:linear-gradient(var(--sky),var(--sky2));color:var(--ink);font-family:Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible{outline:3px solid #e0662f;outline-offset:2px}
+button:focus-visible{outline:3px solid #1f7a47;outline-offset:2px}
 svg{display:block}
 #app{max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column;position:relative}
 h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
@@ -23,34 +23,39 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 #scene button{position:absolute;padding:0;border:0;background:none;border-radius:8px;touch-action:manipulation}
 /* one per bunch, for keyboards and screen readers; fingers go through to the squares */
 #scene .bunch{pointer-events:none}
-#scene button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+#scene button:focus-visible{outline:3px solid #1f2f2b;outline-offset:-3px}
 .say{position:fixed;z-index:60;padding:3px 10px;background:#fff;border-radius:10px 10px 10px 2px;font-weight:600;font-size:15px;white-space:nowrap;pointer-events:none;animation:say 1.3s both}
 @keyframes say{0%{opacity:0;transform:translate(-50%,6px)}15%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
-/* cards */
-.overlay{position:fixed;inset:44px 0 0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,32,26,.6)}
+/* cards: each one is tied up with a ribbon and bow, in a colour that changes with the level (--tie) */
+.overlay{position:fixed;inset:44px 0 0;z-index:100;display:flex;align-items:center;justify-content:center;padding:52px 18px 18px;background:rgba(66,18,38,.55)}
 .overlay[hidden]{display:none}
-.card{width:100%;max-width:350px;max-height:100%;overflow-y:auto;padding:16px 20px 24px;background:#fff;border-radius:14px;text-align:center}
-.card h2{margin:0 0 6px;font:400 28px/1.25 Shrikhand,serif}
-.card p{margin:0 0 16px;font-size:16px;line-height:1.4}
+.gift{position:relative;display:flex;width:100%;max-width:350px;max-height:100%}
+.card{flex:1;min-width:0;overflow-y:auto;padding:36px 20px 22px;background:#fff;border:2.5px solid var(--ink);border-top:0;border-radius:4px;box-shadow:inset 0 2.5px var(--ink),inset 0 14px var(--tie),inset 0 16.5px var(--ink);text-align:center}
+#bow{position:absolute;z-index:1;left:50%;top:-34px;width:132px;transform:translateX(-50%);pointer-events:none}
+.card h2{margin:0 0 6px;font:700 30px/1.15 "Sansita Swashed",Georgia,serif;text-wrap:balance}
+.card .title{font-size:46px;line-height:1.05;margin-bottom:2px}
+.card p{margin:0 0 16px;font-size:16px;line-height:1.4;text-wrap:balance}
 .card ul{margin:0 0 18px;padding-left:20px;text-align:left;font-size:16px;line-height:1.4}
 .card li+li{margin-top:5px}
-.trio{display:flex;justify-content:center;gap:6px;margin:2px 0 10px}
-.trio svg{height:92px;width:auto;animation:hop .5s ease-in-out infinite alternate}
-.trio svg:nth-child(2){animation-delay:.17s}.trio svg:nth-child(3){animation-delay:.34s}
+.trio{display:flex;justify-content:center;align-items:flex-end;margin:4px 0 12px}
+.trio svg{height:76px;width:auto;animation:hop .5s ease-in-out 5 alternate}
+.trio svg:nth-child(2){height:112px;margin:0 -4px;animation-delay:.17s}.trio svg:nth-child(3){animation-delay:.34s}
 @keyframes hop{to{transform:translateY(-7px)}}
-.row .key:not(.go){background:#e6ece9}
-.go{background:var(--tram);color:#fff;font-size:20px;height:52px;padding:0 26px}
+.row .key:not(.go){background:#fbe1e6}
+.go{background:#b92f56;color:#fff;font-size:20px;height:52px;padding:0 26px}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .row .key{height:52px}
-.stars{font-size:42px;line-height:1.1;color:#dfe3ea}
-.stars b{color:#f0ac00}
+.score{display:flex;justify-content:center;gap:8px;margin:4px 0 10px}
+.score svg{width:58px}
 .pic{display:block;margin:6px auto 12px;height:168px;max-width:100%;object-fit:contain;image-rendering:pixelated}
 .levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:52vh;overflow-y:auto;margin-bottom:16px;padding:3px 3px 6px}
-.levels button{min-width:0;padding:6px 2px 4px;border:0;border-radius:9px;background:#e6ece9;font-weight:700;font-size:15px;line-height:1.15}
+.levels button{min-width:0;padding:6px 2px 4px;border:0;border-radius:4px;background:#fdeef1;font-weight:700;font-size:15px;line-height:1.15}
 .levels button.now{background:var(--gold)}
-.levels img,.levels i{display:flex;align-items:center;justify-content:center;width:100%;height:46px;margin-bottom:3px;object-fit:contain;image-rendering:pixelated;font:400 28px Shrikhand,serif;color:#9aa8a3}
-.levels small{display:block;font-size:11px;letter-spacing:1px;color:#8f6200}
-.bit{position:fixed;top:-14px;z-index:101;width:11px;height:11px;border-radius:3px;pointer-events:none;animation:fall linear forwards}
+.levels img,.levels i{display:flex;align-items:center;justify-content:center;width:100%;height:46px;margin-bottom:3px;object-fit:contain;image-rendering:pixelated;font:700 28px "Sansita Swashed",Georgia,serif;color:#a5707f}
+.levels small{display:flex;justify-content:center;gap:1px;height:11px;margin-top:2px}
+.levels small svg{width:19px}
+/* snips of ribbon */
+.bit{position:fixed;top:-24px;z-index:101;width:8px;height:20px;border-radius:2px;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
 @media (prefers-reduced-motion:reduce){.trio svg{animation:none}.bit{display:none}}
 </style>
@@ -59,14 +64,14 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 <script src="../games.js" data-game="sam-swap"></script>
 <div id="app">
   <header class="controls">
-    <h1>Sam Swap</h1>
+    <h1>Alice Swap</h1>
     <button id="undo"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3 3 7l4 4M3.500 7H12a5 5 0 0 1 0 10H8"/></svg><span id="undos"></span></button>
     <button id="lvl" aria-label="Choose a level"></button>
     <button id="retry" aria-label="Restart level">↻</button>
   </header>
   <div id="scene"></div>
 </div>
-<div class="overlay" id="overlay" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<div class="overlay" id="overlay" hidden><div class="gift"><div id="bow"></div><div class="card" id="card" role="dialog" aria-modal="true"></div></div></div>
 <div id="said" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 <script>
 /* ---------- pictures: one letter per square. `half` pictures are mirrored to the right. ---------- */
@@ -84,7 +89,7 @@ const PICTURES=[
   {name:'a goldfish',line:'Fits in the bowl, actually.',art:'....YYYY..... ..OOOOOOO..YY .OOYYOOYYOYYY OOKYYOYYOOYY. OOYYYOYYOOYY. OOOYYOOYYOYY. .WWWWOOYYOYYY ..WWWWWOO..YY ....YYYY.....'},
   {name:'a penguin',line:'Overdressed for the beach.',half:1,art:'...KKK ..KKKK .KKWWK .KWWWW .KWKWW .KWWWO KKRRRR KKRRRR KKWWWW KKWWWW K.WWWW ..WWWW .OOOO.'},
   {name:'a butterfly',line:'Mary: Picture this, but in Lisbon.',half:1,art:'.....K VVVV.K VPPVVK VPYPVK VPPPVK VVVVVK .OOOOK OOYYOK OYYYOK OOYYO. .OOO..'},
-  {name:'Sam',line:'All of him, for once.',half:1,art:'B..B.. BB.BBB BBBBBB BBBBBB OOWWWW OKKKKW OKBWKK OKWWKW OKKKKW OWWWWW .PWWRR .WWWWW ..YYYY'},
+  {name:'Alice',line:'The real one. Everyone else is a copy.',half:1,art:'..RR.. ..RRRR .YRRYR YYYYYY YYYYWW YYWWWW YYWGWW YYWGWW YPPWWW YYWWRR YYYWWW YYBBBB YYBBBB'},
   {name:'a flat white',line:'Coffee first. Still.',art:'...P..P..... ..P..P...... ...P..P..... BBBBBBBBB... BNNNNNNNBBB. BNNNNNNNB.BB BWWWWWWWB.BB BYYYYYYYBBB. BWWWWWWWB... .BBBBBBB.... WWWWWWWWWWW. .WWWWWWWWW..'},
   {name:'a hot air balloon',line:'Isla: Not without my Gore-Tex.',half:1,art:'...RRY ..RRYY .RRRYY BRRRYY BRRRYY BRRRYY .BRRYY ..BRRY ...BRY ...K.. ...K.. ...NNN ...NNN'},
   {name:'a pineapple',line:'Gerald: Adequate.',half:1,art:'..G.G G.GGG GGGGG .GGGG ..GGG .YYOY YYOYY YOYYO OYYOY YYOYY YOYYO .YYOY ..OYY'},
@@ -102,38 +107,20 @@ PICTURES.forEach(p=>{p.rows=p.art.split(' ').map(r=>p.half?r+[...r].reverse().jo
 
 /* ---------- rules (no DOM in this section) ---------- */
 const UNDOS=3, EXTRA=6;
-function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const around=(i,W,N)=>[i-W,i-1,i+1,i+W].filter(j=>j>=0&&j<N&&!(j%W===0&&i%W===W-1)&&!(j%W===W-1&&i%W===0));
-// A level is a picture whose squares all have a colour, and just as many Sams of each colour, mostly on the wrong squares.
-// lv.home[i] is the colour of square i (-1 for no square); lv.start[i] is the colour of the Sam who begins there.
-function deal(L,seed){
-  const pic=(L-1)%PICTURES.length,rows=PICTURES[pic].rows,r=rng(seed),W=rows[0].length,H=rows.length,N=W*H;
-  const home=rows.join('').split('').map(c=>LETTERS.indexOf(c)),near=home.map((_,i)=>around(i,W,N).filter(j=>home[j]>=0));
-  const start=Array(N).fill(-1),left=LETTERS.split('').map((_,c)=>home.filter(h=>h===c).length),big=Math.min(6+L*.5,12);
-  let settledIn=0;
-  // Seat them in bunches, the colours that are hardest to place first. Few start on their own colour.
-  for(;;){
-    const free=home.map((h,i)=>i).filter(i=>home[i]>=0&&start[i]<0);if(!free.length)break;
-    const ways=left.map((n,c)=>({c,n,room:free.filter(i=>home[i]!==c)})).filter(w=>w.n);
-    ways.forEach(w=>{w.at=Math.pow(w.n/(w.room.length+.5),2.5)*(.4+r())});
-    ways.sort((a,b)=>b.at-a.at);
-    const w=ways.find(w=>w.room.length);
-    if(!w){free.forEach(i=>{start[i]=home[i];left[home[i]]--});break}
-    const apart=(i,mine)=>!near[i].some(j=>start[j]===w.c&&!mine.includes(j)),clear=w.room.filter(i=>apart(i,[])),spots=clear.length?clear:w.room;
-    // no gap left to keep two bunches apart: let a few of this colour start at home instead
-    const own=clear.length||settledIn>=home.length*.2?[]:free.filter(i=>home[i]===w.c);
-    if(own.length){const i=own[r()*own.length|0];start[i]=w.c;left[w.c]--;settledIn++;continue}
-    const bunch=[spots[r()*spots.length|0]],size=Math.min(w.n,3+(r()*(big-2)|0));
-    for(let k=0;k<bunch.length&&bunch.length<size;k++)for(const j of near[bunch[k]].slice().sort(()=>r()-.5))if(bunch.length<size&&start[j]<0&&home[j]!==w.c&&!bunch.includes(j)&&apart(j,bunch))bunch.push(j);
-    bunch.forEach(i=>{start[i]=w.c;left[w.c]--});
-  }
-  return {L,pic,W,H,N,home,start,near};
+// A level is a picture whose squares all have a colour, and just as many Alices of each colour, mostly on the wrong squares.
+// home[i] is the colour of square i (-1 for no square); start[i] is the colour of the Alice who begins there.
+// `seating` has one letter for each square of the picture, in reading order: who sits there at the start.
+function board(pic,seating){
+  const rows=PICTURES[pic].rows,W=rows[0].length,H=rows.length,N=W*H;let k=0;
+  const home=rows.join('').split('').map(c=>LETTERS.indexOf(c)),start=home.map(h=>h<0?-1:LETTERS.indexOf(seating[k++]));
+  return {pic,W,H,N,home,start,near:home.map((_,i)=>around(i,W,N).filter(j=>home[j]>=0))};
 }
-// s.at[i] is the Sam on square i (-1 for nobody); s.bowl holds the ones waiting. A Sam is a number; lv.colour gives the colour.
+// s.at[i] is the Alice on square i (-1 for nobody); s.bowl holds the ones waiting. An Alice is a number; lv.colour gives the colour.
 function newState(lv){return {at:lv.start.map((c,i)=>c<0?-1:i),bowl:[],cap:lv.cap}}
 const copy=s=>({at:s.at.slice(),bowl:s.bowl.slice(),cap:s.cap});
 const settled=(s,lv,i)=>s.at[i]>=0&&lv.start[s.at[i]]===lv.home[i];
-// The bunch a Sam belongs to: everyone of that colour joined up side by side, nearest first. Those already home stay put.
+// The bunch an Alice belongs to: everyone of that colour joined up side by side, nearest first. Those already home stay put.
 function bunch(s,lv,i){
   if(!(s.at[i]>=0)||settled(s,lv,i))return [];
   const c=lv.start[s.at[i]],out=[i],seen=new Set(out);
@@ -159,22 +146,94 @@ const won=(s,lv)=>lv.home.every((h,i)=>h<0||settled(s,lv,i));
 function choices(s,lv){const seen=new Set(),out=[];lv.home.forEach((h,i)=>{if(h<0||seen.has(i))return;const b=bunch(s,lv,i);b.forEach(j=>seen.add(j));if(b.length)out.push(i)});return out}
 const lost=(s,lv)=>!won(s,lv)&&!choices(s,lv).some(i=>plan(s,lv,i).ok);
 
-// Seeds and bowl sizes for the first 72 levels, picked by test players so that every one can be won and they get
-// steadily harder. They only suit the rules above, so changing how levels are made means picking again.
-const PICKED='226:12 187:17 10:21 94:16 206:10 18:17 216:13 136:12 16:11 147:13 78:12 37:15 30:12 256:13 70:11 222:15 31:14 219:13 197:12 53:17 9:13 180:14 140:12 160:13 196:12 158:12 245:12 172:14 113:12 45:12 39:12 15:13 228:12 60:14 59:15 26:14 180:12 163:15 54:11 210:11 1:14 254:12 103:12 223:13 165:13 36:12 7:13 156:14 95:11 45:12 131:11 125:14 77:12 192:13 238:10 11:14 14:12 212:12 1:12 131:15 171:12 235:9 178:11 146:12 179:12 181:11 93:13 79:13 132:13 43:12 23:13 225:13'.split(' ').map(p=>p.split(':').map(Number));
+// The levels: bowl size, then who sits where. Each one was picked by test players, so that it can be won and they get steadily
+// harder. They are written out in full, so every browser deals exactly the levels that were checked.
+const LEVELS=`
+12 GRRRRRWWWRRRRRWWWWRRWWRRRGRGRRRRRRGRGGRGGGRGGRRRGRRGRGRRGGGGRGGGGGWRGRWWRR
+17 PPPPPPNNNNRRNYNNPRNNNNNYPNRNNNNNPYYNNYNNPRPPPPYYPPRNPPNPPPPPPNNPPPPPPWNWPNPYYYYY
+21 WWWWKWWWWWWKKKKYWWKWKKKKKYYKWWWKYKWWWWKKKYWYYWWKKKKKKYWYYKKWKKWKKYWWKKKYYYKKWWWWKYYYYKWWKWWWWWKW
+16 KKKRRRRRGGGKKKKRGGKGKKKRYKKGGKYYYYKKGGYYKRKGGKKYGKGKKKKYGKKKYKRRGKKRKKKYKRKRRKYYRRKKKYYY
+10 WRRWWWGGRRRRGGWWGGGRRRRGGRWGGRRWRWRWGRRWGRRWWRRWRRRWGGWWWWRWWWWWKGRRRGRRRGGGGGRRRRGRRGRRRRRWRRKKWWWWKWWWRWWWWWWWRWWRRWWW
+17 BBYYYGBBGGGGYYYBGGGBYYYYYBBBBYYYGYGGWGGGYKKKGYYYGGKKKKKGGGGKKKGKGGGGWKGGGGKGGGWWGGGGGYYYYYBBGBBYYYYBBBGGBGGGGGGGGGGG
+13 OOOOOOOOOWNWWOOOOOWWWOOWWNOOWWWWWOOWWNNNOONNNOOWNNOOGOONNNWWNNOPGOONNKWGGOOPOOWNGKKKGPPPWWOONOOKKPWWOKKONNKKONNNNN
+12 PPPPYYYYYRNYPPYYRPNNYYNNYYNNYYYNYYYYNNNYNNPYYYPPPPNWNNNNYPPPPWPPRPPYWWPYWWPPWWWWPRPPWWPPPP
+11 OOOOWWYYYYYOYYYYOYYOYYOOOYYYOOYOOYYOYYYOOOYOOYYWYYYWOOYKOOYOOYYOYWYOOYOOYOYYYYYYOYWWWW
+13 KWWWWWWWOWWWWWRWOOOWOOOWWKKKOWOOKWWKWKKRWWKWWKKKWRKKKWWWKWWWWKKKWKWKWWWWWRKKRWWWWKRRRRRKWWWWKKKRRRRWWWWKKKKRKKKWKKKKRKKKWWWWKKKK
+12 VPKKOOVVOOKKKKOOVVYYOOKOKKVVOYYYOVOOKKVVOOYVYYYOVPOOOOOOYYYYPPYYOVKVVVPPOOYVVKKVVPPOOOVVVVKKKVPPOOKPVVVVPPPVVV
+15 YYYYYYYYYWYYPYYWWWWWYWWWGRWWWWWBYPWWWRRGGYBBWWWWYYYGYYBYWWWWYYYYWYYPWWWWYYYBYYYPWWRWBBBBYYBYYWRRRBYBBYBYRWRRRYYYBBYRRRRRYYYYWYYYRRRWWYYYWWYRRR
+12 BBNBWWNNWWWWWWBWWBWWBBBWWWWWWPWWBBWWWWPPPNBNBWWWWPNNNWWWNWWNPYBBBBNNYYYYYNNBBBBYBBBBBBBBBWBBBBB
+13 NNRRBBNNRRRRBBNYNRRRBBYYRYYYYRBBBYYRRYYNRYRBBKKRRYNNRRRRYRYRYNYRRRKKYYYYYRRYYRYYNNYRYRYRYRRRRBRRRRRR
+11 GYYYYYOOOYYYYYYYYOOOYYYOOOYYYYYYYGYYYGGGYYYGYOYGGGOGGGOGGGYYOOYGYOGGYGYGGYOOYOGGGYGGOYOOYYGGYGYOYYGYGGYGGGGY
+15 WWWWWOOWWWWOOOOWWWWOWWWOOWWOOWOPOPWOOWWWOOPPPPOOOKWOWWPWWWKKOOOOWWPWWWKOOOWWWWOPPOOPOKKOWWPOOOOWKOOOPOOOWWOPPOPOOOWOOOKOOOKK
+14 PRRRPPPRPPPPPBPPPPPKPPPBPPPRPPPBPPGYPRRRKKKGGGGRRRRKKKKGGGKKRRPKKKPGGPPKRRPKBPPKKPKKKPPKBKKKKKPKKRRRBBBKKPPPYBBRKKKGGPPPBBPPKKKKKKPKPPPP
+13 BBBBVVKKKKBBKKVVGKBWVKKKBVBBRVVVBBYYVVBBRVVVBBYYVVVRBVVVBYVBBBBBBBBYVBRRRRRBYYBBBBBBBKBBBWWBBBBBBBVBVBWBBBBBBBGBBBKB
+12 RBBRBBBBBBRBRRRRRRBBRRGRYYRRRBRRRRYYYYRRWRRRRYYYRRRWWRRRRRYRNNWWWRRRRRGGGGRGGRYRRRGRNNRKRRRKRYRRROOORRRRRRRBOOORRRRRRRRRBBBR
+17 OOOBBBWWOWRWBBBYWRRRWWWBYYWWWRWWWWOYYYGRROOWWWOYYYGRWOYOOOORYYGGGYYOOORRRGGGGYYYORRRRGGRGYYWRRRGRRRYROORBGRRRORR
+13 VVVVVVVVVVVVVVVVVVVGVVVVVVVVYVVVVVVRVVVVVVRRVVPVVPRPPPRRRRRGGGRVPRVRRRPPVGVGGGRRRPPGGVGGVWRWYVGGPGWWWWPPPG
+14 VPPPVVBBPPVPVPBVBVPBVPPPBVVBBBBVVPBVVBBBBVVPBBBVBBBPPPBVBVVVVVVPBBBVVVVVVVPVVBVVVVVPPRPVVVBVVPVVVRKVVPVVVVVVWWWWVVVPVKVVVWWVVVVV
+12 OKKKKKKKBBBKOKKKOOOBBBKKOOBBOOOBBBKKKKBBBBRRBRKOOOKOOOROOWBOOOKOOKOOOWKOOOKKBOOOOWKKBBKKKWWWWWKOOBBBOYYKBBKOOBOOOYYOOBOOBBOOOYYYOOOOBOOOOOYOOOOOOO
+13 BWWBBBBWWBGGRBBBWBBBGBBBWWBWBBWBBBBBWBBBWBWBBBBBBRBRRBGBBBYYYYRRROORRRYYYYRBBOYRRRYYYBYYYOYRRRYRYYYYOYYBRRYYYOYYBBBBBB
+12 RRRRGRWRWRWRRRRRRWWRRGRRGRRRGGRRRGGRRGGGGGRRGGWGRGGGRGGGRGRRGWRGRRRRWWRWWW
+12 PPPPPPNNNYYNNPPYYNNNNNNYYNNNNYNNNWYRNNNYPPPPRRRRPPPPPNNRNPPPPNNWNPPPYPPPNPYYPPPP
+12 YYYKWWWWWWKKKKKKWWWWKYKKKKKKWWWKKKWWWWWYYWWKKKKWWWKYYYWKKKWKKKKYYYWWKYYKYYKKWWWWYKKKYKWWKWWWWWWW
+14 YYYYKKRRKYKKGKRRRKKGKKKRRKGKKKKRRKKGKKRRGKKKRRKGGGKKKRKGGKKKRRGGGKKYKKKYGKKKYYKYGGYYYYYY
+12 WGWWWWRWWGRRRWWWWRWWGRRKWWGGWRRWGGGWWRRGWRRGGGGRRRRGWWWWWGWWWWGGRRRKRGRRGWRRRRWRRWRGRRWKRRGGGGRRRRRRWWWWWRKRRRRRRWWWWWWR
+12 GYYGBBKKGGGGBBKKGGGGBGYKYYYYYYKKYYGYGYYGKKYYYGGYGGKKYYGYGGWKKKGGGGBGWGGGGGGBGGWWGGBGGBGYYGBBBBBBBYYYYBBGGGGGGGGGYGGG
+12 OOOOOOOOOKKKNOOOOOWOKOONPPOONWWOKOONPPPGOOWWKNNNNPGGWOOKKNNNONOWWOONNKNONNNWWWWNNKOOOWWWWWNNNGOOWWWWNNOGGOWWNOOOOW
+13 PPPPNYYYYNNNYYYNYYNYPYNYYYNYYYNNYYYYNNYPPPPPYYNNNNPPPWWWPNPNPPWWYPPPWWWWRPRPWWRPRPPWYPPPPP
+12 OOOOYYYYWYYOOYOOOWYOYKOYOYYYOOYWYYYYOYYOOOYWWYYOOYYYOOYYWWWOOYYOYYYYWYOOOYOYYYYYOYOOOY
+14 RWWWWWWRWWWWWRWWRRWWRRRWRRRWKWKKKWWRWKKWKWKWWRRRWWKKKWWWWWKWWRWWWWWWWWWKWKWWWKOOOOKKKKKOOWWWKKWKKKWKWWWKKKOKKWKKKKKOOOKKKKKKKKKK
+15 OOPPPPOOYYYYPVVKKOYOYYYOPVVVKPOOOKOOPVVVKPOOOKOOKKKKPPPOYOOOKKKVVPYYVVKKKVVVPYOOVVKKVVVVVYOOOVYYOVVVVOVVYOOVVV
+13 YYYBYYGYYYYYRYYRPYWWYWRRRYRRWWWWWBRRRRYYPYWWWBRRYYYPPYYYBBWRYYRYYBYYWBWWYYRRYBYYWWWWWRRBBBYYWWBWYYGYYYGYWWBBBYGYYYYWWWYBWWWWYYYYWWYWWWWWWYYRRR
+12 WBWWYWWWWYWWPPWWWWYWWPWWWWWWWPWWBBWWWNBWNNBBBNWWNBBNNBBBNWWNNPPBBBBNWWNNNYYBBBBBBYBBBBBBBBBYBBB
+15 YYRRYYYYRRRRYYYYYYRBRYYYRRYYRRRBYYNRRKBBBBBBYNNRRKBBBRRRNNNRKKBRRRRNNNRYYRRNNRRYRRNRRRRRRRRYYRRYYYYY
+11 YYOYYYYYOOYYYOOYYOYYYYYYYOOGYYYOYYYOGGYGYYGGGGYGGGOYGGYYGGYYOGYGYYGYOYGGGYYGYOOOOYGGGGGOYYOOGYGGYGGYOOGYGGGY
+11 WWWWOOKPOWWOWWWOOWWOWWWOOWWWOWOOWWPPOOWKKOPWOWPPOKOWWWWWOKOPPOWWWWWWWKOPOOKWWWWWOOOPOOOKWOOPPOPOOKOOOPOPPWWOOOOOOOWOOOOOOOKO
+14 PPPPKPPPPBPPYPPPBPPPPPRRRPPPRRPPRRRRRBBBRRRKKKRRRBBGRPKKKKKRKKPGRPPKKKPKKPPGKPPBBPPPGPPGKKYKKKPKGGGGKKKBKKRKKGGGKKBBPPKKKKPPKPPPPPKKKPPP
+12 BBBBGVVVVKWWWBVBVVKKKWBBVVBBKKBBBBVVVVBBBKKKBBVVVBGBRRBYBKVBBBBRBBBKVVVVRRRRRBBBBBBBYYBBBKBBBBBYBYVVVBYBBBBBYBBBBYBB
+12 RYYYYYWWRYYRRRWWRRRYRRNNWWRRRBRRRGBRRBBRRRGGRRORRRRGGGRRRRORRRGGBBRRRROOORBRBBKKNNRRORBRBRRRRRRRRRBBBRRRRRRYBBRRRRRRRRRRRYYY
+13 OOOOBBROOOOOBOOOWWRRRRRGGOWWWRRWWWGGOORWWBWWWWRGROYWBBWWWRRRWOYYBBYWRRRRROYYGYYYYRRRYOYYGYYYYYYOYGGGGRRRRRGGGRRR
+13 VVVVVVVVVVVVWVVVVVVVWWWVVVVGVVVVWVVVVVVVVVVVRVVYVRRRGGGGGGGRRRRVWGVGGVRPVRVRRRYGGVVPPRGGVPRRRVPPGPPPPRPPPP
+12 PPPBBVPPPBBBVBPPPBBBBBBPPPVPVVVVVVPVVPPPPVVVBBBVVPPPVVBVBBVVPPVBVBWVVBBVVBBVVVVVRVBBBVBVKKVVVVVVVVVWWVVVVVVVWWVVVRVVVVVVPVVVVWVV
+13 BBWBBBOYYYBBOWOOOOOBYOBBOWOOOOOYYYKOWWWKKKKKKYKKOOOWKKKOOOKOOOOWOOOKOOKKOOOOKKROOBKKKBBKKKRRBBKKBBBBKOKOOBKOBBOOORKOOBOOBBBOOOKKOOOOOOOBBBBOOOOOOO
+14 YBBBYBBBBGBBBYYBBYBBBGBBBYYOOOOOBBWBBGBBBOBBGBWWWBBBRBBBBRWWWWWRRRRBBRYYWBBBBRBRBRYYWBYRRRYRRRYWYYYRYYYRYYYYRRYYYYBBBB
+11 RGRRRGRRGRRRRRGRWRRRRGRRRRRRGRRRGRRRGGGWWWRWGRRRRRWWWWGGGGRWWRGRGGGWGGGGRG
+12 PPYPPPYYNNYYYNNYYNNWRNNNNYNNWNNNNNNYNYNNPPPPPPPYPRRRRNNNPPRPPNNPPPPPPNPPPPPPPNPP
+11 WWWYYYYYKWKYYKKKYWWWKWWKKKKWKWWKKWWWWWWKKWWYKKWWWWKKKWWYYWKKWKKKKWWWYKKKKWKKWWWWKKKKKYWWWKYYYYYW
+14 GGKYYYYYGGKKYKYYGKKYKKKYGKKYYYKYGGGKKKYYKKKGKRRRGKGGGKKKGGRKKKKKKKKKKKRKRKKKKRKRRRRRRRRR
+12 WWWWRGKWWRWGRGGWWGGGRRRGGWWWWRRKWWWWGRRWRRRKWWWGWRRWWWWWGWRWWWWWRRRGGRRRGGGGRKRRGGGGRWRRRGGRRRWWRRRWWRRRWRRRRRRRWWRWWWRR
+13 YYYYYYYYGGGGYYBYGGGGGGBKGYYYYYYYGKGGGGYGKKBKGGGWGGKKBBYYWWGGKKGGGGBGWGGGGGGGBGGBGKYGGBBBBBGKYYYBBBBKKKYYGGGGBGGGYGGG
+10 OPOOPPOOOWWWWWOOOOWONOOWWNOONNNOWOOWPNNNKOWWWOOWPPGGKOOWWNKKKNWGKOOWONKKNNWGKOWNONNKONGGWWNONNOONNWWOONOOONOOONNOO
+14 NYYYNNNYYYNNNNNYYYNPYYYNNNYNPYYYNYYYYYNNYPPPPPRRNPWWPPPPYRPWWWPPRPPPWWWPPPPWWWYPYPWPYPPPPP
+12 YOOOWWYYYOYYOYYWWYYOOYOOYYYYWWYOOYYOOOYOOOYYYYYOOYYYOOYYOOYOWYYOYYKYOYYWWYOOOYYYOYOOOY
+12 WWKWWWWWWRWWWWWWRRRWOKWWWRRRKOOKKKWKRKKKOOKWWKRRKWKKKWWRKWWKWWKWWWWWKWWOWWKWWRWWKKKOOOKKKWWWKKWKKKRRWWWKKOKKKRKKKRKKKKKWWWWWKWWW
+12 VOKKPPVPYOOOKVVPOYPYYVVOKVVVOOPPVVVOOVVVOOPPVVVOOOOOOYYOOOOOVVVYYYKKKPKKOOYYYKKVPPKOOOYYYKVVVPKKOOYVVVVPKKKVVV
+13 YYYYYYYYYGYYPYYWWPYYYWWYWWWWWYWWWWWWRBBBBYWWWWRRRRBBYYYYWWRRRYBBBRRRWPRRYYYBYYYYYPBRWYRRRYGYYYBBBYRYYGGYWWBBWRYYYYYWWWYWYYRYYYWWWWWWWYRRYYYWWW
+12 WBWBNYWWWNWWWPPWBBBWWBYPWWWBBBBWYYYWWWBBNNNNNWWWWBPBBNNNWWWWBPPBNNNNWWWWWWWYBBBBYBBBBBBBBBBWBBB
+9 YYRRBBYYRYRRBBBYYRRBRYBBRRBKRBBRYYBRRNNKKRRKYYRRRYYYNYRRYYYRYYYNRYRNNRYYNRRNNRRYRRNNRNRRYYRRRRYYRRRR
+11 YYOYYGYYYOOOYYOYYYOYYYYYOYOOYYYYGYYYGGYOOYGGGGGOOGGGGGGYOOYYGGYGYOOYGYYGOYOOYGGGYYOGOYGGYYYYGGGGYGGYYYYGGGGY
+12 WWWWWOKWOWWOOWWOOWPOWWWOOWWWOPWOWWWOOOWOOPWWKWOOOOOOPPWWOKOPOOOPPOWWOKKOKOWOPPWWOOKOOWPOPPOOKKOPPOOOOPOWWWOOOOOOWWWWOOOWWWWK
+12 GGPPGGPPPPPPBBBPRYPPPPBBRRRKPPPPGGBRGGGRKKKBKKKKGGKRKPPBKKRRKKKRKPPKBPPRRPGKKPPKKPPPRPPKKBKKKPPPRRKKBBKKPKKKRRKKPPYPPPKKKRRPPPPPPPPKKRPP
+11 BBBBKVVVYYVVVVKKVBYYYVVBBKBBBVVVBBBKBKBBVVVVBBKKKBRBVVVWWRKBBBBBBBBRKKBBVVVBGRRBBBBBBRBWBBBGBBBBBRBBYBVWBBBBRBBYYBBB
+13 RRBRBGRBBBBBRNRRRRRBRRNNRRRRBBRRRRKWBRRRYRGGWWWBBRRYRRGRRRWRBYYYYRRRORWRBBYYYRYROORGRRRYRRYRRRRRROOGGGRRRRRRORNRRRRRRRRRKRRR
+13 WGGGGGWWWWGGGYYYYYOGGWYYYYYYYOOWWWRRYYYYYOWWWRRRRBYYBBOWROORRBOYBOOORROGBBOWWWWRRROGRBORGWWOGRRRRRRRWRROORRRRROO
+13 VVGGVVVVVGVVVVVVVVVVWVWVVVVVWWWVVVWVVVVVYVVVVVVVPYRRRRRRRPPRPPRVRVVVGVPRVRPPVGVGGGGRRRPPVGGGGVVRPPPPGGGVRR
+12 WPBBBBBPPVBBBBPVPPPVPBBBPVVVPPPVVBPVVBBPPVVVPPBBVBBBVBVVVBVVBBVBVPPVVVVVVBBVVPVVPVVVPVBVWWVVVPVVVVVVVKVVVVVVRVKVVVPVVVVVRVVWWWVV
+13 BKKKKKKKKKWBBBKOOOOKWWBOBOOOOOOOKKBBRBBBKKKKKKBRRROOBOOOOKBOOWOOOYOOOYBOOKOOOOWOOYBBKKKKWBBYYYBOKKKKWBBOOYBOOKOOWOBOOYOOKKOOOBBBOOOOOBOOOOBOOOOBOO
+13 BYYBBBBBWWBBBBBBWWWWRBBGBBBRBOOBBBBBRRRBBOBBBBBBRBBBBRBBBBOYYYRRRRYYYYOBYRRRRRBYYYOWYGRYYGGBYYWWWYYYRRRWWYYYYYYYBBBBBB`.trim().split('\n').map(l=>l.split(' '));
 function makeLevel(L){
   // after those, the last two rounds come back, first in the mirror and then as they were
-  if(L>PICKED.length){
-    const lv=makeLevel(25+(L-25)%48),round=(L-25)/48|0;lv.L=L;if(round%2===0)return lv;
+  const past=L>LEVELS.length,n=past?25+(L-25)%48:L,[cap,seating]=LEVELS[n-1],lv=board((n-1)%PICTURES.length,seating);
+  if(past&&((L-25)/48|0)%2){
     const flip=a=>a.map((_,i)=>a[(i/lv.W|0)*lv.W+lv.W-1-i%lv.W]);
-    lv.home=flip(lv.home);lv.start=flip(lv.start);lv.near=lv.home.map((_,i)=>around(i,lv.W,lv.N).filter(j=>lv.home[j]>=0));return lv;
+    lv.home=flip(lv.home);lv.start=flip(lv.start);lv.near=lv.home.map((_,i)=>around(i,lv.W,lv.N).filter(j=>lv.home[j]>=0));
   }
-  const lv=deal(L,L*7919+PICKED[L-1][0]);lv.cap=PICKED[L-1][1];return lv;
+  lv.L=L;lv.cap=+cap;return lv;
 }
 /* ---------- end of rules ---------- */
 
 /* ---------- drawing ---------- */
-const INK='#1f2f2b',HAIR='#b0481c',SKIN='#ffd9c0';
+const INK='#1f2f2b',HAIR='#f3d27a',SKIN='#ffe3cf';
 // Every colour has its own shape, printed on its crowns and pressed into its empty squares.
 const ring=n=>Array.from({length:n},(_,i)=>[Math.sin(i*2*Math.PI/n),-Math.cos(i*2*Math.PI/n)]).flat();
 const COLOURS=[
@@ -191,27 +250,32 @@ const COLOURS=[
 const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
 const pointsOf=(cut,x,y,k)=>cut.map((v,i)=>(v*k+(i%2?y:x)).toFixed(1)).join(' ');
 
-// A little Sam, mostly head: red hair, round glasses, and a paper crown and hoodie in his colour.
+// The bow: in her hair, on the cards, and for the score. It fills a box 40 wide and 18 high.
+const LOOPS='M20 9.500C15 2 6 .8 4 3.200 2.200 6 2.200 13 4.200 15.800 6.200 18 15 16.800 20 10.500ZM20 9.500C25 2 34 .8 36 3.200 37.800 6 37.800 13 35.800 15.800 33.800 18 25 16.800 20 10.500Z';
+const bow=(col,line=INK)=>`<path d="${LOOPS}" fill="${col}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 7.500 13.500 9M8.500 12 13.500 10.700M32 7.500 26.500 9M31.500 12 26.500 10.700" stroke="${line}" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round"/><circle cx="20" cy="10" r="5" fill="${col}" stroke="${line}" stroke-width="1.8"/>`;
+const bowSVG=(col,line)=>`<svg viewBox="0 0 40 19" aria-hidden="true">${bow(col,line)}</svg>`;
+// A little Alice, mostly head: long blonde hair, green eyes and rosy cheeks, with a big bow and a jumper in her colour.
 // Moods: lost (on the wrong square), up (picked up), wait (in the bowl), home.
-function samSVG(c,mood){
-  const {c:col,cut}=COLOURS[c],st=`stroke="${INK}" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round"`,mark=c===7?INK:'#fff';
-  const eye=x=>mood==='home'?`<path d="M${x-2.200} 25.800Q${x} 22.800 ${x+2.200} 25.800" fill="none" stroke="${INK}" stroke-width="1.500" stroke-linecap="round"/>`:`<ellipse cx="${x+(mood==='lost'?.7:0)}" cy="${mood==='wait'?24.200:25.200}" rx="1.500" ry="2" fill="${INK}"/>`;
-  const mouth={lost:'<path d="M17.500 32H22.500" fill="none" stroke="#8a3a2c" stroke-width="1.600" stroke-linecap="round"/>',wait:'<path d="M17 31.200Q20 33.400 23 31.200" fill="none" stroke="#8a3a2c" stroke-width="1.600" stroke-linecap="round"/>',
-    up:'<ellipse cx="20" cy="32" rx="2.600" ry="2.400" fill="#8e2430"/>',home:'<path d="M15.800 30.600Q20 35.600 24.200 30.600Z" fill="#8e2430"/>'}[mood];
+function aliceSVG(c,mood){
+  const {c:col,cut}=COLOURS[c],st=`stroke="${INK}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"`,mark=c===7?INK:'#fff';
+  const eye=x=>mood==='home'?`<path d="M${x-2.7} 25.6Q${x} 22 ${x+2.7} 25.6" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`
+    :`<ellipse cx="${x}" cy="25" rx="2.9" ry="3.5" fill="#fff" stroke="${INK}" stroke-width="1.1"/><circle cx="${x+(mood==='lost'?.6:0)}" cy="${mood==='wait'?24.3:25.4}" r="2.2" fill="#2fa35c"/><circle cx="${x+(mood==='lost'?.6:0)}" cy="${mood==='wait'?24.3:25.4}" r="1.25" fill="${INK}"/><circle cx="${x+1}" cy="${mood==='wait'?23.3:24.3}" r=".7" fill="#fff"/>`;
+  const mouth={lost:'<path d="M17.800 31.200Q20 32.300 22.200 30.700" fill="none" stroke="#b4473f" stroke-width="1.6" stroke-linecap="round"/>',wait:'<path d="M17.3 30.8Q20 33 22.700 30.8" fill="none" stroke="#b4473f" stroke-width="1.6" stroke-linecap="round"/>',
+    up:'<ellipse cx="20" cy="31.6" rx="2.2" ry="2.1" fill="#b4303f"/>',home:'<path d="M16.4 30.2Q20 35 23.6 30.200Z" fill="#b4303f"/>'}[mood];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 40 40" aria-hidden="true">
-  <rect x="4.500" y="7" width="31" height="30.500" rx="9" fill="${col}" ${st}/>
-  <g transform="translate(20 25.500) scale(.86) translate(-20 -25)"><path d="M9 17Q4.500 19 6 23 4 26 6.600 29 7.500 33 12 34L28 34Q32.500 33 33.400 29 36 26 34 23 35.500 19 31 17Z" fill="${HAIR}" ${st}/>
-  <ellipse cx="20" cy="25.500" rx="11.200" ry="10.300" fill="${SKIN}" ${st}/>
-  <circle cx="11.800" cy="30" r="1.600" fill="#f58a8a" opacity=".6"/><circle cx="28.200" cy="30" r="1.600" fill="#f58a8a" opacity=".6"/>
-  ${eye(15.300)}${eye(24.700)}<g fill="#fff" fill-opacity=".25" stroke="#5b2a16" stroke-width="1.800"><circle cx="15.300" cy="25" r="4.100"/><circle cx="24.700" cy="25" r="4.100"/></g><path d="M19.300 24.500Q20 23.900 20.700 24.500" stroke="#5b2a16" stroke-width="1.500" fill="none"/>${mouth}</g>
-  <path d="M5.500 19.500Q20 14.500 34.500 19.500L37.500 4 29 9 25.300 1 20 8 14.700 1 11 9 2.500 4Z" fill="${col}" ${st}/>
-  <polygon points="${pointsOf(cut,20,12.800,3)}" fill="${mark}" fill-opacity=".92"/></svg>`;
+  <rect x="4.5" y="7" width="31" height="30.5" rx="9" fill="${col}" ${st}/>
+  <g transform="translate(20 25.8) scale(.88) translate(-20 -25)"><path d="M20 11.5Q7 11.5 7 25 7 31 5.800 35.200 10 36.500 13 34.500H27Q30 36.500 34.200 35.200 33 31 33 25 33 11.5 20 11.5Z" fill="${HAIR}" ${st}/>
+  <ellipse cx="20" cy="25.8" rx="10.4" ry="9.6" fill="${SKIN}" stroke="${INK}" stroke-width="1.4"/>
+  <path d="M9.4 26Q8.500 15 20 14.5 31.500 15 30.6 26 29.500 20.500 22.500 18.200 18 22 11.500 21.800 9.900 23.500 9.4 26Z" fill="${HAIR}"/><path d="M9.600 25.500Q10 23 11.500 21.800 18 22 22.500 18.200 29.300 20.500 30.400 25.500" fill="none" stroke="${INK}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="12.700" cy="29.6" rx="2.3" ry="1.7" fill="#ff7f8c" opacity=".85"/><ellipse cx="27.300" cy="29.6" rx="2.3" ry="1.7" fill="#ff7f8c" opacity=".85"/>
+  ${eye(15.7)}${eye(24.3)}${mouth}</g>
+  ${bow(col)}<polygon points="${pointsOf(cut,20,10,2.7)}" fill="${mark}" fill-opacity=".95"/></svg>`;
 }
 const MOODS=['lost','up','wait','home'];
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);return c};
 const picture=(svg,tint)=>{const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(svg);const cv=canvas(144,144);im.onload=()=>{const t=cv.getContext('2d');t.drawImage(im,0,0,144,144);if(tint){t.globalCompositeOperation='source-atop';t.globalAlpha=.62;t.fillStyle=tint;t.fillRect(0,0,144,144)}};return cv};
-// Once he is home a Sam takes on the colour of his square, so the finished parts of the picture stand out.
-const FACES=COLOURS.map((_,c)=>Object.fromEntries(MOODS.map(m=>[m,picture(samSVG(c,m),m==='home'?COLOURS[c].c:'')])));
+// Once she is home an Alice takes on the colour of her square, so the finished parts of the picture stand out.
+const FACES=COLOURS.map((_,c)=>Object.fromEntries(MOODS.map(m=>[m,picture(aliceSVG(c,m),m==='home'?COLOURS[c].c:'')])));
 function outline(g,cut,x,y,k){g.beginPath();for(let i=0;i<cut.length;i+=2)g[i?'lineTo':'moveTo'](x+cut[i]*k,y+cut[i+1]*k);g.closePath()}
 function box(c,x,y,w,h,r,fill){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill()}
 
@@ -221,8 +285,8 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let level=store.get('swap_level',1),best=Math.max(store.get('swap_max',1),level),stars=store.get('swap_stars',{});
 let lv,S,G,history=[],undos=UNDOS,help=0,over=false,run=0;
-let cv,g,backdrop,sams=new Map(),held=null,shake=0,reveal=0,clock=0; // sams: where each one is drawn, and his hop if he is mid-air
-const YUM=['Mine!','Home.','Budge up.','Sam: After you, Sam.','Comfy.','Is there pasta?','That\'s my square.','Bev: Stunnin\'.','Swapsies.','Al dente.','Sam: Thanks, Sam.','Room for one more?'];
+let cv,g,backdrop,alices=new Map(),held=null,shake=0,reveal=0,clock=0; // alices: where each one is drawn, and her hop if she is mid-air
+const YUM=['Mine!','Home.','Budge up.','After you, Alice.','Comfy.','Is there pasta?','That\'s my square.','Bev: Stunnin\'.','Swapsies.','Lovely.','Thanks, Alice.','Room for one more?'];
 const later=(f,ms)=>{const mine=run;setTimeout(()=>{if(mine===run)f()},ms)};
 const blend=(a,b,f)=>a+(b-a)*f;
 
@@ -233,7 +297,7 @@ function measure(){
   const n=cap<8?1:cap<21?2:3,rows=Array.from({length:n},(_,r)=>Math.floor(cap/n)+(n-1)-2*r);
   for(let k=cap-rows.reduce((a,b)=>a+b),r=0;k;r=(r+1)%n){rows[r]+=Math.sign(k);k-=Math.sign(k)}
   const slot=Math.min(blend(29,38,f),(w-54)/rows[0]),bowlW=slot*rows[0]+30,bowlH=slot*n*.94+blend(26,34,f),bowlX=(w-bowlW)/2,bowlY=h-bowlH-blend(12,24,f);
-  const cloth=bowlY+bowlH*.36,fence=blend(6,26,f),top=fence+blend(3,10,f),bottom=bowlY-blend(8,18,f);
+  const cloth=bowlY+bowlH*.36,fence=blend(6,24,f),top=fence+blend(3,10,f),bottom=bowlY-blend(8,18,f);
   const u=Math.min((w-14)/lv.W,(bottom-top)/lv.H,40),x=(w-u*lv.W)/2,y=top+(bottom-top-u*lv.H)/2,seats=[];
   // slot 0 is at the bottom left, and the bowl fills upwards
   for(let r=n-1;r>=0;r--)for(let k=0;k<rows[r];k++)seats.push({x:w/2+(k-(rows[r]-1)/2)*slot,y:bowlY+blend(12,15,f)+slot*(r*.94+.5)});
@@ -244,36 +308,33 @@ function bowlPath(c,inset){
   const x=G.bowlX+inset,w=G.bowlW-inset*2,y=G.bowlY+(inset?inset*.8:0),b=G.bowlY+G.bowlH-inset;
   c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.bezierCurveTo(x+w,y+(b-y)*.72,x+w*.86,b,x+w*.7,b);c.lineTo(x+w*.3,b);c.bezierCurveTo(x+w*.14,b,x,y+(b-y)*.72,x,y);c.closePath();
 }
-// The lawn, the picnic cloth and the bowl only change with the level or the time of day.
+// The tablecloth and the bowl only change with the level or the time of day.
 function drawBackdrop(ratio){
   backdrop=canvas(G.w*ratio,G.h*ratio);const c=backdrop.getContext('2d');c.scale(ratio,ratio);
-  const lawn=Math.max(0,G.fence-6);
-  if(lawn>6){for(let x=2;x<G.w;x+=11){c.fillStyle='#fff';c.beginPath();c.moveTo(x,lawn+4);c.lineTo(x,lawn-13);c.lineTo(x+3.500,lawn-18);c.lineTo(x+7,lawn-13);c.lineTo(x+7,lawn+4);c.fill()}c.fillRect(0,lawn-9,G.w,3)}
-  c.fillStyle=css('--grass');c.fillRect(0,lawn,G.w,G.h);
-  c.fillStyle='rgba(255,255,255,.1)';for(let y=lawn;y<G.cloth;y+=56)c.fillRect(0,y,G.w,28);
-  // gingham cloth
-  c.fillStyle='#fff';c.fillRect(0,G.cloth,G.w,G.h);c.fillStyle='rgba(28,122,124,.42)';
-  for(let x=-8;x<G.w;x+=32)c.fillRect(x,G.cloth,16,G.h);for(let y=G.cloth;y<G.h;y+=32)c.fillRect(0,y,G.w,16);
-  c.fillStyle='rgba(31,47,43,.16)';c.fillRect(0,G.cloth,G.w,3);
+  // rose gingham with a scalloped white hem, laid right up to the edge of the picture
+  const hem=G.fence-8,n=Math.round(G.w/26),k=G.w/n,check=26,dusk={evening:'rgba(214,110,60,.16)',night:'rgba(24,26,66,.5)'}[document.documentElement.dataset.time];
+  if(hem>0){c.fillStyle='#fff';c.beginPath();for(let i=0;i<n;i++)c.arc((i+.5)*k,hem,k/2,Math.PI,0);c.fill();c.fillStyle='rgba(194,55,90,.45)';for(let i=0;i<n;i++){c.beginPath();c.arc((i+.5)*k,hem-3,2.200,0,7);c.fill()}}
+  const top=Math.max(0,hem);c.fillStyle='#fff6f5';c.fillRect(0,top,G.w,G.h);c.fillStyle='rgba(236,98,124,.22)';
+  for(let x=G.w/2-check/2-Math.ceil(G.w/check/4)*check*2;x<G.w;x+=check*2)c.fillRect(x,top,check,G.h);for(let y=top;y<G.h;y+=check*2)c.fillRect(0,y,G.w,check);
+  if(dusk){c.fillStyle=dusk;c.fillRect(0,Math.max(0,hem-14),G.w,G.h)}
   // bowl
   const foot=G.bowlY+G.bowlH;
   c.fillStyle='rgba(31,47,43,.2)';c.beginPath();c.ellipse(G.w/2,foot+5,G.bowlW*.36,7,0,0,7);c.fill();
-  box(c,G.w/2-G.bowlW*.19,foot-3,G.bowlW*.38,9,4,INK);box(c,G.w/2-G.bowlW*.19+2,foot-3,G.bowlW*.38-4,7,3,'#1c7a7c');
-  bowlPath(c,0);c.fillStyle='#2a9a9c';c.fill();c.lineWidth=5;c.strokeStyle=INK;c.stroke();c.fill();
-  bowlPath(c,7);c.fillStyle='#d8efe9';c.fill();c.lineWidth=1.500;c.strokeStyle='rgba(31,47,43,.35)';c.stroke();
+  box(c,G.w/2-G.bowlW*.19,foot-3,G.bowlW*.38,9,4,INK);box(c,G.w/2-G.bowlW*.19+2,foot-3,G.bowlW*.38-4,7,3,'#1f6e42');
+  bowlPath(c,0);c.fillStyle='#2f9a5b';c.fill();c.lineWidth=5;c.strokeStyle=INK;c.stroke();c.fill();
+  bowlPath(c,7);c.fillStyle='#e2f3e4';c.fill();c.lineWidth=1.500;c.strokeStyle='rgba(31,47,43,.35)';c.stroke();
   // rim
-  box(c,G.bowlX-9,G.bowlY-7,G.bowlW+18,13,6.500,INK);box(c,G.bowlX-7,G.bowlY-5,G.bowlW+14,9,4.500,'#fff5ec');
-  for(let x=G.bowlX+4;x<G.bowlX+G.bowlW-6;x+=16)box(c,x,G.bowlY-3,8,5,2.500,'#e2483d');
-  G.seats.forEach(p=>{c.beginPath();c.arc(p.x,p.y,G.slot*.36,0,7);c.fillStyle='rgba(28,122,124,.16)';c.fill()});
+  box(c,G.bowlX-9,G.bowlY-7,G.bowlW+18,13,6.500,INK);box(c,G.bowlX-7,G.bowlY-5,G.bowlW+14,9,4.500,'#fff');
+  G.seats.forEach(p=>{c.beginPath();c.arc(p.x,p.y,G.slot*.36,0,7);c.fillStyle='rgba(31,110,66,.15)';c.fill()});
 }
 // Rebuilds the screen from the current state.
 function draw(){
-  measure();$('scene').textContent='';sams.clear();held=null;reveal=0;
+  measure();$('scene').textContent='';alices.clear();held=null;reveal=0;
   cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');$('scene').appendChild(cv);
   const ratio=Math.min(devicePixelRatio||1,3);cv.width=G.w*ratio;cv.height=G.h*ratio;g=cv.getContext('2d');g.scale(ratio,ratio);
   drawBackdrop(ratio);
-  S.at.forEach((id,i)=>{if(id>=0)sams.set(id,{...G.cell(i),s:G.u})});
-  S.bowl.forEach((id,k)=>sams.set(id,{...G.seats[k],s:G.slot}));
+  S.at.forEach((id,i)=>{if(id>=0)alices.set(id,{...G.cell(i),s:G.u})});
+  S.bowl.forEach((id,k)=>alices.set(id,{...G.seats[k],s:G.slot}));
   const e=document.createElement('button');e.id='extra';e.setAttribute('aria-label',`Get a bigger bowl, with room for ${EXTRA} more`);
   e.style.cssText=`right:6px;top:${G.h-46}px;width:58px;height:44px`;e.hidden=S.cap>lv.cap;e.onclick=biggerBowl;$('scene').appendChild(e);
   refresh();
@@ -292,9 +353,9 @@ function say(text,x,y){
   d.style.left=Math.max(95,Math.min(innerWidth-95,r.left+x))+'px';d.style.top=Math.max(48,r.top+y)+'px';
   document.body.appendChild(d);setTimeout(()=>d.remove(),1300);
 }
-// Sends a Sam through the air from wherever he is now.
+// Sends an Alice through the air from wherever she is now.
 function hop(id,to,size,wait){
-  const q=sams.get(id);q.hop={x:q.x,y:q.y,s:q.s,x1:to.x,y1:to.y,s1:size,t:clock+(still?0:wait),ms:still?1:300+Math.min(260,Math.hypot(to.x-q.x,to.y-q.y)*.55)};
+  const q=alices.get(id);q.hop={x:q.x,y:q.y,s:q.s,x1:to.x,y1:to.y,s1:size,t:clock+(still?0:wait),ms:still?1:300+Math.min(260,Math.hypot(to.x-q.x,to.y-q.y)*.55)};
   return q.hop.t+q.hop.ms-clock;
 }
 function tap(i){
@@ -318,7 +379,7 @@ function tap(i){
   else if(lost(S,lv)){over=true;later(lose,end+500)}
   refresh();
 }
-function drawSam(c,x,y,size,mood){const w=size*1.020;g.drawImage(FACES[c][mood],x-w/2,y-w/2,w,w)}
+function drawAlice(c,x,y,size,mood){const w=size*1.020;g.drawImage(FACES[c][mood],x-w/2,y-w/2,w,w)}
 let last=0;
 function frame(now){
   const dt=Math.min(now-last,60);last=now;if($('overlay').hidden)clock+=dt;
@@ -328,7 +389,7 @@ function frame(now){
   // squares: an empty one shows its shape
   for(let i=0;i<lv.N;i++){
     const c=lv.home[i];if(c<0)continue;
-    const x=G.x+i%lv.W*u,y=G.y+(i/lv.W|0)*u,col=COLOURS[c].c,id=S.at[i],q=id>=0&&sams.get(id),here=q&&!(q.hop&&clock<q.hop.t+q.hop.ms*.8);
+    const x=G.x+i%lv.W*u,y=G.y+(i/lv.W|0)*u,col=COLOURS[c].c,id=S.at[i],q=id>=0&&alices.get(id),here=q&&!(q.hop&&clock<q.hop.t+q.hop.ms*.8);
     g.fillStyle=col;g.fillRect(x,y,u+.5,u+.5);
     if(here&&settled(S,lv,i))continue;
     g.fillStyle='rgba(31,47,43,.13)';g.fillRect(x,y,u,1.200);g.fillRect(x,y,1.200,u);
@@ -336,9 +397,9 @@ function frame(now){
   }
   // bunches hold hands, so you can see who will move together
   for(let i=0;i<lv.N;i++){
-    const id=S.at[i];if(id<0||settled(S,lv,i)||sams.get(id).hop||(lift&&lift.has(i)))continue;
+    const id=S.at[i];if(id<0||settled(S,lv,i)||alices.get(id).hop||(lift&&lift.has(i)))continue;
     for(const j of [i+1,i+lv.W]){
-      const other=S.at[j];if(!lv.near[i].includes(j)||other<0||lv.start[other]!==lv.start[id]||settled(S,lv,j)||sams.get(other).hop)continue;
+      const other=S.at[j];if(!lv.near[i].includes(j)||other<0||lv.start[other]!==lv.start[id]||settled(S,lv,j)||alices.get(other).hop)continue;
       const p=G.cell(i),q=G.cell(j),wide=j===i+1,t=u*.46,x=(p.x+q.x)/2,y=(p.y+q.y)/2+u*.04;
       g.fillStyle=INK;g.fillRect(x-(wide?u*.3:t/2+1.300),y-(wide?t/2+1.300:u*.3),wide?u*.6:t+2.600,wide?t+2.600:u*.6);
       joins.push([lv.start[id],x-(wide?u*.32:t/2),y-(wide?t/2:u*.32),wide?u*.64:t,wide?t:u*.64]);
@@ -346,14 +407,14 @@ function frame(now){
   }
   // everyone standing still, then everyone in the air
   const paint=(id,mood,base,raise)=>{
-    const q=sams.get(id),c=lv.start[id];
+    const q=alices.get(id),c=lv.start[id];
     if(q.hop){
       const t=(clock-q.hop.t)/q.hop.ms;
       if(t>=1){Object.assign(q,{x:q.hop.x1,y:q.hop.y1,s:q.hop.s1,hop:null})}
       else if(t>0){const e=t*t*(3-2*t);q.x=blend(q.hop.x,q.hop.x1,e);q.y=blend(q.hop.y,q.hop.y1,e);q.s=blend(q.hop.s,q.hop.s1,e);air.push([q,c,Math.sin(t*Math.PI)]);return}
     }
     if(raise){g.fillStyle='rgba(20,12,32,.3)';g.beginPath();g.ellipse(q.x,q.y+q.s*.34,q.s*.36,q.s*.13,0,0,7);g.fill()}
-    drawSam(c,q.x,q.y-(raise||0),q.s*base,q.hop?'up':mood);
+    drawAlice(c,q.x,q.y-(raise||0),q.s*base,q.hop?'up':mood);
   };
   joins.forEach(([c,x,y,w,h])=>{g.fillStyle=COLOURS[c].c;g.fillRect(x,y,w,h)});
   const wobble=shake&&clock-shake<380?Math.sin((clock-shake)/22)*3:0;
@@ -365,8 +426,8 @@ function frame(now){
     paint(id,home?'home':'lost',home?.9:.94,cheer);
   });
   S.bowl.forEach(id=>paint(id,'wait',1,0));
-  if(lift)held.cells.forEach(i=>{if(S.at[i]<0)return;const q=sams.get(S.at[i]);q.x+=wobble;paint(S.at[i],'up',1.040,u*.26);q.x-=wobble});
-  air.forEach(([q,c,z])=>{drawSam(c,q.x,q.y-z*(26+q.s*.6),q.s*(1+z*.25),'up')});
+  if(lift)held.cells.forEach(i=>{if(S.at[i]<0)return;const q=alices.get(S.at[i]);q.x+=wobble;paint(S.at[i],'up',1.040,u*.26);q.x-=wobble});
+  air.forEach(([q,c,z])=>{drawAlice(c,q.x,q.y-z*(26+q.s*.6),q.s*(1+z*.25),'up')});
   // how full the bowl is, and a bigger one
   const y=G.h-24;g.textAlign='center';g.textBaseline='middle';
   box(g,8,y-15,58,30,15,INK);box(g,10,y-13,54,26,13,S.cap-S.bowl.length<3?'#ffd9d2':'#fff');g.fillStyle=INK;g.font='700 16px Barlow,system-ui,sans-serif';g.fillText(S.bowl.length+'/'+S.cap,37,y+1);
@@ -381,7 +442,7 @@ function start(L){
   document.querySelectorAll('.say').forEach(e=>e.remove());$('overlay').hidden=true;
   $('lvl').textContent='Lv '+L+' ▾';
   draw();
-  if(L===PICTURES.length+1&&!store.get('swap_seen',false)){store.set('swap_seen',true);card('<h2>Musical squares</h2><p>You have seen every picture. They come round again from here, with everyone sitting somewhere new.</p><button class="key go">Got it</button>',()=>{})}
+  if(L===PICTURES.length+1&&!store.get('swap_seen',false)){store.set('swap_seen',true);card(`<h2>Musical squares</h2><p>You have seen every picture. They come round again from here, with everyone sitting somewhere new.</p><button class="key go">Play level ${L}</button>`,()=>{})}
 }
 function undo(){
   if(!undos||!history.length||(over&&won(S,lv)))return;
@@ -391,7 +452,7 @@ function biggerBowl(){if(S.cap>lv.cap||won(S,lv))return;run++;S.cap+=EXTRA;histo
 
 /* ---------- cards ---------- */
 function card(html,onGo){
-  $('card').innerHTML=html;$('overlay').hidden=false;held=null;
+  const tie=COLOURS[(level+5)%7].c;$('card').innerHTML=html;$('bow').innerHTML=bowSVG(tie);$('overlay').style.setProperty('--tie',tie);$('overlay').hidden=false;held=null;
   const go=$('card').querySelector('.go');
   if(go){go.onclick=()=>{$('overlay').hidden=true;onGo()};go.focus({preventScroll:true})}
 }
@@ -403,26 +464,27 @@ function thumb(k){
   return thumbs[k]=c.toDataURL();
 }
 const picOf=L=>(L-1)%PICTURES.length;
-const starRow=n=>`<div class="stars" role="img" aria-label="${n} of 3 stars">${'<b>★</b>'.repeat(n)}${'★'.repeat(3-n)}</div>`;
-const trio=mood=>`<div class="trio">${[0,1,2].map(k=>samSVG((level+k*2)%7,mood)).join('')}</div>`;
+// Scores are bows: three for a level done without help.
+const scoreRow=n=>`<div class="score" role="img" aria-label="${n} of 3 bows">${bowSVG('#e8527a').repeat(n)}${bowSVG('#f4e6e9','#cdb6bc').repeat(3-n)}</div>`;
+const trio=mood=>`<div class="trio">${[0,1,2].map(k=>aliceSVG((level+k*2)%7,mood)).join('')}</div>`;
 function win(){
   const n=help===0?3:help===1?2:1,pic=PICTURES[lv.pic];
   if(n>(stars[level]||0)){stars[level]=n;store.set('swap_stars',stars)}
   const next=level+1;best=Math.max(best,next);store.set('swap_max',best);store.set('swap_level',next);
-  card(`<h2>It's ${pic.name}!</h2>${starRow(n)}<img class="pic" src="${thumb(lv.pic)}" alt="A picture of ${pic.name} made of coloured squares"><p>${pic.line}${n<3?' Finish without undo or the bigger bowl for three stars.':''}</p><button class="key go">Level ${next}</button>`,()=>start(next));
+  card(`<h2>It's ${pic.name}!</h2>${scoreRow(n)}<img class="pic" src="${thumb(lv.pic)}" alt="A picture of ${pic.name} made of coloured squares"><p>${pic.line}${n<3?' Finish without undo or the bigger bowl for three bows.':''}</p><button class="key go">Play level ${next}</button>`,()=>start(next));
   for(let i=0;i<44;i++){const d=document.createElement('div');d.className='bit';d.style.cssText=`left:${Math.random()*100}vw;background:${COLOURS[i%7].c};animation-duration:${1.7+Math.random()*1.5}s;animation-delay:${Math.random()*.5}s`;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
 }
 function lose(){
-  card(`<h2>The bowl is full!</h2>${trio('lost')}<p>No bunch of Sams fits in the room that's left.</p><div class="row">${undos?'<button class="key" id="cu">Undo</button>':''}${S.cap===lv.cap?`<button class="key" id="ce">+${EXTRA} room</button>`:''}<button class="key go">Try again</button></div>`,()=>start(level));
+  card(`<h2>The bowl is full!</h2>${trio('lost')}<p>No bunch fits in the room that's left.${undos||S.cap===lv.cap?` ${[undos&&'Take back your last move',S.cap===lv.cap&&'get a bigger bowl'].filter(Boolean).join(' or ').replace(/^g/,'G')} to keep going.`:''}</p><div class="row">${undos?'<button class="key" id="cu">Undo</button>':''}${S.cap===lv.cap?`<button class="key" id="ce">Bigger bowl</button>`:''}<button class="key go">Restart</button></div>`,()=>start(level));
   if($('cu'))$('cu').onclick=undo;if($('ce'))$('ce').onclick=biggerBowl;
 }
 function levels(){
-  let h='';for(let L=1;L<=best;L++)h+=`<button class="${L===level?'now':''}" data-l="${L}">${stars[L]?`<img src="${thumb(picOf(L))}" alt="">`:'<i>?</i>'}${L}<small>${'★'.repeat(stars[L]||0)||'&nbsp;'}</small></button>`;
+  let h='';for(let L=1;L<=best;L++)h+=`<button class="${L===level?'now':''}" data-l="${L}">${stars[L]?`<img src="${thumb(picOf(L))}" alt="">`:'<i>?</i>'}${L}<small aria-label="${stars[L]||0} bows">${bowSVG('#e8527a').repeat(stars[L]||0)}</small></button>`;
   card(`<h2>Picture gallery</h2><div class="levels">${h}</div><button class="key go">Close</button>`,()=>{});
   $('card').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>start(+b.dataset.l));
   $('card').querySelector('.now').scrollIntoView({block:'nearest'});
 }
-// Press to pick a bunch up, let go to send it. Slide off to put it back. A near miss counts as the closest Sam who can move.
+// Press to pick a bunch up, let go to send it. Slide off to put it back. A near miss counts as the closest Alice who can move.
 function squareAt(e){
   const r=$('scene').getBoundingClientRect(),x=(e.clientX-r.left-G.x)/G.u-.5,y=(e.clientY-r.top-G.y)/G.u-.5;let near=-1,far=.95;
   lv.home.forEach((h,i)=>{if(h<0||S.at[i]<0||settled(S,lv,i))return;const d=Math.max(Math.abs(i%lv.W-x),Math.abs((i/lv.W|0)-y));if(d<far){far=d;near=i}});
@@ -439,10 +501,10 @@ addEventListener('resize',()=>{if($('scene').clientWidth!==G.w||$('scene').clien
   if(over&&$('overlay').hidden){run++;draw();won(S,lv)?win():lose()}else draw();
 }});
 start(level);requestAnimationFrame(frame);
-if(level===1&&!Object.keys(stars).length)card(`<h2>Sam Swap</h2>${trio('lost')}<p>Everyone is sitting on the wrong square. Swap them round until each little Sam is on his own colour.</p><ul>
-<li>Tap a bunch of Sams in the same colour. They hop to any empty squares of that colour.</li>
-<li>The rest jump in the bowl and wait. They hop out by themselves as soon as a square comes free.</li>
-<li>A bunch only moves if everyone fits. If nobody can move, the bowl is too full!</li></ul><button class="key go">Budge up</button>`,()=>{});
+if(level===1&&!Object.keys(stars).length)card(`<h2 class="title">Alice Swap</h2>${trio('wait')}<p>Everyone is on the wrong square. Get every Alice onto her own colour.</p><ul>
+<li>Tap a bunch in the same colour. They hop to any empty squares that match.</li>
+<li>The rest wait in the bowl and hop out as soon as a square comes free.</li>
+<li>A bunch only moves if everyone fits, so keep some room in the bowl.</li></ul><button class="key go">Play level 1</button>`,()=>{});
 </script>
 </body>
 </html>
