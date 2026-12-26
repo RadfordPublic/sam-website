@@ -35,6 +35,14 @@ window.GAMES = [
     building: "newsagent",
     icon: '<path d="M3 8h5v5H3zM9.500 8h5v5h-5zM16 8h5v5h-5zM3 15.500h5M9.500 15.500h5"/>',
   },
+  {
+    slug: "hungry-sams",
+    name: "Hungry Sams",
+    blurb: "Little Sams, enormous appetites. Send them out to eat the gems.",
+    building: "jeweller",
+    levelKey: "sams_level",
+    icon: '<path d="M4 18 3 7l5 4 4-7 4 7 5-4-1 11zM4 21h16"/>',
+  },
 ];
 
 /* The light follows the clock. Add ?time=morning, day, evening or night to an address to preview one. */
