@@ -88,7 +88,9 @@ button.front:focus-visible{outline:4px solid var(--gold);outline-offset:-4px}
 /* ducks cross once the tram has gone */
 .ducks{position:absolute;right:0;bottom:26px;width:150px;animation:ducks 26s linear infinite}
 @keyframes ducks{0%,46%{transform:translateX(160px)}96%,100%{transform:translateX(calc(-1*max(100vw,420px)))}}
-@media (prefers-reduced-motion:reduce){.tram,.ducks{animation:none}.tram{transform:translateX(24px)}.ducks{display:none}}
+.laugh .kid{animation:giggle .16s ease-in-out 6 alternate}
+@keyframes giggle{to{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.laugh .kid{animation:none}.tram,.ducks{animation:none}.tram{transform:translateX(24px)}.ducks{display:none}}
 </style>
 </head>
 <body>
@@ -147,8 +149,11 @@ const WHO={
   isla:{skin:'#ffe1cc',top:'#ff7a2f',hair:'#e2b65a',long:1,x:'<path d="M0-17V-5" stroke="#fff" stroke-width="1.500"/><path d="M-10-14Q0-8 10-14L9-19Q0-14-9-19Z" fill="#d95a14"/><path d="M3-11h4" stroke="#1f2f2b" stroke-width="1.500"/>'},
   john:{skin:'#f3c6a5',top:'#27364d',hair:'#2f211b',cross:1,x:'<path d="M-4-20 0-12 4-20z" fill="#fff"/><path d="M-1-18h2l1 8-2 3-2-3z" fill="#b3261e"/>'},
   carolyn:{skin:'#ffe1cc',top:'#1d1f24',hair:'#f0d58c',long:1,cross:1},
+  // two school kids sharing a tub: striped blazer and grey shorts, navy blazer over a striped summer dress
+  him:{skin:'#c98d66',top:'#8f1f2f',hair:'#241a17',glee:1,x:`${line('M-7-7-6-17M7-7 6-17','#e3b23c',1)}${line('M-5-6-4.300-18M5-6 4.300-18','#27468c',1)}${P('M-3.500-20.500 0-12 3.500-20.500Z','#fff')}${P('M-1-19h2l.8 6-1.800 2-1.800-2z','#27468c')}${R(-6.500,-7,5.500,3,'#8d949b')}${R(1,-7,5.500,3,'#8d949b')}${line('M-4-3.500v1M4-3.500v1','#b9bfc4',3.500,'stroke-linecap="butt"')}<path d="M-9-34q0-4 3-3 0-4 4-2 2-4 5-1 4-2 5 2 3 0 2 4" fill="#241a17"/>`},
+  her:{skin:'#ffdcc6',top:'#22345c',hair:'#7a3f24',glee:1,x:`${P('M-10.500-7H10.500L11.500-3H-11.500Z','#fff')}${line('M-8-6.500v3M-4.800-6.500v3M-1.600-6.500v3M1.600-6.500v3M4.800-6.500v3M8-6.500v3','#22345c',1,'stroke-linecap="butt"')}${P('M-3.500-20.500 0-11 3.500-20.500Z','#fff')}${line('M-1-17v3M1-17v3','#22345c',.7)}${line('M-4-2.800v1.300M4-2.800v1.300','#fff',4,'stroke-linecap="butt"')}${P('M9-33q8 1 7 9-1 5-4 6 1-6-4-9z','#7a3f24')}${dot(10,-32.500,2.200,'#fff')}`},
   bev:{skin:'#7a4a2e',top:'#f2b81f',hair:'#e66aa8',x:'<circle cx="0" cy="-41" r="4.500" fill="#e66aa8"/>'}};
-const folk=(n,x,y=219,z=1)=>{const w=WHO[n];return `<g transform="translate(${x} ${y}) scale(${z})" class="b"><path d="M-4 0v-7M4 0v-7" stroke="${I}" stroke-width="4"/>${w.long?P('M-11-28Q-12-40 0-40T11-28L12-12H-12Z',w.hair):''}${P('M-10-5Q-11-21 0-21T10-5Z',w.top)}<circle cy="-28" r="10" fill="${w.skin}"/>${P('M-10.500-27Q-12-39.500 0-39.500T10.500-27Q7-33.500 0-33.500T-10.500-27Z',w.hair)}<circle cx="-4" cy="-27.500" r="${w.eyes?1.7:1.3}" fill="${w.eyes||I}"/><circle cx="4" cy="-27.500" r="${w.eyes?1.7:1.3}" fill="${w.eyes||I}"/>${w.eyes?dot(-4,-27.5,.8,I)+dot(4,-27.5,.8,I):''}${w.cheeks?dot(-6.4,-24.2,1.8,'#f58f8f')+dot(6.4,-24.2,1.8,'#f58f8f'):''}<path d="${w.cross?'M-3-21.500q3-2.500 6 0M-6.500-32l4 1.800M6.500-32l-4 1.800':'M-3-23q3 2.500 6 0'}" stroke="${I}" stroke-width="1.300" fill="none" stroke-linecap="round"/>${w.x||''}</g>`};
+const folk=(n,x,y=219,z=1)=>{const w=WHO[n];return `<g transform="translate(${x} ${y}) scale(${z})" class="b"><g class="${w.glee?'kid':''}"><path d="M-4 0v-7M4 0v-7" stroke="${I}" stroke-width="4"/>${w.long?P('M-11-28Q-12-40 0-40T11-28L12-12H-12Z',w.hair):''}${P('M-10-5Q-11-21 0-21T10-5Z',w.top)}<circle cy="-28" r="10" fill="${w.skin}"/>${P('M-10.500-27Q-12-39.500 0-39.500T10.500-27Q7-33.500 0-33.500T-10.500-27Z',w.hair)}${w.glee?`<path d="M-6-26.500q2-3.200 4 0M2-26.500q2-3.200 4 0" stroke="${I}" stroke-width="1.500" fill="none" stroke-linecap="round"/>${P('M-3.200-24H3.200Q3-19.500 0-19.500T-3.200-24Z','#8a2a30')}${dot(-6.500,-24,1.500,'#f58f8f','opacity=".75"')}${dot(6.500,-24,1.500,'#f58f8f','opacity=".75"')}`:`<circle cx="-4" cy="-27.500" r="${w.eyes?1.7:1.3}" fill="${w.eyes||I}"/><circle cx="4" cy="-27.500" r="${w.eyes?1.7:1.3}" fill="${w.eyes||I}"/>${w.eyes?dot(-4,-27.5,.8,I)+dot(4,-27.5,.8,I):''}${w.cheeks?dot(-6.4,-24.2,1.8,'#f58f8f')+dot(6.4,-24.2,1.8,'#f58f8f'):''}<path d="${w.cross?'M-3-21.500q3-2.500 6 0M-6.500-32l4 1.800M6.500-32l-4 1.800':'M-3-23q3 2.500 6 0'}" stroke="${I}" stroke-width="1.300" fill="none" stroke-linecap="round"/>`}${w.x||''}</g></g>`};
 
 const BUILDING={
   // two-storey Victorian shop with a verandah over the footpath
@@ -221,11 +226,14 @@ const NEIGHBOURS=[
     <g class="b">${many(3,r=>R(16,140+r*18,72,2.500,'#8a5a2c')+many(11,i=>{const h=9+(i*5+r*3)%6;return r===2&&i>5?'':R(19+i*6.200,140+r*18-h,5,h,['#c8322b','#1c4f8c','#f6c445','#0e6b4a','#e79ab8','#fff'][(i*5+r*2)%6])}))}
     <path d="M58 176q-2-13 5-15l-1-6 4 3h4l4-3v6q8 2 6 15zM80 175q8-2 6-10" fill="#e08a3c"/><path d="M80 174q8-1 6-10" stroke="#e08a3c" stroke-width="3" fill="none"/>${dot(65.500,161,1.100,I)}${dot(70.500,161,1.100,I)}
     ${R(98,172,32,48,'#7d4a63')}${R(102,176,24,18,'#6a3c53')}${R(102,198,24,18,'#6a3c53')}${dot(123,174,1.800,'#f6c445')}${R(14,198,62,22,'#8a5a2c')}${R(17,201,56,16,'#5f3c1c')}${many(8,i=>R(19+i*6.600,203+(i%3),5.400,14-(i%3),['#e2483d','#fff','#3f86e0','#f6c445'][i%4]))}</g>`)},
-  {name:'The gelato shop',says:['It is never too cold for gelato. This is Melbourne.','Two scoops is one serve.','Small, medium or honest?'],
-   draw:()=>wrap(140,`<g class="b">${P('M56 60 70 28 84 60Z','#d39a58')}${line('M61 48 76 60M79 48 64 60','#b9793f',1.4)}${dot(61,30,10,'#f59ac6')}${dot(79,30,10,'#9ad7bd')}${dot(70,18,10,'#fff5d6')}${dot(70,7,3,'#e2483d')}${R(8,66,124,154,'#fbe3ea')}${R(2,58,136,10,'#fff')}${R(8,74,124,28,'#d8557f')}</g>${sign(70,95,108,'Gelato')}${pane(14,130,82,42,'#d8557f')}
-    <g class="b">${P('M2 126 12 104H128L138 126Z','#fff')}${many(5,i=>P(`M${2+i*27.200} 126 ${12+i*23.200} 104h11.600L${15.600+i*27.200} 126Z`,'#9ad7bd'))}${many(10,i=>P(`M${2+i*13.600} 126h13.600q0 8-6.800 8t-6.800-8z`,i%2?'#fff':'#9ad7bd'))}
-    ${R(10,172,90,48,'#fff')}${R(10,172,90,6,'#d8557f')}${many(6,i=>P(`M${17+i*12.600} 171q0-9 5.500-9t5.500 9z`,['#f59ac6','#8a5a2c','#9ad7bd','#fff5d6','#f58a2c','#8250c8'][i]))}${many(5,i=>R(14+i*17,184,13,30,'#fbe3ea','rx="2"'))}
-    ${R(106,130,24,90,'#d8557f')}</g>${pane(110,135,16,40,'#fbe3ea')}`)},
+  {name:'The fro-yo shop',says:['Hehehehe.','One tub, two spoons, nine toppings.','The gummy bears never stood a chance.'],
+   draw:()=>wrap(140,`<g class="b">${P('M50 38H90L84 62H56Z','#fff')}${many(3,i=>P(`M${55+i*12} 38h6l${[1,0,-1][i]} 24h-5z`,'#e0457b'))}${R(47,35,46,5,'#e0457b','rx="2.500"')}${P('M50 35Q48 25 60 25 56 15 68 15 66 7 75 2 73 10 78 13 86 16 81 25 92 26 90 35Z','#fff5e6')}${line('M56 30q14 4 29-3M63 20q8 3 15-2','#f3d5c0',2)}${dot(58,24,3.5,'#5a5fc0')}${dot(83,22,3.5,'#e2483d')}${dot(67,12,2.8,'#3fa652')}
+    ${R(8,66,124,154,'#fdf1f4')}${R(2,58,136,10,'#fff')}${R(8,74,124,28,'#e0457b')}</g>${sign(70,95,108,'Fro Yo')}${pane(14,130,82,42,'#e0457b')}
+    <g class="b">${R(19,135,72,17,'#dfe5e3')}${R(19,135,72,3,'#b9c4c0')}${['#e0457b','#9ad7bd','#8250c8'].map((c,i)=>dot(31+i*24,144,3.500,c)+R(29.500+i*24,150,3,4,'#8b9793')+line(`M${35.500+i*24} 142v6`,I,1.6)+P(`M${26+i*24} 163h10l-1.500 8h-7z`,c)+P(`M${26+i*24} 163q0-4 4-4 0-3 2-4 0 3 2 4 2 1 2 4z`,'#fff5e6')).join('')}
+    ${P('M2 126 12 104H128L138 126Z','#fff')}${many(5,i=>P(`M${2+i*27.200} 126 ${12+i*23.200} 104h11.600L${15.600+i*27.200} 126Z`,'#9ad7bd'))}${many(10,i=>P(`M${2+i*13.600} 126h13.600q0 8-6.800 8t-6.800-8z`,i%2?'#fff':'#9ad7bd'))}
+    ${R(10,178,90,42,'#fff')}${R(10,174,90,5,'#e0457b')}${many(6,i=>R(14+i*14,165,11,9,'#e9f1f0')+many(5,j=>dot(16+i*14+j%3*3.500,172-(j>2?3:0),1.700,['#e2483d','#8a5a2c','#5a5fc0','#f6c445','#3fa652','#f59ac6'][i])))}${many(9,i=>many(4,j=>(i+j)%2?R(10+i*10,180+j*10,10,10,'#e6f5ef'):''))}
+    ${R(106,130,24,90,'#e0457b')}</g>${pane(110,135,16,40,'#fdf1f4')}
+    ${folk('him',68,219,1.32)}${folk('her',117,219,1.32)}<g class="b kid">${line('M81 204 89 201','#8f1f2f',5)}${line('M105 204 97 201','#22345c',5)}${P('M86 193h14l-2.500 14h-9z','#e0457b')}${P('M90.500 193h5l-1 14h-3z','#fff')}${P('M86 193q0-5 5-5 0-4 4-6 0 4 2 6 3 1 3 5z','#fff5e6')}${dot(89,190.500,1.500,'#5a5fc0')}${dot(94,189,1.500,'#e2483d')}${dot(97.500,191,1.500,'#3fa652')}${line('M88 188 84 180M98 187 102 180','#9ad7bd',1.8)}${dot(87,203,2.600,WHO.him.skin)}${dot(99,203,2.600,WHO.her.skin)}</g>`)},
   {name:'The op shop',says:['Everything in here has a past.','One careful owner. Several careless ones.','You should have seen the lamp that just left.'],
    draw:()=>wrap(140,`<g class="b">${R(8,58,124,162,'#e0a94f')}${P('M4 60 16 44H124L136 60Z','#fff5ec')}${bricks(12,62,116,14,'#c98f38')}${R(8,78,124,26,'#5b3d7a')}</g>${sign(70,98,108,'Op Shop')}${pane(14,116,78,64,'#5b3d7a')}
     <g class="b">${line('M20 128H86','#8b9793',2)}${[['#e2483d',28],['#3f86e0',44],['#3fa652',60]].map(([c,x])=>P(`M${x-5} 131l5-3 5 3 4 5-4 2v18h-10v-18l-4-2z`,c)).join('')}${R(72,156,16,3,'#8a5a2c')}${line('M75 159v19M85 159v19','#8a5a2c',2)}${P('M74 143h12l4 9h-20z','#f59ac6')}${R(79,152,2,5,I)}${R(18,162,28,16,'#8a5a2c')}${R(21,165,15,10,'#cfe0dc')}${dot(41,168,1.500,'#f6c445')}${dot(41,173,1.500,'#f6c445')}
@@ -315,7 +323,7 @@ document.addEventListener('click',e=>{
   const door=e.target.closest('[data-game]');if(door)try{localStorage.setItem(LAST,door.dataset.game)}catch(_){}
   const b=e.target.closest('[data-spot]');document.querySelectorAll('.front:not(.chat) .tell').forEach(t=>t.remove());if(!b)return;
   const s=spots[b.dataset.spot],line=s.says[s.next++%s.says.length];
-  b.querySelector('.tell')?.remove();b.insertAdjacentHTML('beforeend',bubble(line,s.left?side(s,line):''));
+  b.querySelector('.tell')?.remove();b.classList.remove('laugh');void b.offsetWidth;b.classList.add('laugh');b.insertAdjacentHTML('beforeend',bubble(line,s.left?side(s,line):''));
   b.setAttribute('aria-label',s.name+'. '+line);$('said').textContent=line; // read out by screen readers
 });
 addEventListener('pageshow',e=>{if(e.persisted)draw()}); // refresh levels after the back button
