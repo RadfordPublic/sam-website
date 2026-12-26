@@ -7,11 +7,16 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚌</text></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Shrikhand&display=swap" rel="stylesheet">
 <style>
+/* the station's own colours: brick, cement, tile and enamel, and what the open doors show */
+:root{--bk:#b04a32;--bk2:#9a3d28;--cr:#f0e4d2;--tile:#c8603f;--tile2:#a94b30;--sign:#1c4f8c;--hall:#46393a;--kerb:#f3f5f2;--spill:transparent}
+[data-time=evening]{--hall:#c9803f;--kerb:#f7e6cd;--spill:rgba(255,226,140,.3)}
+[data-time=night]{--bk:#6c3129;--bk2:#59271f;--cr:#a39d98;--tile:#7d4334;--tile2:#653528;--sign:#173c70;--hall:#ffd877;--kerb:#8494ad;--spill:rgba(255,216,119,.3)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden}
 body{height:100dvh;background:linear-gradient(var(--sky),var(--sky2));color:var(--ink);font-family:Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #e0662f;outline-offset:2px}
+#scene button:focus-visible{outline-color:#fff;box-shadow:0 0 0 7px var(--ink);border-radius:8px}
 svg{display:block}
 #app{max-width:480px;height:100%;margin:0 auto;padding:0 10px;display:flex;flex-direction:column;position:relative}
 h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
@@ -19,16 +24,19 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 .key:active{transform:scale(.95)}
 .key:disabled{opacity:.6;cursor:default;transform:none}
 
-/* the scene: roundabout, bays and car park share one coordinate system */
-#scene{flex:1;min-height:0;position:relative;margin:0 -10px;overflow:hidden;background:var(--grass)}
+/* the scene: station, roundabout, bays and car park share one coordinate system */
+#scene{flex:1;min-height:0;position:relative;margin:0 -10px;overflow:hidden;background:linear-gradient(var(--sky),var(--sky2) 140px)}
 #scene>*{position:absolute}
 .plaza{left:0;top:0}
 .crowd{left:0;top:0;z-index:50;pointer-events:none}
-.waiting{left:0;right:0;text-align:center;font-weight:700;font-size:16px;line-height:20px;color:#fff}
-.tarmac{left:0;right:0;bottom:0;background:var(--road)}
+.prop{opacity:var(--prop,1)}
+[data-time=night]{--prop:.72}
+.waiting{left:0;right:0;text-align:center;font-weight:700;color:var(--ink);transform:translateY(-50%)}
+.waiting small{display:block;font-size:10.500px;line-height:11px;font-weight:600}
 .bay{transform:rotate(-14deg);border:3px solid #fff;border-bottom:0;border-radius:4px 4px 0 0;padding:0;background:none;color:#fff;font-weight:600;font-size:13px;line-height:1.15}
-.bay.locked{border-color:var(--gold);border-style:dashed;color:var(--gold);cursor:pointer}
-.lot{background:var(--lot);border-radius:6px}
+.bay.locked{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-color:var(--gold);border-style:dashed}
+.bay b{padding:2px 6px;border-radius:3px;background:var(--gold);color:var(--ink);font-size:14px;white-space:nowrap}
+.lot{background:var(--lot);border:2px solid var(--kerb);border-radius:4px}
 .bus{left:0;top:0;padding:0;border:0;background:none}
 .bus svg{width:100%;height:100%;pointer-events:none}
 .bus.away{pointer-events:none}
@@ -37,8 +45,9 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 /* cards */
 .overlay{position:fixed;inset:44px 0 0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,32,26,.6)}
 .overlay[hidden]{display:none}
-.card{width:100%;max-width:350px;max-height:100%;overflow-y:auto;padding:16px 20px 24px;background:#fff;border-radius:14px;text-align:center}
-.card h2{margin:0 0 6px;font:400 28px/1.25 Shrikhand,serif}
+/* every card is the notice board from out the front */
+.card{width:100%;max-width:350px;max-height:100%;overflow-y:auto;padding:0 20px 22px;background:#fff;border:3px solid var(--ink);border-radius:6px;text-align:center}
+.card h2{margin:0 -20px 14px;padding:11px 12px 12px;background:#f28c28;border-bottom:3px solid var(--ink);font:400 28px/1.2 Shrikhand,serif}
 .card p{margin:0 0 16px;font-size:16px;line-height:1.4}
 .card ul{margin:0 0 18px;padding-left:20px;text-align:left;font-size:16px;line-height:1.4}
 .card li+li{margin-top:5px}
@@ -54,10 +63,13 @@ h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:ins
 .stars b{color:#f0ac00}
 .levels{display:grid;grid-template-columns:repeat(5,1fr);gap:9px 7px;max-height:46vh;overflow-y:auto;margin-bottom:16px;padding:3px 3px 6px}
 .levels .key{height:54px;min-width:0;padding:0;line-height:1.1}
-.levels small{display:block;font-size:11px;letter-spacing:1px;color:#b87f00}
+.levels small{display:block;font-size:11px;letter-spacing:1px;color:#805600}
+.levels .now small{color:var(--ink)}
 .levels .key.now{background:var(--gold)}
 .bit{position:fixed;top:-14px;z-index:101;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+@media (max-width:350px),(max-height:620px){.overlay{padding:8px 14px}.card{padding:0 16px 14px}.card h2{margin:0 -16px 10px;padding:8px 6px 9px;font-size:22px}
+.card p,.card ul{margin-bottom:12px;font-size:15px;line-height:1.3}.trio{margin-bottom:6px}.trio svg{height:50px}}
 @media (prefers-reduced-motion:reduce){.trio svg{animation:none}.bit{display:none}}
 </style>
 </head>
@@ -262,11 +274,13 @@ function el(cls,css,tag='div'){const e=document.createElement(tag);e.className=c
 // Works out where everything goes for this screen and level.
 function measure(){
   const w=$('scene').clientWidth,h=$('scene').clientHeight;
-  // The car park gets its room first. What is left sets the size of the crowd and bays, between
-  // f=0 (small phone) and f=1 (plenty of space).
-  const want=Math.min((w-24)/lv.W,46)*lv.H+16,f=Math.max(0,Math.min(1,(h-want-216)/116)),mix=(a,b)=>a+(b-a)*f;
-  const lane3=mix(12.5,16),band=lane3*3,rx=Math.min(w*.33,140),ry=mix(31,47),cx=w/2;
-  const cy=mix(18,38)+band/2+ry,plaza=cy+ry+band/2+mix(6,9),bayH=mix(54,88),lane=mix(26,40),lotTop=plaza+10+bayH+lane;
+  // The car park gets its room first (cells of 45 where they fit). Then the station gets enough to show its doors and
+  // sign, then the crowd and bays grow from f=0 (small phone) to f=1 (plenty of space). The station's roof has what is left.
+  const cell=(w-24)/lv.W,room=Math.max(0,h-228-Math.min(cell,45)*lv.H),f=Math.min(1,Math.max(0,room-34)/114),mix=(a,b)=>a+(b-a)*f;
+  const lane3=mix(12.5,16),band=lane3*3,rx=Math.min(w*.33,140),ry=mix(31,47),cx=w/2,below=ry*2+band+mix(6,9)+10+mix(54,88)+mix(26,40);
+  const top=mix(18,38)+Math.max(Math.min(room,34),Math.min(92,h-mix(18,38)-below-14-Math.min(cell,lv.W>6?50:56)*lv.H));
+  const cy=top+band/2+ry,plaza=cy+ry+band/2+mix(6,9),bayH=mix(54,88),lane=mix(26,40),lotTop=plaza+10+bayH+lane;
+  const base=top-4,door={w:band*1.25,h:band*.95}; // foot of the station wall, and its two doorways
   const u=Math.min((w-24)/lv.W,(h-lotTop-14)/lv.H,56),lotW=u*lv.W,lotH=u*lv.H,left=(w-lotW)/2;
   const n=lv.p.bays+1,bw=Math.min((w-34)/n,74),bx=(w-bw*n)/2;
   // evenly spaced points round the oval, clockwise from the bottom, each with its outward direction
@@ -274,23 +288,55 @@ function measure(){
   for(let i=0;i<=720;i++){const t=Math.PI/2+i/720*Math.PI*2,x=cx+rx*Math.cos(t),y=cy+ry*Math.sin(t);if(i)len+=Math.hypot(x-raw[i-1].x,y-raw[i-1].y);
     const nx=Math.cos(t)/rx,ny=Math.sin(t)/ry,m=Math.hypot(nx,ny);raw.push({x,y,nx:nx/m,ny:ny/m,d:len})}
   const ring=q=>{const d=((q%RING)+RING)%RING/RING*len;let a=0,b=720;while(b-a>1){const m=a+b>>1;raw[m].d<=d?a=m:b=m}return raw[a]};
-  // each stream curves down from the top of the screen into its joining place
+  // each stream walks out of a station door and curves into its joining place
   const chutes=JOIN.map((at,k)=>{const e=ring(at),dir=k?1:-1,x0=cx+dir*w*.245;
-    return {e,x0,at:d=>{const t=Math.max(0,1-d/(e.y+30)),y=e.y-d,x=x0+(e.x-x0)*t*t;return {x,y,nx:1,ny:0}}}});
-  G={w,h,plaza,cx,cy,rx,ry,band,lane3,ring,chutes,gap:len/RING,bayY:plaza+10,bayH,laneY:lotTop-lane/2-2,lotTop,left,lotW,lotH,u,bx,bw,
+    return {e,x0,at:d=>{const t=Math.max(0,1-d/(e.y-base)),y=e.y-d,x=x0+(e.x-x0)*t*t;return {x,y,nx:1,ny:0}}}});
+  G={w,h,base,door,plaza,cx,cy,rx,ry,band,lane3,ring,chutes,gap:len/RING,bayY:plaza+10,bayH,laneY:lotTop-lane/2-2,lotTop,left,lotW,lotH,u,bx,bw,
     bay:(i,l)=>({x:bx+bw*(i+.5),y:plaza+10+bayH/2+2,a:TILT,s:Math.min(1.15,(bayH-8)/(l*u),(bw-22)/u)})};
 }
-// Roads, kerbs and shelters.
-function plazaSVG(){
-  const {w,plaza,cx,cy,rx,ry,band}=G,side=G.chutes.map(c=>`M${c.x0} -20Q${c.x0} ${c.e.y*.45} ${c.e.x} ${c.e.y}`).join('');
-  const road=(width,colour)=>`<g fill="none" stroke="${colour}" stroke-width="${width}"><path d="${side}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></g>`;
-  const tall=ry>40,pickets=(x0,y,x1)=>{let d='';for(let x=x0+1;x+6<=x1;x+=9)d+=`M${x} ${y+30}V${y+5}l3-5 3 5V${y+30}Z`;return `<path d="${d}" fill="#fff"/><path d="M${x0} ${y+12}H${x1}M${x0} ${y+22}H${x1}" stroke="#fff" stroke-width="3"/>`};
-  return `<svg width="${w}" height="${plaza+4}" aria-hidden="true">${road(band+12,'#f3f5f2')}${road(band+4,'var(--road)')}
-  <rect x="${cx-40}" y="${cy+ry}" width="80" height="${plaza-cy-ry+4}" fill="var(--road)"/><path d="M${cx-41} ${cy+ry+band/2+1}V${plaza+4}M${cx+41} ${cy+ry+band/2+1}V${plaza+4}" stroke="#fff" stroke-width="4"/>
-  <ellipse cx="${cx}" cy="${cy}" rx="${rx-band/2-6}" ry="${ry-band/2-6}" fill="var(--grass)"/><rect x="${cx-62}" y="${cy-(tall?19:10)}" width="124" height="${tall?38:20}" rx="3" fill="#1c4f8c"/>
-  ${tall?`<text x="${cx}" y="${cy-3}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Barlow,sans-serif">Hawksburn</text>`:''}
-  ${pickets(0,plaza-30,Math.max(0,cx-rx-band/2-8))}${pickets(cx+rx+band/2+8,plaza-30,w)}</svg>`;
+const rect=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
+const path=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
+const line=(d,s,w,o='')=>`<path d="${d}" stroke="${s}" stroke-width="${w}" fill="none" ${o}/>`;
+const many=(n,f)=>Array.from({length:Math.max(0,n)},(_,i)=>f(i)).join('');
+const blooms=(x,y,n)=>line(`M${x-4} ${y+3}h${(n-1)*6+8}`,'#3f8f4a',6,'stroke-linecap="round"')+many(n,i=>`<circle cx="${x+i*6}" cy="${y+(i%2?1.5:-1.5)}" r="3" fill="${['#f59ac6','#fff','#f6c445'][i%3]}"/>`);
+const archway=(x,y,w,h)=>`M${x-w/2} ${y}V${y-h+w*.36}A${w/2} ${w*.36} 0 0 1 ${x+w/2} ${y-h+w*.36}V${y}Z`;
+// Hawksburn station, standing on y=0 and centred on x=0. A short phone only sees its doors; a tall one sees the chimneys.
+function stationSVG(){
+  const {w,cx,chutes,door}=G,e=w/2-8,dx=chutes[1].x0-cx,gap=dx*2-door.w-14,now=new Date(),turn=(a,r)=>`M0-69l${Math.sin(a*2*Math.PI)*r} ${-Math.cos(a*2*Math.PI)*r}`,sw=Math.min(gap,150);
+  const row=(y,x0,x1,n)=>{let d='';for(let i=0;i<n;i++)d+=`M${(x0+(i*61.8-y*7)%100/100*(x1-x0-10)).toFixed(1)} ${y}h10`;return d};
+  const bricks=many(7,i=>line(row(-5-i*6,-e,e,9),'var(--bk2)',3.5));
+  return `${many(2,i=>{const x=(i?1:-1)*(e-52);return rect(x-11,-116,22,46,'var(--bk2)')+rect(x-14,-109,28,5,'var(--cr)')+rect(x-8,-124,6,8,'var(--tile)')+rect(x+2,-124,6,8,'var(--tile)')})}
+  ${path(`M${-e-10}-54 ${-e+34}-98H${e-34}L${e+10}-54Z`,'var(--tile)')}${line(`M${-e+4}-65H${e-4}M${-e+15}-76H${e-15}M${-e+26}-87H${e-26}`,'var(--tile2)',2)}
+  ${G.base<82?'':`${path('M-50-54 0-106 50-54Z','var(--cr)')}${path('M-39-55 0-95 39-55Z','var(--bk)')}<circle cy="-69" r="11" fill="var(--cr)"/><circle cy="-69" r="9" fill="#fff"/>${line(turn(now.getHours()%12/12+now.getMinutes()/720,4.5)+turn(now.getMinutes()/60,7),INK,1.7,'stroke-linecap="round"')}`}
+  ${rect(-e,-54,e*2,54,'var(--bk)')}${bricks}${rect(-e,-54,e*2,3,'var(--bk2)')}${rect(-e,-49,e*2,4,'var(--cr)')}${rect(-e,-3,e*2,3,'var(--bk2)')}
+  ${many(2,i=>{const x=(i?1:-1)*dx,o=(i?1:-1)*(dx+door.w/2+6+e)/2;return path(archway(x,0,door.w+11,door.h+6),'var(--cr)')+path(archway(x,0,door.w,door.h),'var(--hall)')
+    +rect(o-14,-38,28,24,'var(--glass)','stroke="var(--cr)" stroke-width="3"')+line(`M${o}-38v24M${o-14}-26h28`,'var(--cr)',2)+`<g class="prop">${blooms(o-9,-13,4)}${path(`M${o-14}-9h28l-3 6h-22z`,'#8a5a2c')}</g>`})}
+  ${rect(-sw/2,-39,sw,20,'var(--sign)')}<text y="-24" text-anchor="middle" font-size="${sw/9.2}" fill="#fff" font-family="Shrikhand,serif">Alice's Bus Stop</text>
+  ${line(many(Math.floor(sw/10),i=>`M${-sw/2+i*10+(sw%10)/2}-19q5 9 10 0`),'var(--cr)',1.8)}`;
 }
+// Everything that never moves, drawn once per level: station, forecourt, roundabout, tarmac and its paint.
+function plazaSVG(){
+  const {w,h,base,door,plaza,cx,cy,rx,ry,band,laneY,lotTop,lotH}=G,side=G.chutes.map(c=>`M${c.x0} ${base}Q${c.x0} ${(base+c.e.y)/2} ${c.e.x} ${c.e.y}`).join('');
+  const loop=(width,colour)=>`<g fill="none" stroke="${colour}" stroke-width="${width}"><path d="${side}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></g>`;
+  const exit=cy+ry+band/2,big=ry>45,bh=big?37:22,near=h-lotTop-lotH-58; // near: footpath below the car park, if there's room for one
+  // the corners beside the roundabout: how far in from the edge a bench can reach
+  const a=rx+band/2+10,b=ry+band/2+10,free=cx-a*Math.sqrt(Math.max(0,1-((plaza-30-cy)/b)**2)),z=Math.min(1,free/54);
+  const kerb=(y,x0,x1)=>rect(x0,y-4,x1-x0,4,'var(--kerb)')+rect(x0,y,x1-x0,2,INK,'opacity=".25"');
+  const planter=(x,y,k)=>`<g class="prop" transform="translate(${x} ${y}) scale(${k})">${blooms(-18,-19,7)}${rect(-24,-16,48,14,'#1c4f8c')}${rect(-26,-18,52,4,'#3f86e0')}</g>`;
+  return `<svg width="${w}" height="${h}" aria-hidden="true"><g transform="translate(${cx} ${base})">${stationSVG()}</g>
+  ${rect(0,base,w,plaza-base,'var(--path)')}${rect(0,plaza,w,h-plaza,'var(--road)')}
+  ${line(many(Math.ceil(w/34),i=>`M${i*34+9} ${base}V${plaza}`)+many(4,i=>`M0 ${base+(plaza-base)*(i+1)/5}H${w}`),INK,1,'opacity=".1"')}${kerb(plaza,0,w)}
+  ${loop(band+12,'var(--kerb)')}${loop(band+4,'var(--road)')}${G.chutes.map(c=>path(`M${c.x0-door.w/2} ${base}h${door.w}l14 26h${-door.w-28}Z`,'var(--spill)')).join('')}
+  <ellipse cx="${cx}" cy="${cy}" rx="${rx-band/2-6}" ry="${ry-band/2-6}" fill="var(--grass)"/>
+  ${rect(cx-41,exit-2,82,plaza+3-exit,'var(--road)')}${many(6,i=>rect(cx-37+i*13,exit-1,8,plaza+6-exit,'#fff'))}
+  ${line(`M${cx-46} ${cy}v${bh/2+7}M${cx+46} ${cy}v${bh/2+7}`,INK,4)}${rect(cx-64,cy-(big?0:1.5)-bh/2,128,bh,'#f28c28',`rx="2" stroke="${INK}" stroke-width="2"`)}
+  <g class="prop" transform="translate(${27*z+3} ${plaza-5}) scale(${z})">${line('M-22-8h46M-22-14h46M-22-20h46','#8a5a2c',4)}${line('M-17-6V1M19-6V1',INK,3)}${path('M-12-16q0-10 9-10h7l6-6 4 2 6 1-6 2q0 11-10 11z','#26282d')}${path('M-5-24q8 0 9 7l-11 1z','#fff')}${line('M-1-16v5M4-16v5',INK,1.3)}</g>
+  ${planter(w-3-27*z,plaza-5,z)}
+  <g opacity=".5">${line(`M6 ${laneY}H${w}`,'#fff',2.5,'stroke-dasharray="16 14"')}</g>
+  ${big?rect(w-34,laneY+5,22,9,INK,'opacity=".5"')+line(`M${w-29.5} ${laneY+6}v7m4.300-7v7m4.300-7v7m4.300-7v7`,'var(--road)',1.6):''}
+  ${near>=18?rect(0,h-near,w,near,'var(--path)')+kerb(h-near+2,0,w)+(near>40?rect(0,h-near+34,w,near,'var(--grass)')+line(`M0 ${h-near+20}H${w}M0 ${h-near+30}H${w}`,'var(--kerb)',3)+path(many(Math.ceil(w/9),i=>`M${i*9+1} ${h-near+38}v-25l3-5 3 5v25Z`),'var(--kerb)'):''):''}</svg>`;
+}
+const CONE=`<svg width="20" height="19" viewBox="0 0 20 19" aria-hidden="true"><path d="M8 1h4l4 14H4Z" fill="#f28c28" stroke="${INK}" stroke-width="1.600"/><path d="M6.500 6.500h7l1 3.500h-9Z" fill="#fff"/><path d="M1 16h18" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></svg>`;
 const lotSpot=b=>{const m=b.len/2,h=b.dir%2;return {x:G.left+(b.x+(h?m:.5))*G.u,y:G.lotTop+(b.y+(h?.5:m))*G.u,a:b.dir*90}};
 
 function drawBus(b){
@@ -307,31 +353,35 @@ function drawBus(b){
 // Draws everyone, easing each person towards where their row should be now.
 function drawCrowd(dt,part){
   const g=crowdCtx;if(!g)return;
-  const all=[],ease=1-Math.exp(-dt/55),k=G.lane3/16,W=24*k,H=31*k;
-  const place=(row,at)=>{
+  const all=[],inside=[],ease=1-Math.exp(-dt/55),k=G.lane3/16,W=24*k,H=31*k;
+  const place=(row,at,feed)=>{
     let q=spots.get(row.id);const to=[-1,0,1].map(i=>({x:at.x+at.nx*i*G.lane3,y:at.y+at.ny*i*G.lane3}));
     if(!q)spots.set(row.id,q=to);
     else to.forEach((t,i)=>{q[i]={x:q[i].x+(t.x-q[i].x)*ease,y:q[i].y+(t.y-q[i].y)*ease}});
-    q.forEach((t,i)=>all.push({x:t.x,y:t.y,c:row.c,f:(row.id+i)%3}));
+    q.forEach((t,i)=>(feed&&t.y-H*.55<G.base?inside:all).push({x:t.x,y:t.y,c:row.c,f:(row.id+i)%3}));
   };
   S.ring.forEach((row,i)=>{if(row)place(row,G.ring(i-1+part))});
-  S.feeds.forEach((f,side)=>{const c=G.chutes[side];for(let i=0;i<f.length;i++){const d=G.band/2+9+i*20*k;if(c.e.y-d<-30)break;place(f[i],c.at(d))}});
+  S.feeds.forEach((f,side)=>{const c=G.chutes[side];for(let i=0;i<f.length;i++){const d=G.band/2+9+i*20*k;if(c.e.y-d<Math.max(-30,G.base-G.door.h-H*.45))break;place(f[i],c.at(d),1)}});
   const now=performance.now();
   flights=flights.filter(f=>now<f.t+f.ms);
   flights.forEach(f=>{const t=Math.max(0,(now-f.t)/f.ms);all.push({x:f.x+(f.x1-f.x)*t,y:f.y+(f.y1-f.y)*t-Math.sin(t*Math.PI)*14,c:f.c,f:f.f,top:1})});
   all.sort((a,b)=>(a.top||0)-(b.top||0)||a.y-b.y);
   g.clearRect(0,0,G.w,G.lotTop);
-  all.forEach(a=>g.drawImage(sprites[a.c][a.f],a.x-W/2,a.y-H*.55,W,H));
+  const paint=a=>g.drawImage(sprites[a.c][a.f],a.x-W/2,a.y-H*.55,W,H),dw=G.door.w/2,dy=G.base-G.door.h+dw*.72;
+  g.save();g.beginPath();g.rect(0,G.base,G.w,99);
+  G.chutes.forEach(c=>{g.moveTo(c.x0-dw,G.base);g.lineTo(c.x0-dw,dy);g.ellipse(c.x0,dy,dw,dw*.72,0,Math.PI,Math.PI*2);g.lineTo(c.x0+dw,G.base);g.closePath()});
+  g.clip();inside.sort((a,b)=>a.y-b.y).forEach(paint);g.restore();
+  all.forEach(paint);
 }
 // Rebuilds the whole scene from the current state.
 function draw(){
   measure();$('scene').textContent='';busEl.clear();spots.clear();flights=[];
-  el('tarmac',`top:${G.plaza}px`);el('plaza','').innerHTML=plazaSVG();
-  el('waiting',`top:${G.cy-(G.ry>40?2:10)}px`).id='waiting';
+  el('plaza','').innerHTML=plazaSVG();
+  const big=G.ry>45;el('waiting',`top:${G.cy-(big?0:2)}px;font-size:${big?19:15}px;line-height:${big?20:16}px`).innerHTML=(big?'<small>Buses replace trains</small>':'')+'<span id="waiting"></span>';
   el('lot',`left:${G.left-6}px;top:${G.lotTop-6}px;width:${G.lotW+12}px;height:${G.lotH+12}px`);
   for(let i=0;i<=lv.p.bays;i++){
     const locked=i>=S.bays.length,e=el('bay'+(locked?' locked':''),`left:${G.bx+G.bw*i+2}px;top:${G.bayY}px;width:${G.bw-4}px;height:${G.bayH}px`,locked?'button':'div');
-    if(locked){e.innerHTML='+1<br>bay';e.id='extra';e.setAttribute('aria-label','Open one extra bay');e.onclick=extraBay}
+    if(locked){e.innerHTML=(G.bayH>50?CONE:'')+'<b>+1 bay</b>';e.id='extra';e.setAttribute('aria-label','Open one extra bay');e.onclick=extraBay}
   }
   S.lot.forEach(b=>{const p=lotSpot(b);drawBus(b).style.transform=tf(p.x,p.y,p.a)});
   S.bays.forEach((v,i)=>{if(v){v.here=true;const p=G.bay(i,v.bus.len);drawBus(v.bus).style.transform=tf(p.x,p.y,p.a,p.s)}});
