@@ -62,7 +62,7 @@
   const ASK = ['Need you to sign for this one.', "It's not heavy. I only shook it a bit.", "Quick scribble, please. The bike's double parked.", 'Sign here. Any shape will do.', 'Somebody loves you. Sign here.', 'No dogs? Good. Sign here, please.'];
   const THANKS = ['Lovely. Looks nothing like your name.', 'Perfect. That could be anyone.', 'My doctor signs like that.', "That'll do. Nobody ever checks.", 'Beautiful. Straight to the gallery.'];
   const NOTES = ['Bev: For the lilies. Keep the change.', 'Mary: From my Europe jar. I can start again.', 'John: I was looking for my keys.', 'Kaleb: Found it in the mower. Mostly fine.', 'Isla: I sold my old rain jacket. The new one is better. Ask me.', "Margot: The self-checkout gave ME change. It's yours.", 'Gerald: For the dry cleaning. It was gravy.', 'Sam: My bagel money. I was strong today.', "Carolyn: Don't tell John."];
-  const next = s => `Next parcel tomorrow${s.toBig === 1 ? ", and it's a big one." : `. A big one in ${s.toBig}.`}`;
+  const next = s => `Next parcel tomorrow${s.toBig === 1 ? ", and it's a big one." : `. ${s.toBig} more until a big one.`}`;
   const gone = s => ["The postie's been. Back tomorrow.", s.got.item ? `Today it was this: ${s.got.item.name.toLowerCase()}.` : `Today it was ${s.got.coins} coins.`, s.toBig === 1 ? 'The next one is a big one.' : `${s.toBig} more parcels until a big one.`, "We're keeping the box. It's a good box."];
 
   /* ---------- on the street ---------- */
@@ -101,7 +101,7 @@
   const stage = s => `<svg viewBox="-110 -166 220 178" preserveAspectRatio="xMidYMax" aria-hidden="true">${R(-1500, 0, 3000, 400, '#3b4a63')}${R(-1500, -6, 3000, 6, '#fff')}${s}</svg>`;
   const doorway = pose => stage(`${R(-70, -160, 140, 160, '#fff')}<svg x="-62" y="-152" width="124" height="152" viewBox="-62 -152 124 152">${outside}<g transform="translate(46 -4) scale(.74)">${bike()}</g></svg>${P('M-62-152-92-160V6L-62 0Z', '#3f86e0')}${P('M-67-140-86-145V-92L-67-90ZM-67-78-86-79V-14L-67-16Z', '#2f6fc4')}${P('M-52 0H52L62 9H-62Z', '#c8603f')}<g transform="translate(-6 1)">${postie(pose)}</g>`);
   const inside = s => { const w = Alice.worn(), i = s.got.item; if (i) w[i.slot] = i.key.split(':')[1];
-    return stage(`${R(-46, -158, 92, 158, '#fff')}${R(-39, -151, 78, 151, '#3f86e0')}${R(-29, -141, 58, 26, 'var(--sky2,#dcf1f3)')}${R(-29, -72, 58, 58, '#2f6fc4')}<g class="po-hop"><g transform="translate(-22 4)">${Alice.figure(w)}</g></g>
+    return stage(`${strung(-150, -205, 150, -205, 16, 13, (x, y, k) => P(`M${x - 7} ${y}h14l-7 15z`, MIX[k % 5]))}${R(-46, -158, 92, 158, '#fff')}${R(-39, -151, 78, 151, '#3f86e0')}${R(-29, -141, 58, 26, 'var(--sky2,#dcf1f3)')}${R(-29, -72, 58, 58, '#2f6fc4')}<g class="po-hop"><g transform="translate(-22 4)">${Alice.figure(w)}</g></g>
       <g class="open" transform="translate(36 -50) scale(.3)">${box()}${i ? '' : coin(60, 40, 20) + coin(100, 30, 22) + coin(142, 42, 19)}</g>`); };
 
   function build() {
@@ -199,7 +199,7 @@
 .porch button{display:block;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
 .porch .front{display:flex;justify-content:center;width:min(100%,440px);margin:0 auto}
 .porch svg{overflow:visible}
-.porch .tell{bottom:calc(100% - 52px);right:12px}
+.porch .tell{bottom:53%;right:12px}
 .porch>.front .tell{right:auto;left:42%;bottom:52%;border-radius:12px 12px 12px 2px}
 .porch .info{justify-content:center}.porch .info span{flex:0 1 34ch}
 .porch .info b{background:#c8322b}.porch .go:hover .info b{background:#a8241d}.porch .go:active .info b{transform:scale(.96)}
@@ -219,6 +219,8 @@
 .po-x{position:absolute;right:12px;top:12px}
 .po .yes{background:#f6c445}.po .yes:disabled{background:#59606b;color:#d5dade;cursor:default}
 .po-low{outline:0;padding:0 12px max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center}
+/* on a tall phone the words come down to sit just over the postie */
+@supports (width:1cqw){.po-top{container-type:size}.po-say{top:auto;bottom:calc(min(100cqh - 92px,80.9cqw)*.81 + 8px)}}
 /* the postie's handheld */
 .pad{width:100%;max-width:460px;margin-top:-10px;position:relative;padding:12px 14px 14px;border-radius:24px;background:#2b2d34;border:solid #f6c445;border-width:0 7px;box-shadow:0 6px 0 #10201b33}
 .pad i{display:block;width:64px;height:6px;margin:0 auto 10px;border-radius:3px;background:#d0342c}
@@ -228,7 +230,7 @@
 .keys{display:flex;gap:8px;margin-top:12px}.keys button{flex:1 1 auto;padding:0 10px}
 /* on the hall floor */
 .floor{display:flex;flex-direction:column;align-items:center;width:100%;max-width:460px}
-.po .parcel{width:min(74%,300px);padding:0;background:none}
+.po .parcel{width:min(100%,400px);padding:0;background:none}
 .parcel svg{width:100%;height:auto;max-height:38vh;overflow:visible}
 .floor .yes{width:100%;margin-top:10px}.po .floor .yes:disabled{background:#f6c445;color:#1f2f2b;opacity:.5}
 .slip{width:100%;max-width:460px;margin-top:12px;padding:16px 16px 14px;border-radius:4px;background:#fff}
@@ -247,8 +249,8 @@
 @keyframes po-show{from{visibility:hidden}to{visibility:visible}}
 @keyframes po-pop{from{transform:translateY(70px) scale(.2);opacity:0}30%{opacity:1}}
 @keyframes po-hop{to{transform:translateY(-6px)}}
-@media (max-height:600px){.po-pic{inset:78px 0 0}.po-say{font-size:16px;padding:8px 12px}.parcel svg{max-height:30vh}}
+@media (max-height:600px){.po-say{font-size:16px;padding:8px 12px}.parcel svg{max-height:30vh}}
 @media (max-width:345px){.keys button{padding:0 7px;font-size:16px}}
-@media (orientation:landscape) and (max-height:480px){.po[open]{grid-template:minmax(0,1fr)/1fr 1fr}.po-low{align-items:center}.pad{margin:0}.screen canvas{max-height:44vh}.parcel svg{max-height:52vh}.po-pic{inset:70px 0 0}}`;
+@media (orientation:landscape) and (max-height:480px){.po[open]{grid-template:minmax(0,1fr)/1fr 1fr}.po-low{align-items:center}.pad{margin:0}.screen canvas{max-height:44vh}.parcel svg{max-height:52vh}.po-say{max-width:calc(100% - 28px)}}`;
   document.head.appendChild(css);
 })();
