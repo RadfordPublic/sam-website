@@ -8,7 +8,8 @@
    A button showing Alice appears in the top bar by itself. Always check for window.Alice first,
    so the game still plays if this file doesn't load.
 
-   Coins are earned by playing and only ever spent on dressing up. Nothing here takes real money.
+   Coins are earned by playing, or come in the daily parcel (games/postie.js), and are only ever spent on
+   dressing up. Nothing here takes real money.
    To add something to the shop, add a line to WEAR below. To take something out, set its price
    to null: it leaves the racks, but anyone who already owns it keeps it. */
 (function () {
@@ -280,10 +281,13 @@
     else set("alice_wear", Object.assign(worn(), { [it.slot]: it.id }));
     changed();
   }
-  function buy(it) {
-    if (owns(it) || it.price == null || coins() < it.price) return false;
+  function keep(it) {
     var where = it.cafe || it.set ? "cr2_owned" : "alice_own";
     set(where, list(where).concat(it.set ? "hat:" + it.id : it.key));
+  }
+  function buy(it) {
+    if (owns(it) || it.price == null || coins() < it.price) return false;
+    keep(it);
     set("cr2_tips", coins() - it.price);
     put(it);
     return true;
@@ -302,6 +306,38 @@
   var purseLine = () => coins() ? `You have ${coins()} coins. Alice will try on anything.` : "Every level you win earns coins to spend on dressing Alice.";
   addEventListener("pageshow", e => { if (e.persisted) changed(); });
   addEventListener("storage", changed);
+
+  /* ---------- the post: one parcel a day, by the date on her phone. games/postie.js draws it. ----------
+     alice_post is the day the last parcel was opened, how many there have been, and what was in the last one.
+     Missing a day loses nothing. The first parcel always has something to wear in it, and so does every
+     seventh, which has something dear. In between it's one in three, and coins the rest of the time.
+     SAVE_UP never comes by post, so there is always something left to save for. */
+  var SAVE_UP = ["outfit:wedding", "friend:sam"], BIG = 7;
+  var dayNumber = s => { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s); return m ? Date.UTC(m[1], m[2] - 1, m[3]) / 864e5 : null; };
+  function today() { var d = new Date(), two = n => ("0" + n).slice(-2); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()); }
+  function post() {
+    var saved = dict("alice_post"), last = dayNumber(saved.day), now = dayNumber(today()), n = whole(saved.n);
+    var it = ITEM[saved.key], got = it ? { item: { key: it.key, slot: it.slot, name: it.name, note: it.note } } : { coins: whole(saved.coins) };
+    return {
+      // Flying west can take the date back a day. Further back than that and the clock was wrong before, so don't make her wait for it.
+      waiting: last === null || now > last || last - now > 2,
+      opened: n, toBig: BIG - n % BIG, big: n > 0 && n % BIG === 0, got,
+    };
+  }
+  function unpack() {
+    if (!post().waiting) return post(); // already opened, perhaps in another tab
+    var n = post().opened + 1, big = n % BIG === 0, any = list => list[Math.floor(Math.random() * list.length)];
+    var left = Object.values(ITEM).filter(it => it.price > 0 && !owns(it) && !SAVE_UP.includes(it.key));
+    var fits = left.filter(it => big ? it.price >= 180 : it.price <= 160), it = null;
+    if (big && !fits.length) fits = left;
+    if (n === 1 && fits.some(i => i.slot === "outfit")) fits = fits.filter(i => i.slot === "outfit");
+    if (fits.length && (big || n === 1 || Math.random() < 1 / 3)) it = any(fits.concat(fits.filter(i => i.slot === "outfit"))); // outfits twice as likely
+    var pay = it ? 0 : big ? 250 : any([40, 50, 50, 60, 60, 80, 100]);
+    set("alice_post", Object.assign({ day: today(), n }, it ? { key: it.key } : { coins: pay }));
+    if (it) { keep(it); changed(); } else earn(pay);
+    return post();
+  }
+  function wear(key) { var it = ITEM[key]; if (it && owns(it)) put(it); }
 
   /* ---------- in the games ---------- */
   var COIN = '<svg class="al-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#c98a12"/><circle cx="12" cy="11.300" r="10.300" fill="#f6c445"/><path d="M12 11.500C9 7 5 7 4.500 8.500s0 5 .5 6 4 .5 7-3zM12 11.500c3-4.500 7-4.500 7.500-3s0 5-.5 6-4 .5-7-3z" fill="#a86f0a"/></svg>';
@@ -529,6 +565,6 @@
   addEventListener("popstate", () => { pushed = false; shut(); });
   document.addEventListener("click", e => { if (e.target.closest("[data-alice-shop]")) { e.preventDefault(); open(); } });
 
-  window.Alice = { coins, reward, wordPay, worn, figure, thing, cafe, bunting, HATS, open, purseLine };
+  window.Alice = { coins, reward, wordPay, worn, figure, thing, cafe, bunting, HATS, open, purseLine, picture, post, unpack, wear };
   if (location.hash === "#shop") addEventListener("DOMContentLoaded", () => open());
 })();
