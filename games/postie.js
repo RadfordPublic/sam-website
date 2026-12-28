@@ -72,6 +72,7 @@
   function render() {
     const s = Alice.post();
     showing = s.waiting; said = 0;
+    el.classList.toggle('quiet', !showing);
     el.innerHTML = s.waiting
       ? `<button type="button" class="go"><span class="front">${home(true)}<span class="tell">${CALL[document.documentElement.dataset.time] || CALL.day}</span></span><span class="info"><span>There's a parcel on the step, and it needs a signature.</span><b>Sign for it</b></span></button>`
       : `<button type="button" class="front" aria-label="Alice's house. The postie has been today">${home(false)}</button>`;
@@ -195,7 +196,7 @@
 
   const css = document.createElement('style');
   css.textContent = `
-.porch{background:linear-gradient(var(--sky2) 60%,var(--grass) 60%);overflow:hidden}
+.porch{background:var(--sky2);overflow:hidden}.porch.quiet{border-bottom:14px solid var(--path)}
 .porch button{display:block;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
 .porch .front{display:flex;justify-content:center;width:min(100%,440px);margin:0 auto}
 .porch svg{overflow:visible}
